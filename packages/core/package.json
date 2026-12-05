@@ -1,0 +1,24 @@
+{
+  "name": "@clovolio/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pure domain logic for Clovolio: money, units, conversion, goals, totals, formatting",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "decimal.js": "^10.6.0"
+  },
+  "devDependencies": {
+    "@clovolio/config": "workspace:*",
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
+  }
+}

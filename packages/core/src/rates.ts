@@ -1,0 +1,53 @@
+/**
+ * Rates use a USD pivot: every unit has `usd_per_unit` (IDR included). Any base or display
+ * currency is derived at read time, so changing the base currency never rewrites history.
+ */
+import { type DecimalString, dec, isZero, toDecimalString } from './money.ts';
+
+export type UsdRates = Readonly<Record<string, DecimalString>>;
+
+export class MissingRateError extends Error {
+  readonly unit: string;
+  constructor(unit: string) {
+    super(`No rate for ${unit}`);
+    this.name = 'MissingRateError';
+    this.unit = unit;
+  }
+}
+
+function rateOf(unit: string, rates: UsdRates): DecimalString {
+  if (unit === 'USD') return rates.USD ?? '1';
+  const r = rates[unit];
+  if (r === undefined || isZero(r)) throw new MissingRateError(unit);
+  return r;
+}
+
+/** Convert `amount` of `from` into `to`. Same unit and zero amounts need no rate. */
+export function convert(
+  amount: DecimalString,
+  from: string,
+  to: string,
+  rates: UsdRates,
+): DecimalString {
+  if (from === to || isZero(amount)) return toDecimalString(dec(amount));
+  const usd = dec(amount).times(dec(rateOf(from, rates)));
+  return toDecimalString(usd.dividedBy(dec(rateOf(to, rates))));
+}
+
+/** Rate entry "1 USD = n BASE" → usd_per_unit of the base currency. */
+export function usdPerBaseFromUsd(basePerUsd: DecimalString): DecimalString {
+  return toDecimalString(dec('1').dividedBy(dec(basePerUsd)));
+}
+
+/** Rate entry "1 UNIT = n BASE" → usd_per_unit of UNIT, given the base's usd_per_unit. */
+export function usdPerUnitFromBase(
+  basePerUnitValue: DecimalString,
+  usdPerBase: DecimalString,
+): DecimalString {
+  return toDecimalString(dec(basePerUnitValue).times(dec(usdPerBase)));
+}
+
+/** usd_per_unit → "1 UNIT = n BASE" for display and editing. */
+export function basePerUnit(usdPerUnit: DecimalString, usdPerBase: DecimalString): DecimalString {
+  return toDecimalString(dec(usdPerUnit).dividedBy(dec(usdPerBase)));
+}
