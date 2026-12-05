@@ -1,0 +1,38 @@
+{
+  "name": "@clovolio/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Clovolio web app: Svelte 5 SPA with a code-defined router",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/lib/index.ts"
+  },
+  "scripts": {
+    "paraglide": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "gen:api": "openapi-typescript ../server/openapi.json -o src/lib/api/schema.d.ts",
+    "typecheck": "pnpm paraglide && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "vitest run",
+    "test:e2e": "vite build && playwright test"
+  },
+  "dependencies": {
+    "@clovolio/core": "workspace:*",
+    "@fontsource/plus-jakarta-sans": "^5.3.0",
+    "openapi-fetch": "^0.17.0",
+    "svelte": "^5.60.2"
+  },
+  "devDependencies": {
+    "@clovolio/config": "workspace:*",
+    "@inlang/paraglide-js": "^3.5.0",
+    "@inlang/plugin-message-format": "4.6.3",
+    "@playwright/test": "^1.65.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "openapi-typescript": "^7.13.0",
+    "svelte-check": "^4.7.9",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

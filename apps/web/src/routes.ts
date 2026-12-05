@@ -1,0 +1,51 @@
+/** Core route table (path → page, guard, nav entry). Downstream builds spread this and add their own. */
+import type { RouteDef } from './lib/router/types.ts';
+import { m } from './lib/i18n.ts';
+
+export const coreRoutes: RouteDef[] = [
+  { path: '/setup', guard: 'setup', bare: true, load: () => import('./pages/Setup.svelte') },
+  { path: '/login', guard: 'guest', bare: true, load: () => import('./pages/Login.svelte') },
+  {
+    path: '/',
+    guard: 'auth',
+    load: () => import('./pages/Goals.svelte'),
+    nav: { group: 'plan', label: m.nav_goals, icon: 'goals', order: 0, tab: true },
+  },
+  {
+    path: '/goals/new',
+    guard: 'owner',
+    activeNav: '/',
+    load: () => import('./pages/GoalEdit.svelte'),
+  },
+  {
+    path: '/goals/:id',
+    guard: 'owner',
+    activeNav: '/',
+    load: () => import('./pages/GoalEdit.svelte'),
+  },
+  {
+    path: '/checkin',
+    guard: 'owner',
+    load: () => import('./pages/Checkin.svelte'),
+    nav: {
+      group: 'plan',
+      label: m.nav_checkin,
+      icon: 'checkin',
+      order: 1,
+      tab: true,
+      badge: 'due',
+    },
+  },
+  {
+    path: '/accounts',
+    guard: 'auth',
+    load: () => import('./pages/Accounts.svelte'),
+    nav: { group: 'money', label: m.nav_accounts, icon: 'accounts', order: 0, tab: true },
+  },
+  {
+    path: '/settings',
+    guard: 'auth',
+    load: () => import('./pages/Settings.svelte'),
+    nav: { group: 'app', label: m.nav_settings, icon: 'settings', order: 0 },
+  },
+];

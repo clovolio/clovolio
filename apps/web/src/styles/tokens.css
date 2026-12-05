@@ -1,0 +1,89 @@
+/* "Emas Terang" design tokens (doc 05 §3–§5). The only place hex values live. */
+:root {
+  /* Color */
+  --ink: #14213d;
+  --ink-deep: #0b1428;
+  --gold: #d4a64a;
+  --gold-deep: #b8862b;
+  --ground: #fbf8f1;
+  --surface: #ffffff;
+  --surface-2: #f7f3ea;
+  --tint: #f3ede0;
+  --border: #e6dfcf;
+  --border-strong: #d8cfba;
+  --line: #efe9da;
+  --text-2: #3b4660;
+  --text-3: #4a5468;
+  --text-4: #646b7d;
+  --ok-bg: #f6e7c1;
+  --ok-fg: #5c4108;
+  --warn-bg: #fff6e0;
+  --warn-border: #e9d9ae;
+  --warn-fg: #5c4108;
+  --bad: #b42318;
+  --bad-bg: #fce4e1;
+  --bad-border: #f2b8b0;
+  --bad-fg: #8e1b12;
+  --neutral-bg: #efe9da;
+  --neutral-fg: #3b4660;
+  --live: #2e7d4f;
+  --on-ink: #ffffff;
+  --on-ink-2: #c9cfdc;
+  --on-ink-accent: #e9d9ae;
+  --life: #e9d9ae;
+  --in-progress: #8c93a3;
+  --scrim: rgba(20, 33, 61, 0.35);
+  --gold-ring: rgba(212, 166, 74, 0.25);
+
+  /* Asset class tones */
+  --cls-cash: #e8eef8;
+  --cls-bonds: #e6f0ea;
+  --cls-stocks: #eee8f6;
+  --cls-gold: #f6e7c1;
+  --cls-stable: #e3f1f1;
+  --cls-crypto: #f8e9dd;
+  --cls-receivables: #efe9da;
+
+  /* Type */
+  --font: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  /* Spacing (px scale from doc 05 §5) */
+  --s-4: 4px;
+  --s-6: 6px;
+  --s-8: 8px;
+  --s-10: 10px;
+  --s-12: 12px;
+  --s-14: 14px;
+  --s-16: 16px;
+  --s-18: 18px;
+  --s-20: 20px;
+  --s-24: 24px;
+  --s-28: 28px;
+
+  /* Radius */
+  --r-card: 12px;
+  --r-input: 8px;
+  --r-money: 10px;
+  --r-pill: 999px;
+  --r-sheet: 18px;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(20, 33, 61, 0.05), 0 8px 24px rgba(20, 33, 61, 0.05);
+  --shadow-header: 0 8px 24px rgba(20, 33, 61, 0.18);
+  --shadow-bnav: 0 -6px 20px rgba(20, 33, 61, 0.08);
+  --shadow-seg: 0 1px 2px rgba(20, 33, 61, 0.12);
+
+  /* Motion */
+  --ease-fill: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-hover: 150ms;
+
+  /* Layers */
+  --z-bnav: 20;
+  --z-sheet: 30;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --r-card: 14px;
+  }
+}
