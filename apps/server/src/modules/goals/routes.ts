@@ -1,0 +1,150 @@
+import type { FastifyInstance } from 'fastify';
+import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
+import { Type } from 'typebox';
+import {
+  AssetClassT,
+  Decimal,
+  ErrorBody,
+  IdParams,
+  MonthParam,
+  Name,
+  UnitT,
+  Version,
+} from '../../lib/schemas.ts';
+import { requireAuth, requireOwner, userOf } from '../../plugins/guards.ts';
+import { goalService } from './service.ts';
+
+const Kind = Type.Union([Type.Literal('floor'), Type.Literal('target')]);
+const Measure = Type.Union([
+  Type.Literal('classes'),
+  Type.Literal('btc'),
+  Type.Literal('stable_usdt'),
+]);
+const NullDecimal = Type.Union([Decimal, Type.Null()]);
+
+export const Evaluation = Type.Object({
+  status: Type.Enum(['safe', 'below_floor', 'reached', 'in_progress', 'no_data']),
+  unit: Type.String(),
+  current: Decimal,
+  target: Decimal,
+  pct: Type.Integer(),
+  ok: Type.Boolean(),
+  broken: Type.Boolean(),
+  freeAboveFloor: NullDecimal,
+  shortBy: NullDecimal,
+  toGo: NullDecimal,
+});
+
+const Goal = Type.Object({
+  id: Type.String(),
+  name: Type.String(),
+  kind: Kind,
+  measure: Measure,
+  classes: Type.Array(AssetClassT),
+  currency: Type.String(),
+  amount: Decimal,
+  targetMonth: Type.Union([Type.String(), Type.Null()]),
+  sort: Type.Integer(),
+  version: Type.Integer(),
+  evaluation: Evaluation,
+});
+
+const Coach = Type.Object({
+  kind: Type.Enum(['no_goals', 'no_data', 'all_safe', 'floor_broken']),
+  goalName: Type.Optional(Type.String()),
+});
+
+const GoalFields = {
+  name: Name,
+  kind: Kind,
+  measure: Measure,
+  classes: Type.Optional(Type.Array(AssetClassT, { maxItems: 7 })),
+  currency: Type.Optional(UnitT),
+  amount: Type.String({ maxLength: 64 }),
+  targetMonth: Type.Optional(Type.Union([MonthParam, Type.Null()])),
+};
+
+export async function goalRoutes(app: FastifyInstance): Promise<void> {
+  const svc = goalService(app);
+  const r = app.withTypeProvider<TypeBoxTypeProvider>();
+
+  r.get(
+    '/goals',
+    {
+      schema: {
+        tags: ['goals'],
+        response: {
+          200: Type.Object({
+            latestMonth: Type.Union([Type.String(), Type.Null()]),
+            coach: Coach,
+            items: Type.Array(Goal),
+          }),
+        },
+      },
+      preHandler: requireAuth,
+    },
+    async (req) => svc.list(userOf(req).householdId),
+  );
+
+  r.post(
+    '/goals',
+    {
+      schema: {
+        tags: ['goals'],
+        body: Type.Object(GoalFields),
+        response: { 201: Type.Object({ id: Type.String() }), 400: ErrorBody },
+      },
+      preHandler: requireOwner,
+    },
+    async (req, reply) =>
+      reply.status(201).send({ id: await svc.create(userOf(req).householdId, req.body) }),
+  );
+
+  r.patch(
+    '/goals/:id',
+    {
+      schema: {
+        tags: ['goals'],
+        params: IdParams,
+        body: Type.Object({
+          version: Version,
+          name: Type.Optional(GoalFields.name),
+          kind: Type.Optional(Kind),
+          measure: Type.Optional(Measure),
+          classes: GoalFields.classes,
+          currency: GoalFields.currency,
+          amount: Type.Optional(GoalFields.amount),
+          targetMonth: GoalFields.targetMonth,
+        }),
+        response: {
+          200: Type.Object({ ok: Type.Literal(true) }),
+          400: ErrorBody,
+          404: ErrorBody,
+          409: ErrorBody,
+        },
+      },
+      preHandler: requireOwner,
+    },
+    async (req) => {
+      await svc.update(userOf(req).householdId, req.params.id, req.body);
+      return { ok: true as const };
+    },
+  );
+
+  r.delete(
+    '/goals/:id',
+    {
+      schema: {
+        tags: ['goals'],
+        params: IdParams,
+        querystring: Type.Object({ version: Version }),
+        response: { 200: Type.Object({ ok: Type.Literal(true) }), 404: ErrorBody, 409: ErrorBody },
+      },
+      preHandler: requireOwner,
+    },
+    async (req) => {
+      await svc.archive(userOf(req).householdId, req.params.id, req.query.version);
+      return { ok: true as const };
+    },
+  );
+}

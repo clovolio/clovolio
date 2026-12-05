@@ -1,0 +1,43 @@
+{
+  "name": "@clovolio/server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Clovolio server: Fastify API, CLI and static web app",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "clovolio": "./src/cli.ts"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=../../.env src/main.ts",
+    "start": "node src/main.ts",
+    "cli": "node --env-file-if-exists=../../.env src/cli.ts",
+    "gen:openapi": "node scripts/gen-openapi.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:pg": "vitest run"
+  },
+  "dependencies": {
+    "@clovolio/core": "workspace:*",
+    "@clovolio/db": "workspace:*",
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^11.0.0",
+    "@fastify/swagger": "^9.9.5",
+    "@fastify/swagger-ui": "^6.1.5",
+    "@fastify/type-provider-typebox": "^6.3.0",
+    "@node-rs/argon2": "^2.2.2",
+    "fastify": "^5.12.8",
+    "fastify-plugin": "^5.0.1",
+    "kysely": "^0.29.9",
+    "typebox": "^1.4.8"
+  },
+  "devDependencies": {
+    "@clovolio/config": "workspace:*",
+    "vitest": "^5.1.2"
+  }
+}

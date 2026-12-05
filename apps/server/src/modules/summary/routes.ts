@@ -1,0 +1,88 @@
+import type { FastifyInstance } from 'fastify';
+import { Type } from 'typebox';
+import {
+  type AssetClass,
+  MissingRateError,
+  allocation,
+  change,
+  currentMonth,
+  isDue,
+  snapshotTotals,
+} from '@clovolio/core';
+import { Decimal } from '../../lib/schemas.ts';
+import { requireAuth, userOf } from '../../plugins/guards.ts';
+import { findHousehold } from '../auth/repo.ts';
+import { latestSaved } from '../checkins/repo.ts';
+import { listHoldings } from '../platforms/repo.ts';
+
+const NullDecimal = Type.Union([Decimal, Type.Null()]);
+
+/** Totals for the net worth card, summary strip and allocation (computed in core, never SQL). */
+export async function summaryRoutes(app: FastifyInstance): Promise<void> {
+  app.get(
+    '/summary',
+    {
+      schema: {
+        tags: ['summary'],
+        response: {
+          200: Type.Object({
+            baseCurrency: Type.String(),
+            currentMonth: Type.String(),
+            latestMonth: Type.Union([Type.String(), Type.Null()]),
+            due: Type.Boolean(),
+            total: NullDecimal,
+            change: Type.Union([Type.Object({ abs: Decimal, pct: NullDecimal }), Type.Null()]),
+            allocation: Type.Array(
+              Type.Object({ assetClass: Type.String(), value: Decimal, pct: Type.Integer() }),
+            ),
+            lifeEventsTotal: Decimal,
+            lifeEventsCount: Type.Integer(),
+            rates: Type.Record(Type.String(), Decimal),
+          }),
+        },
+      },
+      preHandler: requireAuth,
+    },
+    async (req) => {
+      const { db, clock, config } = app.clovolio;
+      const hh = userOf(req).householdId;
+      const [house, holdings, saved] = await Promise.all([
+        findHousehold(db, hh),
+        listHoldings(db, hh),
+        latestSaved(db, hh, 2),
+      ]);
+      const base = house.base_currency;
+      const now = currentMonth(clock.now(), config.tz);
+      const placed = holdings.map((h) => ({
+        id: h.id,
+        platformId: h.platform_id,
+        assetClass: h.asset_class as AssetClass,
+        unit: h.unit,
+      }));
+      const totals = (i: number) => {
+        const s = saved[i];
+        if (!s) return null;
+        try {
+          return snapshotTotals(placed, s.values, s.rates, base);
+        } catch (e) {
+          if (e instanceof MissingRateError) return null;
+          throw e;
+        }
+      };
+      const cur = totals(0);
+      const prev = totals(1);
+      return {
+        baseCurrency: base,
+        currentMonth: now,
+        latestMonth: saved[0]?.month ?? null,
+        due: isDue(saved[0]?.month ?? null, now),
+        total: cur?.total ?? null,
+        change: cur && prev ? change(cur.total, prev.total) : null,
+        allocation: cur ? allocation(cur.byClass) : [],
+        lifeEventsTotal: '0',
+        lifeEventsCount: 0,
+        rates: saved[0]?.rates ?? {},
+      };
+    },
+  );
+}
