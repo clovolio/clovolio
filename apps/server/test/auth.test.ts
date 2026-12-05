@@ -145,6 +145,17 @@ describe('login', () => {
     expect((await api('GET', '/auth/me')).statusCode).toBe(401);
   });
 
+  it('updates own name and language (viewers too)', async () => {
+    const res = await client(t.app)('POST', '/auth/login', {
+      email: OWNER.email,
+      password: OWNER.password,
+    });
+    const api = client(t.app, cookieOf(res));
+    const me = await api('PATCH', '/auth/me', { language: 'id', name: 'Sari W.' });
+    expect(me.json().user).toMatchObject({ language: 'id', name: 'Sari W.' });
+    expect((await api('PATCH', '/auth/me', { language: 'fr' })).statusCode).toBe(400);
+  });
+
   it('logs out', async () => {
     const res = await client(t.app)('POST', '/auth/login', {
       email: OWNER.email,

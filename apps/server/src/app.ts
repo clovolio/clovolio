@@ -22,7 +22,7 @@ import {
   type ServerPlugin,
 } from './extensions.ts';
 import { type Clock, systemClock } from './lib/time.ts';
-import { registerErrorHandling } from './plugins/errors.ts';
+import { registerErrorHandling, registerNotFound } from './plugins/errors.ts';
 import { securityPlugin } from './plugins/security.ts';
 import { sessionPlugin } from './plugins/session.ts';
 import { webPlugin } from './plugins/web.ts';
@@ -150,7 +150,8 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
   );
 
   const webRoot = opts.webRoot === undefined ? config.webRoot : opts.webRoot;
-  if (webRoot) await webPlugin(app, resolve(webRoot));
+  const spa = webRoot ? await webPlugin(app, resolve(webRoot)) : false;
+  registerNotFound(app, spa);
 
   return app;
 }

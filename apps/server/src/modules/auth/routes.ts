@@ -1,7 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import { Type } from 'typebox';
-import { Email, ErrorBody, Language, Ok, Role } from '../../lib/schemas.ts';
+import { Email, ErrorBody, Language, Name, Ok, Role } from '../../lib/schemas.ts';
+import { nowIso } from '@clovolio/db';
 import { requireAuth, userOf } from '../../plugins/guards.ts';
 import { clearSessionCookie, startSession } from '../../plugins/session.ts';
 import * as repo from './repo.ts';
@@ -79,6 +80,28 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       preHandler: requireAuth,
     },
     async (req) => meOf(app, userOf(req).id),
+  );
+
+  r.patch(
+    '/auth/me',
+    {
+      schema: {
+        tags: ['auth'],
+        body: Type.Object({ name: Type.Optional(Name), language: Type.Optional(Language) }),
+        response: { 200: MeBody, 401: ErrorBody },
+      },
+      preHandler: requireAuth,
+    },
+    async (req) => {
+      const u = userOf(req);
+      const patch = {
+        updated_at: nowIso(),
+        ...(req.body.name !== undefined ? { name: req.body.name.trim() } : {}),
+        ...(req.body.language !== undefined ? { language: req.body.language } : {}),
+      };
+      await app.clovolio.db.updateTable('users').set(patch).where('id', '=', u.id).execute();
+      return meOf(app, u.id);
+    },
   );
 
   r.post(

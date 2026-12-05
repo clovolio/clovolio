@@ -32,10 +32,17 @@ export function registerErrorHandling(app: FastifyInstance): void {
       .status(status)
       .send({ error: { code: (err as FastifyError).code ?? 'error', message: err.message } });
   });
+}
 
+/** 404s: JSON under /api; with the SPA served, other GETs without a file extension get index.html. */
+export function registerNotFound(app: FastifyInstance, spa: boolean): void {
   app.setNotFoundHandler((req, reply) => {
     if (req.url.startsWith('/api/')) {
       return reply.status(404).send({ error: { code: 'not_found', message: 'No such endpoint.' } });
+    }
+    const path = req.url.split('?')[0]!;
+    if (spa && req.method === 'GET' && !/\.[a-z0-9]+$/i.test(path)) {
+      return reply.header('cache-control', 'no-cache').sendFile('index.html');
     }
     return reply.status(404).send('Not found');
   });
