@@ -1,0 +1,28 @@
+{
+  "name": "@clovolio/example-downstream-hello",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Proves the extension model: a downstream build adds an API route, a page and UI slots using only public exports",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm --filter @clovolio/web paraglide && vite build web",
+    "start": "node --env-file-if-exists=../../.env server/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run && pnpm build"
+  },
+  "dependencies": {
+    "@clovolio/server": "workspace:*",
+    "@clovolio/web": "workspace:*",
+    "svelte": "^5.60.2",
+    "typebox": "^1.4.8"
+  },
+  "devDependencies": {
+    "@clovolio/config": "workspace:*",
+    "@clovolio/db": "workspace:*",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "fastify": "^5.12.8",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
