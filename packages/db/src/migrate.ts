@@ -1,0 +1,44 @@
+import type { Kysely } from 'kysely';
+import { type Migration, type MigrationResult, Migrator } from 'kysely/migration';
+import { coreMigrations } from './migrations/index.ts';
+import type { Database } from './types.ts';
+
+/** A set of migrations from a downstream distribution. Never alters core tables (doc 06 §16). */
+export interface MigrationFolder {
+  /** Short lowercase name, used for the tracking table: kysely_migration_<namespace>. */
+  namespace: string;
+  migrations: Record<string, Migration>;
+}
+
+export interface MigrateResult {
+  namespace: string;
+  results: MigrationResult[];
+}
+
+async function run(db: Kysely<Database>, namespace: string, migrations: Record<string, Migration>) {
+  const suffix = namespace === 'core' ? '' : `_${namespace}`;
+  const migrator = new Migrator({
+    db,
+    provider: { getMigrations: async () => migrations },
+    migrationTableName: `kysely_migration${suffix}`,
+    migrationLockTableName: `kysely_migration_lock${suffix}`,
+  });
+  const { error, results } = await migrator.migrateToLatest();
+  if (error) throw error instanceof Error ? error : new Error(String(error));
+  return { namespace, results: results ?? [] };
+}
+
+/** Run core migrations, then each extra folder in order. Idempotent. */
+export async function migrateToLatest(
+  db: Kysely<Database>,
+  extra: readonly MigrationFolder[] = [],
+): Promise<MigrateResult[]> {
+  const out = [await run(db, 'core', coreMigrations)];
+  for (const f of extra) {
+    if (!/^[a-z][a-z0-9_]*$/.test(f.namespace) || f.namespace === 'core') {
+      throw new Error(`Invalid migration namespace: ${f.namespace}`);
+    }
+    out.push(await run(db, f.namespace, f.migrations));
+  }
+  return out;
+}

@@ -40,5 +40,11 @@
       "pnpm exec eslint --fix"
     ],
     "*.{json,md,yml,yaml,css,html}": "pnpm exec prettier --write"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "@node-rs/argon2"
+    ]
   }
 }

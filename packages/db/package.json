@@ -1,0 +1,29 @@
+{
+  "name": "@clovolio/db",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Clovolio database: Kysely types, SQLite/Postgres dialect factory, migrations",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:pg": "vitest run"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "kysely": "^0.29.9",
+    "pg": "^8.23.1",
+    "ulid": "^3.0.2"
+  },
+  "devDependencies": {
+    "@clovolio/config": "workspace:*",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/pg": "^8.15.6",
+    "vitest": "^5.1.2"
+  }
+}
