@@ -51,3 +51,15 @@ export function usdPerUnitFromBase(
 export function basePerUnit(usdPerUnit: DecimalString, usdPerBase: DecimalString): DecimalString {
   return toDecimalString(dec(usdPerUnit).dividedBy(dec(usdPerBase)));
 }
+
+/**
+ * Units that need a frozen usd_per_unit for a check-in: every unit in use plus the base,
+ * unless everything is in the base. USD is the pivot and is always 1.
+ */
+export function requiredRateUnits(unitsInUse: readonly string[], base: string): string[] {
+  const units = new Set(unitsInUse);
+  if ([...units].every((u) => u === base)) return [];
+  units.add(base);
+  units.delete('USD');
+  return [...units].sort();
+}

@@ -63,3 +63,16 @@ describe('USD rate', () => {
     expect(() => convert('2', 'USD', 'EUR', { EUR: '0' })).toThrow(MissingRateError);
   });
 });
+
+describe('requiredRateUnits', () => {
+  it('needs no rates when everything is in the base currency', async () => {
+    const { requiredRateUnits } = await import('../src/rates.ts');
+    expect(requiredRateUnits(['IDR', 'IDR'], 'IDR')).toEqual([]);
+  });
+  it('needs every other unit plus the base, never USD', async () => {
+    const { requiredRateUnits } = await import('../src/rates.ts');
+    expect(requiredRateUnits(['IDR', 'BTC', 'USDT', 'BTC'], 'IDR')).toEqual(['BTC', 'IDR', 'USDT']);
+    expect(requiredRateUnits(['USD', 'IDR'], 'IDR')).toEqual(['IDR']);
+    expect(requiredRateUnits(['USD', 'SGD'], 'USD')).toEqual(['SGD']);
+  });
+});
