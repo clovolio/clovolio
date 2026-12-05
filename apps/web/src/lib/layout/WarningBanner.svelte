@@ -28,7 +28,7 @@
   a {
     color: var(--ink);
     font-weight: 700;
-    min-height: 32px;
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
   }

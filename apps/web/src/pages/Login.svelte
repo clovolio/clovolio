@@ -97,11 +97,11 @@
   .forgot {
     position: absolute;
     right: 0;
-    top: -6px;
+    top: -14px;
     background: none;
     border: 0;
     padding: 6px 0;
-    min-height: 32px;
+    min-height: 44px;
     font-size: 13px;
     font-weight: 600;
     color: var(--ink);
