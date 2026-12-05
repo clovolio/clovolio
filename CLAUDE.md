@@ -47,9 +47,12 @@ pnpm typecheck        # tsc / svelte-check in every package
 pnpm test             # unit + integration (SQLite)
 pnpm test:pg          # integration on Postgres (needs docker/docker-compose.dev.yml up)
 pnpm test:e2e         # Playwright (builds and starts the server)
-pnpm build            # build all packages and apps
+pnpm build            # build the web app (server runs TS sources on Node 24)
+pnpm check:money      # fail on float parsing near money
+pnpm gen:api          # regenerate openapi.json and web client types
 pnpm db:migrate       # run migrations against DATABASE_URL
 pnpm db:migration:new <name>
+PW_CHANNEL=msedge pnpm test:e2e   # reuse an installed browser locally
 ```
 
 ## Conventions

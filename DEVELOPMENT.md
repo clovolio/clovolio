@@ -1,0 +1,82 @@
+# Development
+
+## Prerequisites
+
+- Node.js 24 (see `.nvmrc`) and pnpm 9 (`corepack enable`)
+- Docker, for the Postgres tests and the image build
+
+## Setup
+
+```sh
+cp .env.dev .env
+pnpm install
+pnpm dev          # server on :3000, web on :5173 (proxies /api)
+```
+
+Open http://localhost:5173 and complete the setup. For demo data in an empty household:
+`pnpm --filter @clovolio/server cli seed-demo`.
+
+The server runs its TypeScript sources directly on Node 24 (type stripping), so there is no server
+build step. Only erasable TypeScript is allowed (no enums, namespaces or parameter properties).
+
+## Layout
+
+```
+apps/server     Fastify API, CLI, serves the built web app
+apps/web        Svelte 5 SPA: lib/router, lib/ui, lib/layout, lib/features, pages
+packages/core   Pure domain logic: money, units, rates, goals, totals, formatting
+packages/db     Kysely types, SQLite/Postgres connection, migrations
+packages/config Shared tsconfig and ESLint presets
+examples/       downstream-hello: proves the extension API
+docker/         Dockerfile and compose files
+docs/adr        Architecture decision records
+```
+
+Server modules follow `routes.ts` (TypeBox schemas) → `service.ts` (rules) → `repo.ts`
+(Kysely only). All money math lives in `packages/core` on decimal.js; amounts and rates travel
+as decimal strings. `pnpm check:money` guards against float parsing.
+
+## Checks
+
+```sh
+pnpm lint         # ESLint + Prettier
+pnpm typecheck    # tsc and svelte-check
+pnpm test         # unit + integration on SQLite
+pnpm build        # web bundle
+pnpm test:e2e     # Playwright smoke test (builds, starts a server on :3100)
+```
+
+Postgres tests:
+
+```sh
+docker compose -f docker/docker-compose.dev.yml up -d
+TEST_DATABASE_URL=postgres://clovolio:clovolio@localhost:54329/clovolio pnpm test:pg
+```
+
+Locally, Playwright can reuse an installed browser: `PW_CHANNEL=msedge pnpm test:e2e`
+(or `chrome`); otherwise run `pnpm --filter @clovolio/web exec playwright install chromium`.
+
+## Database migrations
+
+```sh
+pnpm db:migration:new add_something   # creates packages/db/src/migrations/NNNN_add_something.ts
+pnpm db:migrate
+```
+
+Use portable schema only: TEXT for ids, decimals, JSON and timestamps; INTEGER for booleans.
+Never edit a migration after it has been released.
+
+## API types
+
+Route schemas generate the OpenAPI spec, which generates the web client types:
+
+```sh
+pnpm gen:api
+```
+
+CI fails when the committed spec or types are stale.
+
+## Translations
+
+UI strings live in `apps/web/messages/en.json` and `id.json` (Paraglide). Add every key to both
+files; a test checks that the keys and placeholders match. Indonesian uses the casual "kamu".

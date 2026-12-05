@@ -1,0 +1,85 @@
+# Clovolio
+
+**A goal-first net worth tracker you host yourself.**
+
+Most trackers start from a dashboard of returns. Clovolio starts from the promises you make to
+yourself: "never let my emergency cash drop below Rp 40 jt", "hold 0.05 BTC by 2028". Once a
+month you do a short check-in, and Clovolio tells you whether every goal is still safe.
+
+> Status: **0.1, early development.** Not ready for real use yet. Interfaces and data may change.
+
+## Why Clovolio
+
+- **Goals are the hero.** Floors you must not break and targets you build toward, by asset
+  class (cash, bonds, stocks, gold, stablecoins, crypto, receivables), by BTC units, or by
+  stablecoins in USDT.
+- **Monthly, not daily.** One snapshot a month, no transaction ledger. Rates are frozen with
+  each month (against USD), so history never changes when prices or your base currency do.
+- **Your data stays yours.** One Docker container, SQLite by default, no telemetry.
+- **English and Bahasa Indonesia.**
+
+## Features in 0.1
+
+- First-run setup (the first account becomes the owner), login, sessions
+- Platforms (bank, broker, exchange, wallet, personal) and holdings in any supported currency,
+  stablecoin, coin or gold unit
+- Monthly check-in with live conversion, prefilled from last month, empty-platform handling
+- Floor and target goals, goal cards with status, coach line and summary
+- Accounts page with allocation by class
+- Desktop sidebar and phone bottom navigation
+
+Planned next: live prices and multi-currency display (0.2), spreadsheet import and timeline (0.3),
+buy check and backups (0.4), household viewers, reminders and PWA (0.5).
+
+## Self-hosting
+
+Requirements: Docker with Compose v2.24+. Images are amd64 and arm64 (32-bit arm/v7 is not
+supported).
+
+```sh
+cp .env.example .env
+# set SESSION_SECRET in .env, e.g. openssl rand -hex 32
+docker compose -f docker/docker-compose.yml up -d
+```
+
+Open http://localhost:3000 and complete the setup. Put Clovolio behind a reverse proxy with HTTPS
+(for example Caddy) before using it over a network.
+
+To use Postgres instead of SQLite: `docker/docker-compose.postgres.yml` (also set
+`POSTGRES_PASSWORD`).
+
+Forgot a password? `docker compose -f docker/docker-compose.yml exec clovolio clovolio reset-password you@example.com`
+
+### Configuration
+
+| Variable                                  | Default                  | Notes                                                        |
+| ----------------------------------------- | ------------------------ | ------------------------------------------------------------ |
+| `DATABASE_URL`                            | `file:/data/clovolio.db` | `postgres://user:pass@host:5432/clovolio` for Postgres       |
+| `ROOT_URL`                                | `http://localhost:3000`  | Public URL; `https://` enables secure cookies and HSTS       |
+| `HOST` / `PORT`                           | `0.0.0.0` / `3000`       |                                                              |
+| `SESSION_SECRET`                          | required                 | 32+ random characters                                        |
+| `TRUST_PROXY`                             | `false`                  | Set `true` behind a reverse proxy                            |
+| `TZ`                                      | `Asia/Jakarta`           | Time zone for "which month is it" and reminders              |
+| `COINGECKO_API_KEY`                       | none                     | Free Demo key, used from 0.2                                 |
+| `FIAT_RATES_PROVIDER`                     | `exchangerate-api-open`  | Used from 0.2                                                |
+| `SMTP_URL` / `SMTP_FROM`                  | none                     | Email, used from 0.5                                         |
+| `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` | none                     | Optional AI summary, from 0.9                                |
+| `ENABLE_FEATURE_API_DOCS`                 | `false`                  | Serve OpenAPI docs at `/api/docs`                            |
+| `LOG_LEVEL`                               | `info`                   | `fatal`, `error`, `warn`, `info`, `debug`, `trace`, `silent` |
+
+Upgrading: pull the new image and restart; migrations run on start. Back up the `/data` volume
+first.
+
+## Tech stack
+
+Node.js 24, Fastify 5 + TypeBox, Kysely on SQLite or Postgres, Svelte 5 + Vite (single-page app
+with a code-defined router), decimal.js for all money math, Paraglide for i18n, Vitest and
+Playwright. See [DEVELOPMENT.md](DEVELOPMENT.md) and the decision records in [docs/adr](docs/adr).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
+
+## License
+
+[AGPL-3.0](LICENSE). The Clovolio name and logo are not covered by the license.
