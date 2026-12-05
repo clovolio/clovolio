@@ -1,1 +1,31 @@
+# Private planning and reference docs (never committed)
 tmp/
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.svelte-kit/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+
+# Databases
+*.db
+*.db-*
+data/
+
+# Test output
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
