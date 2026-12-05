@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/coverage
+**/test-results
+**/playwright-report
+**/paraglide
+.git
+.github
+.husky
+.claude
+tmp
+data
+.env
+*.db
+*.db-*

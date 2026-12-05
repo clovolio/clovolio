@@ -1,0 +1,33 @@
+# Clovolio with Postgres. Set POSTGRES_PASSWORD and SESSION_SECRET in .env.
+#   docker compose -f docker/docker-compose.postgres.yml up -d
+services:
+  clovolio:
+    image: clovolio:local
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      DATABASE_URL: postgres://clovolio:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/clovolio
+    ports: ['3000:3000']
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: clovolio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: clovolio
+    volumes: ['clovolio-pg:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U clovolio']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+volumes:
+  clovolio-pg:

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "schedule": ["before 6am on monday"],
+  "minimumReleaseAge": "3 days",
+  "rangeStrategy": "bump",
+  "packageRules": [
+    { "groupName": "all non-major dependencies", "matchUpdateTypes": ["minor", "patch", "digest"] },
+    { "groupName": "github actions", "matchManagers": ["github-actions"] }
+  ]
+}

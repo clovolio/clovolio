@@ -1,0 +1,17 @@
+# Build the image from this checkout (for development and testing the Dockerfile).
+#   docker compose -f docker/docker-compose.build.yml up --build
+services:
+  clovolio:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: clovolio:dev
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      DATABASE_URL: file:/data/clovolio.db
+    ports: ['3000:3000']
+    volumes: ['clovolio-build-data:/data']
+volumes:
+  clovolio-build-data:

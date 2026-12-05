@@ -1,0 +1,20 @@
+# Clovolio with SQLite in a volume.
+#   cp .env.example .env        # then set SESSION_SECRET (openssl rand -hex 32)
+#   docker compose -f docker/docker-compose.yml up -d
+# Until images are published this builds locally; then it will use the published image.
+services:
+  clovolio:
+    image: clovolio:local
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      DATABASE_URL: file:/data/clovolio.db
+    ports: ['3000:3000']
+    volumes: ['clovolio-data:/data']
+    restart: unless-stopped
+volumes:
+  clovolio-data:
