@@ -4,6 +4,8 @@
  */
 import { type DecimalString, dec, isZero, toDecimalString } from './money.ts';
 
+const CONVERT_PLACES = 18;
+
 export type UsdRates = Readonly<Record<string, DecimalString>>;
 
 export class MissingRateError extends Error {
@@ -31,7 +33,9 @@ export function convert(
 ): DecimalString {
   if (from === to || isZero(amount)) return toDecimalString(dec(amount));
   const usd = dec(amount).times(dec(rateOf(from, rates)));
-  return toDecimalString(usd.dividedBy(dec(rateOf(to, rates))));
+  // Round away the tail that 1/x pivot rates leave (8249999.999... -> 8250000); 18 places is far
+  // beyond any unit's precision.
+  return toDecimalString(usd.dividedBy(dec(rateOf(to, rates))).toDecimalPlaces(CONVERT_PLACES));
 }
 
 /** Rate entry "1 USD = n BASE" → usd_per_unit of the base currency. */

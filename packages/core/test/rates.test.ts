@@ -76,3 +76,12 @@ describe('requiredRateUnits', () => {
     expect(requiredRateUnits(['USD', 'SGD'], 'USD')).toEqual(['SGD']);
   });
 });
+
+describe('pivot precision', () => {
+  it('does not leave 0.999… artifacts from 1/x rates', () => {
+    const r = { IDR: usdPerBaseFromUsd('16500') };
+    expect(convert('500', 'USD', 'IDR', r)).toBe('8250000');
+    expect(convert('8250000', 'IDR', 'USD', r)).toBe('500');
+    expect(convert('0.12345678', 'BTC', 'IDR', { ...r, BTC: '90000' })).toBe('183333318.3');
+  });
+});
