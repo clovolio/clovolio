@@ -1,0 +1,11 @@
+tmp/
+pnpm-lock.yaml
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+**/paraglide/
+apps/web/src/lib/api/schema.d.ts
+apps/server/openapi.json
+LICENSE

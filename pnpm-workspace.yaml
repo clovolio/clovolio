@@ -1,0 +1,10 @@
+packages:
+  - packages/*
+  - apps/*
+  - examples/*
+
+# Only these packages may run install scripts (supply-chain allowlist, doc 06 §11.2).
+onlyBuiltDependencies:
+  - better-sqlite3
+  - esbuild
+  - '@node-rs/argon2'

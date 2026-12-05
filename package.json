@@ -1,0 +1,44 @@
+{
+  "name": "clovolio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Goal-first net worth tracker (self-hosted edition)",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @clovolio/server --filter @clovolio/web dev",
+    "build": "pnpm -r --filter ./packages/** --filter ./apps/** run build",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r --workspace-concurrency=1 run test",
+    "test:pg": "pnpm --filter @clovolio/db --filter @clovolio/server run test:pg",
+    "test:e2e": "pnpm --filter @clovolio/web run test:e2e",
+    "check:money": "node scripts/check-money.mjs",
+    "gen:api": "pnpm --filter @clovolio/server run gen:openapi && pnpm --filter @clovolio/web run gen:api",
+    "db:migrate": "pnpm --filter @clovolio/server run cli migrate",
+    "db:migration:new": "node scripts/new-migration.mjs",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@clovolio/config": "workspace:*",
+    "@types/node": "^24.19.4",
+    "eslint": "^10.16.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.2",
+    "prettier-plugin-svelte": "^4.2.0",
+    "typescript": "~6.0.3"
+  },
+  "lint-staged": {
+    "*.{ts,js,mjs,svelte}": [
+      "pnpm exec prettier --write",
+      "pnpm exec eslint --fix"
+    ],
+    "*.{json,md,yml,yaml,css,html}": "pnpm exec prettier --write"
+  }
+}
