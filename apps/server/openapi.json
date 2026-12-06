@@ -20,9 +20,7 @@
   "paths": {
     "/api/v1/health": {
       "get": {
-        "tags": [
-          "health"
-        ],
+        "tags": ["health"],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -30,10 +28,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "status",
-                    "db"
-                  ],
+                  "required": ["status", "db"],
                   "properties": {
                     "status": {
                       "type": "string"
@@ -52,10 +47,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "status",
-                    "db"
-                  ],
+                  "required": ["status", "db"],
                   "properties": {
                     "status": {
                       "type": "string"
@@ -73,9 +65,7 @@
     },
     "/api/v1/health/liveness": {
       "get": {
-        "tags": [
-          "health"
-        ],
+        "tags": ["health"],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -83,9 +73,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "status"
-                  ],
+                  "required": ["status"],
                   "properties": {
                     "status": {
                       "type": "string"
@@ -100,9 +88,7 @@
     },
     "/api/v1/config": {
       "get": {
-        "tags": [
-          "config"
-        ],
+        "tags": ["config"],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -142,10 +128,7 @@
                       "type": "array",
                       "items": {
                         "type": "object",
-                        "required": [
-                          "id",
-                          "label"
-                        ],
+                        "required": ["id", "label"],
                         "properties": {
                           "id": {
                             "type": "string"
@@ -166,23 +149,14 @@
     },
     "/api/v1/setup": {
       "post": {
-        "tags": [
-          "setup"
-        ],
+        "tags": ["setup"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "serverName",
-                  "name",
-                  "email",
-                  "password",
-                  "baseCurrency",
-                  "language"
-                ],
+                "required": ["serverName", "name", "email", "password", "baseCurrency", "language"],
                 "properties": {
                   "serverName": {
                     "type": "string",
@@ -206,32 +180,17 @@
                     "maxLength": 1024
                   },
                   "baseCurrency": {
-                    "enum": [
-                      "IDR",
-                      "USD",
-                      "SGD",
-                      "EUR",
-                      "JPY",
-                      "MYR",
-                      "AUD",
-                      "SAR",
-                      "GBP",
-                      "CNY"
-                    ]
+                    "enum": ["IDR", "USD", "SGD", "EUR", "JPY", "MYR", "AUD", "SAR", "GBP", "CNY"]
                   },
                   "language": {
                     "anyOf": [
                       {
                         "type": "string",
-                        "enum": [
-                          "en"
-                        ]
+                        "enum": ["en"]
                       },
                       {
                         "type": "string",
-                        "enum": [
-                          "id"
-                        ]
+                        "enum": ["id"]
                       }
                     ]
                   }
@@ -247,20 +206,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "user",
-                    "household"
-                  ],
+                  "required": ["user", "household"],
                   "properties": {
                     "user": {
                       "type": "object",
-                      "required": [
-                        "id",
-                        "name",
-                        "email",
-                        "role",
-                        "language"
-                      ],
+                      "required": ["id", "name", "email", "role", "language"],
                       "properties": {
                         "id": {
                           "type": "string"
@@ -275,15 +225,11 @@
                           "anyOf": [
                             {
                               "type": "string",
-                              "enum": [
-                                "owner"
-                              ]
+                              "enum": ["owner"]
                             },
                             {
                               "type": "string",
-                              "enum": [
-                                "viewer"
-                              ]
+                              "enum": ["viewer"]
                             }
                           ]
                         },
@@ -291,15 +237,11 @@
                           "anyOf": [
                             {
                               "type": "string",
-                              "enum": [
-                                "en"
-                              ]
+                              "enum": ["en"]
                             },
                             {
                               "type": "string",
-                              "enum": [
-                                "id"
-                              ]
+                              "enum": ["id"]
                             }
                           ]
                         }
@@ -307,11 +249,7 @@
                     },
                     "household": {
                       "type": "object",
-                      "required": [
-                        "id",
-                        "name",
-                        "baseCurrency"
-                      ],
+                      "required": ["id", "name", "baseCurrency"],
                       "properties": {
                         "id": {
                           "type": "string"
@@ -335,16 +273,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -366,16 +299,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -396,19 +324,14 @@
     },
     "/api/v1/auth/login": {
       "post": {
-        "tags": [
-          "auth"
-        ],
+        "tags": ["auth"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "email",
-                  "password"
-                ],
+                "required": ["email", "password"],
                 "properties": {
                   "email": {
                     "type": "string",
@@ -436,20 +359,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "user",
-                    "household"
-                  ],
+                  "required": ["user", "household"],
                   "properties": {
                     "user": {
                       "type": "object",
-                      "required": [
-                        "id",
-                        "name",
-                        "email",
-                        "role",
-                        "language"
-                      ],
+                      "required": ["id", "name", "email", "role", "language"],
                       "properties": {
                         "id": {
                           "type": "string"
@@ -464,15 +378,11 @@
                           "anyOf": [
                             {
                               "type": "string",
-                              "enum": [
-                                "owner"
-                              ]
+                              "enum": ["owner"]
                             },
                             {
                               "type": "string",
-                              "enum": [
-                                "viewer"
-                              ]
+                              "enum": ["viewer"]
                             }
                           ]
                         },
@@ -480,15 +390,11 @@
                           "anyOf": [
                             {
                               "type": "string",
-                              "enum": [
-                                "en"
-                              ]
+                              "enum": ["en"]
                             },
                             {
                               "type": "string",
-                              "enum": [
-                                "id"
-                              ]
+                              "enum": ["id"]
                             }
                           ]
                         }
@@ -496,11 +402,7 @@
                     },
                     "household": {
                       "type": "object",
-                      "required": [
-                        "id",
-                        "name",
-                        "baseCurrency"
-                      ],
+                      "required": ["id", "name", "baseCurrency"],
                       "properties": {
                         "id": {
                           "type": "string"
@@ -524,16 +426,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -555,16 +452,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -585,9 +477,7 @@
     },
     "/api/v1/auth/logout": {
       "post": {
-        "tags": [
-          "auth"
-        ],
+        "tags": ["auth"],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -595,15 +485,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "ok"
-                  ],
+                  "required": ["ok"],
                   "properties": {
                     "ok": {
                       "type": "boolean",
-                      "enum": [
-                        true
-                      ]
+                      "enum": [true]
                     }
                   }
                 }
@@ -615,9 +501,7 @@
     },
     "/api/v1/auth/me": {
       "get": {
-        "tags": [
-          "auth"
-        ],
+        "tags": ["auth"],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -625,20 +509,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "user",
-                    "household"
-                  ],
+                  "required": ["user", "household"],
                   "properties": {
                     "user": {
                       "type": "object",
-                      "required": [
-                        "id",
-                        "name",
-                        "email",
-                        "role",
-                        "language"
-                      ],
+                      "required": ["id", "name", "email", "role", "language"],
                       "properties": {
                         "id": {
                           "type": "string"
@@ -653,15 +528,11 @@
                           "anyOf": [
                             {
                               "type": "string",
-                              "enum": [
-                                "owner"
-                              ]
+                              "enum": ["owner"]
                             },
                             {
                               "type": "string",
-                              "enum": [
-                                "viewer"
-                              ]
+                              "enum": ["viewer"]
                             }
                           ]
                         },
@@ -669,15 +540,11 @@
                           "anyOf": [
                             {
                               "type": "string",
-                              "enum": [
-                                "en"
-                              ]
+                              "enum": ["en"]
                             },
                             {
                               "type": "string",
-                              "enum": [
-                                "id"
-                              ]
+                              "enum": ["id"]
                             }
                           ]
                         }
@@ -685,11 +552,7 @@
                     },
                     "household": {
                       "type": "object",
-                      "required": [
-                        "id",
-                        "name",
-                        "baseCurrency"
-                      ],
+                      "required": ["id", "name", "baseCurrency"],
                       "properties": {
                         "id": {
                           "type": "string"
@@ -713,16 +576,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -741,9 +599,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "auth"
-        ],
+        "tags": ["auth"],
         "requestBody": {
           "required": true,
           "content": {
@@ -760,15 +616,11 @@
                     "anyOf": [
                       {
                         "type": "string",
-                        "enum": [
-                          "en"
-                        ]
+                        "enum": ["en"]
                       },
                       {
                         "type": "string",
-                        "enum": [
-                          "id"
-                        ]
+                        "enum": ["id"]
                       }
                     ]
                   }
@@ -784,20 +636,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "user",
-                    "household"
-                  ],
+                  "required": ["user", "household"],
                   "properties": {
                     "user": {
                       "type": "object",
-                      "required": [
-                        "id",
-                        "name",
-                        "email",
-                        "role",
-                        "language"
-                      ],
+                      "required": ["id", "name", "email", "role", "language"],
                       "properties": {
                         "id": {
                           "type": "string"
@@ -812,15 +655,11 @@
                           "anyOf": [
                             {
                               "type": "string",
-                              "enum": [
-                                "owner"
-                              ]
+                              "enum": ["owner"]
                             },
                             {
                               "type": "string",
-                              "enum": [
-                                "viewer"
-                              ]
+                              "enum": ["viewer"]
                             }
                           ]
                         },
@@ -828,15 +667,11 @@
                           "anyOf": [
                             {
                               "type": "string",
-                              "enum": [
-                                "en"
-                              ]
+                              "enum": ["en"]
                             },
                             {
                               "type": "string",
-                              "enum": [
-                                "id"
-                              ]
+                              "enum": ["id"]
                             }
                           ]
                         }
@@ -844,11 +679,7 @@
                     },
                     "household": {
                       "type": "object",
-                      "required": [
-                        "id",
-                        "name",
-                        "baseCurrency"
-                      ],
+                      "required": ["id", "name", "baseCurrency"],
                       "properties": {
                         "id": {
                           "type": "string"
@@ -872,16 +703,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -902,19 +728,14 @@
     },
     "/api/v1/auth/password": {
       "post": {
-        "tags": [
-          "auth"
-        ],
+        "tags": ["auth"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "currentPassword",
-                  "newPassword"
-                ],
+                "required": ["currentPassword", "newPassword"],
                 "properties": {
                   "currentPassword": {
                     "type": "string",
@@ -938,15 +759,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "ok"
-                  ],
+                  "required": ["ok"],
                   "properties": {
                     "ok": {
                       "type": "boolean",
-                      "enum": [
-                        true
-                      ]
+                      "enum": [true]
                     }
                   }
                 }
@@ -959,16 +776,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -989,9 +801,7 @@
     },
     "/api/v1/platforms": {
       "get": {
-        "tags": [
-          "platforms"
-        ],
+        "tags": ["platforms"],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -999,11 +809,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "baseCurrency",
-                    "latestMonth",
-                    "items"
-                  ],
+                  "required": ["baseCurrency", "latestMonth", "items"],
                   "properties": {
                     "baseCurrency": {
                       "type": "string"
@@ -1034,13 +840,7 @@
                             "type": "string"
                           },
                           "kind": {
-                            "enum": [
-                              "bank",
-                              "broker",
-                              "exchange",
-                              "wallet",
-                              "personal"
-                            ]
+                            "enum": ["bank", "broker", "exchange", "wallet", "personal"]
                           },
                           "source": {
                             "type": "string"
@@ -1049,15 +849,11 @@
                             "anyOf": [
                               {
                                 "type": "string",
-                                "enum": [
-                                  "open"
-                                ]
+                                "enum": ["open"]
                               },
                               {
                                 "type": "string",
-                                "enum": [
-                                  "closed"
-                                ]
+                                "enum": ["closed"]
                               }
                             ]
                           },
@@ -1116,15 +912,11 @@
                                   "anyOf": [
                                     {
                                       "type": "string",
-                                      "enum": [
-                                        "open"
-                                      ]
+                                      "enum": ["open"]
                                     },
                                     {
                                       "type": "string",
-                                      "enum": [
-                                        "sold"
-                                      ]
+                                      "enum": ["sold"]
                                     }
                                   ]
                                 },
@@ -1162,19 +954,14 @@
         }
       },
       "post": {
-        "tags": [
-          "platforms"
-        ],
+        "tags": ["platforms"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "name",
-                  "kind"
-                ],
+                "required": ["name", "kind"],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -1182,13 +969,7 @@
                     "maxLength": 120
                   },
                   "kind": {
-                    "enum": [
-                      "bank",
-                      "broker",
-                      "exchange",
-                      "wallet",
-                      "personal"
-                    ]
+                    "enum": ["bank", "broker", "exchange", "wallet", "personal"]
                   },
                   "source": {
                     "type": "string",
@@ -1206,9 +987,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "id"
-                  ],
+                  "required": ["id"],
                   "properties": {
                     "id": {
                       "type": "string"
@@ -1224,16 +1003,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -1254,18 +1028,14 @@
     },
     "/api/v1/platforms/{id}": {
       "patch": {
-        "tags": [
-          "platforms"
-        ],
+        "tags": ["platforms"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "version"
-                ],
+                "required": ["version"],
                 "properties": {
                   "version": {
                     "type": "integer",
@@ -1277,27 +1047,17 @@
                     "maxLength": 120
                   },
                   "kind": {
-                    "enum": [
-                      "bank",
-                      "broker",
-                      "exchange",
-                      "wallet",
-                      "personal"
-                    ]
+                    "enum": ["bank", "broker", "exchange", "wallet", "personal"]
                   },
                   "status": {
                     "anyOf": [
                       {
                         "type": "string",
-                        "enum": [
-                          "open"
-                        ]
+                        "enum": ["open"]
                       },
                       {
                         "type": "string",
-                        "enum": [
-                          "closed"
-                        ]
+                        "enum": ["closed"]
                       }
                     ]
                   }
@@ -1325,15 +1085,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "ok"
-                  ],
+                  "required": ["ok"],
                   "properties": {
                     "ok": {
                       "type": "boolean",
-                      "enum": [
-                        true
-                      ]
+                      "enum": [true]
                     }
                   }
                 }
@@ -1346,16 +1102,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -1377,16 +1128,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -1407,19 +1153,14 @@
     },
     "/api/v1/platforms/{id}/holdings": {
       "post": {
-        "tags": [
-          "holdings"
-        ],
+        "tags": ["holdings"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "name",
-                  "unit"
-                ],
+                "required": ["name", "unit"],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -1448,15 +1189,7 @@
                     ]
                   },
                   "assetClass": {
-                    "enum": [
-                      "cash",
-                      "bonds",
-                      "stocks",
-                      "gold",
-                      "stable",
-                      "crypto",
-                      "receivables"
-                    ]
+                    "enum": ["cash", "bonds", "stocks", "gold", "stable", "crypto", "receivables"]
                   },
                   "tag": {
                     "type": "string",
@@ -1487,9 +1220,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "id"
-                  ],
+                  "required": ["id"],
                   "properties": {
                     "id": {
                       "type": "string"
@@ -1505,16 +1236,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -1536,16 +1262,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -1566,18 +1287,14 @@
     },
     "/api/v1/holdings/{id}": {
       "patch": {
-        "tags": [
-          "holdings"
-        ],
+        "tags": ["holdings"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "version"
-                ],
+                "required": ["version"],
                 "properties": {
                   "version": {
                     "type": "integer",
@@ -1589,29 +1306,17 @@
                     "maxLength": 120
                   },
                   "assetClass": {
-                    "enum": [
-                      "cash",
-                      "bonds",
-                      "stocks",
-                      "gold",
-                      "stable",
-                      "crypto",
-                      "receivables"
-                    ]
+                    "enum": ["cash", "bonds", "stocks", "gold", "stable", "crypto", "receivables"]
                   },
                   "status": {
                     "anyOf": [
                       {
                         "type": "string",
-                        "enum": [
-                          "open"
-                        ]
+                        "enum": ["open"]
                       },
                       {
                         "type": "string",
-                        "enum": [
-                          "sold"
-                        ]
+                        "enum": ["sold"]
                       }
                     ]
                   },
@@ -1644,15 +1349,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "ok"
-                  ],
+                  "required": ["ok"],
                   "properties": {
                     "ok": {
                       "type": "boolean",
-                      "enum": [
-                        true
-                      ]
+                      "enum": [true]
                     }
                   }
                 }
@@ -1665,16 +1366,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -1696,16 +1392,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -1726,9 +1417,7 @@
     },
     "/api/v1/checkins": {
       "get": {
-        "tags": [
-          "checkins"
-        ],
+        "tags": ["checkins"],
         "parameters": [
           {
             "schema": {
@@ -1759,23 +1448,13 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "items",
-                    "nextCursor"
-                  ],
+                  "required": ["items", "nextCursor"],
                   "properties": {
                     "items": {
                       "type": "array",
                       "items": {
                         "type": "object",
-                        "required": [
-                          "month",
-                          "status",
-                          "origin",
-                          "savedAt",
-                          "version",
-                          "total"
-                        ],
+                        "required": ["month", "status", "origin", "savedAt", "version", "total"],
                         "properties": {
                           "month": {
                             "type": "string"
@@ -1784,15 +1463,11 @@
                             "anyOf": [
                               {
                                 "type": "string",
-                                "enum": [
-                                  "draft"
-                                ]
+                                "enum": ["draft"]
                               },
                               {
                                 "type": "string",
-                                "enum": [
-                                  "saved"
-                                ]
+                                "enum": ["saved"]
                               }
                             ]
                           },
@@ -1800,21 +1475,15 @@
                             "anyOf": [
                               {
                                 "type": "string",
-                                "enum": [
-                                  "live"
-                                ]
+                                "enum": ["live"]
                               },
                               {
                                 "type": "string",
-                                "enum": [
-                                  "backfilled"
-                                ]
+                                "enum": ["backfilled"]
                               },
                               {
                                 "type": "string",
-                                "enum": [
-                                  "imported"
-                                ]
+                                "enum": ["imported"]
                               }
                             ]
                           },
@@ -1849,9 +1518,7 @@
     },
     "/api/v1/checkins/{month}": {
       "get": {
-        "tags": [
-          "checkins"
-        ],
+        "tags": ["checkins"],
         "parameters": [
           {
             "schema": {
@@ -1896,15 +1563,11 @@
                           "anyOf": [
                             {
                               "type": "string",
-                              "enum": [
-                                "draft"
-                              ]
+                              "enum": ["draft"]
                             },
                             {
                               "type": "string",
-                              "enum": [
-                                "saved"
-                              ]
+                              "enum": ["saved"]
                             }
                           ]
                         },
@@ -1912,21 +1575,15 @@
                           "anyOf": [
                             {
                               "type": "string",
-                              "enum": [
-                                "live"
-                              ]
+                              "enum": ["live"]
                             },
                             {
                               "type": "string",
-                              "enum": [
-                                "backfilled"
-                              ]
+                              "enum": ["backfilled"]
                             },
                             {
                               "type": "string",
-                              "enum": [
-                                "imported"
-                              ]
+                              "enum": ["imported"]
                             }
                           ]
                         },
@@ -1969,9 +1626,7 @@
                     },
                     {
                       "type": "object",
-                      "required": [
-                        "total"
-                      ],
+                      "required": ["total"],
                       "properties": {
                         "total": {
                           "type": "string",
@@ -1993,16 +1648,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -2023,9 +1673,7 @@
     },
     "/api/v1/checkins/{month}/form": {
       "get": {
-        "tags": [
-          "checkins"
-        ],
+        "tags": ["checkins"],
         "parameters": [
           {
             "schema": {
@@ -2093,15 +1741,11 @@
                           "anyOf": [
                             {
                               "type": "string",
-                              "enum": [
-                                "draft"
-                              ]
+                              "enum": ["draft"]
                             },
                             {
                               "type": "string",
-                              "enum": [
-                                "saved"
-                              ]
+                              "enum": ["saved"]
                             }
                           ]
                         },
@@ -2109,21 +1753,15 @@
                           "anyOf": [
                             {
                               "type": "string",
-                              "enum": [
-                                "live"
-                              ]
+                              "enum": ["live"]
                             },
                             {
                               "type": "string",
-                              "enum": [
-                                "backfilled"
-                              ]
+                              "enum": ["backfilled"]
                             },
                             {
                               "type": "string",
-                              "enum": [
-                                "imported"
-                              ]
+                              "enum": ["imported"]
                             }
                           ]
                         },
@@ -2167,11 +1805,7 @@
                     },
                     "previous": {
                       "type": "object",
-                      "required": [
-                        "month",
-                        "values",
-                        "rates"
-                      ],
+                      "required": ["month", "values", "rates"],
                       "properties": {
                         "month": {
                           "type": "string"
@@ -2219,13 +1853,7 @@
                             "type": "string"
                           },
                           "kind": {
-                            "enum": [
-                              "bank",
-                              "broker",
-                              "exchange",
-                              "wallet",
-                              "personal"
-                            ]
+                            "enum": ["bank", "broker", "exchange", "wallet", "personal"]
                           },
                           "source": {
                             "type": "string"
@@ -2234,15 +1862,11 @@
                             "anyOf": [
                               {
                                 "type": "string",
-                                "enum": [
-                                  "open"
-                                ]
+                                "enum": ["open"]
                               },
                               {
                                 "type": "string",
-                                "enum": [
-                                  "closed"
-                                ]
+                                "enum": ["closed"]
                               }
                             ]
                           },
@@ -2301,15 +1925,11 @@
                                   "anyOf": [
                                     {
                                       "type": "string",
-                                      "enum": [
-                                        "open"
-                                      ]
+                                      "enum": ["open"]
                                     },
                                     {
                                       "type": "string",
-                                      "enum": [
-                                        "sold"
-                                      ]
+                                      "enum": ["sold"]
                                     }
                                   ]
                                 },
@@ -2352,21 +1972,15 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": [
-                            "live"
-                          ]
+                          "enum": ["live"]
                         },
                         {
                           "type": "string",
-                          "enum": [
-                            "backfilled"
-                          ]
+                          "enum": ["backfilled"]
                         },
                         {
                           "type": "string",
-                          "enum": [
-                            "imported"
-                          ]
+                          "enum": ["imported"]
                         }
                       ]
                     },
@@ -2401,19 +2015,14 @@
     },
     "/api/v1/checkins/{month}/draft": {
       "put": {
-        "tags": [
-          "checkins"
-        ],
+        "tags": ["checkins"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "values",
-                  "rates"
-                ],
+                "required": ["values", "rates"],
                 "properties": {
                   "version": {
                     "type": "integer",
@@ -2465,11 +2074,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "month",
-                    "status",
-                    "version"
-                  ],
+                  "required": ["month", "status", "version"],
                   "properties": {
                     "month": {
                       "type": "string"
@@ -2478,15 +2083,11 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": [
-                            "draft"
-                          ]
+                          "enum": ["draft"]
                         },
                         {
                           "type": "string",
-                          "enum": [
-                            "saved"
-                          ]
+                          "enum": ["saved"]
                         }
                       ]
                     },
@@ -2504,16 +2105,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -2535,16 +2131,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -2565,18 +2156,14 @@
     },
     "/api/v1/checkins/{month}/save": {
       "post": {
-        "tags": [
-          "checkins"
-        ],
+        "tags": ["checkins"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "version"
-                ],
+                "required": ["version"],
                 "properties": {
                   "version": {
                     "type": "integer",
@@ -2594,22 +2181,14 @@
                     "type": "array",
                     "items": {
                       "type": "object",
-                      "required": [
-                        "goalId",
-                        "option",
-                        "note"
-                      ],
+                      "required": ["goalId", "option", "note"],
                       "properties": {
                         "goalId": {
                           "type": "string",
                           "maxLength": 64
                         },
                         "option": {
-                          "enum": [
-                            "move",
-                            "save",
-                            "lower"
-                          ]
+                          "enum": ["move", "save", "lower"]
                         },
                         "months": {
                           "type": "integer",
@@ -2648,11 +2227,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "month",
-                    "status",
-                    "version"
-                  ],
+                  "required": ["month", "status", "version"],
                   "properties": {
                     "month": {
                       "type": "string"
@@ -2661,15 +2236,11 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": [
-                            "draft"
-                          ]
+                          "enum": ["draft"]
                         },
                         {
                           "type": "string",
-                          "enum": [
-                            "saved"
-                          ]
+                          "enum": ["saved"]
                         }
                       ]
                     },
@@ -2687,16 +2258,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -2718,16 +2284,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -2749,16 +2310,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -2779,18 +2335,14 @@
     },
     "/api/v1/checkins/{month}/review": {
       "post": {
-        "tags": [
-          "checkins"
-        ],
+        "tags": ["checkins"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "version"
-                ],
+                "required": ["version"],
                 "properties": {
                   "version": {
                     "type": "integer",
@@ -2839,21 +2391,15 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": [
-                            "live"
-                          ]
+                          "enum": ["live"]
                         },
                         {
                           "type": "string",
-                          "enum": [
-                            "backfilled"
-                          ]
+                          "enum": ["backfilled"]
                         },
                         {
                           "type": "string",
-                          "enum": [
-                            "imported"
-                          ]
+                          "enum": ["imported"]
                         }
                       ]
                     },
@@ -2873,10 +2419,7 @@
                     },
                     "change": {
                       "type": "object",
-                      "required": [
-                        "abs",
-                        "pct"
-                      ],
+                      "required": ["abs", "pct"],
                       "properties": {
                         "abs": {
                           "type": "string",
@@ -2918,17 +2461,10 @@
                             "type": "string"
                           },
                           "kind": {
-                            "enum": [
-                              "floor",
-                              "target"
-                            ]
+                            "enum": ["floor", "target"]
                           },
                           "measure": {
-                            "enum": [
-                              "classes",
-                              "btc",
-                              "stable_usdt"
-                            ]
+                            "enum": ["classes", "btc", "stable_usdt"]
                           },
                           "classes": {
                             "type": "array",
@@ -2969,13 +2505,7 @@
                             ],
                             "properties": {
                               "status": {
-                                "enum": [
-                                  "safe",
-                                  "below_floor",
-                                  "reached",
-                                  "in_progress",
-                                  "no_data"
-                                ]
+                                "enum": ["safe", "below_floor", "reached", "in_progress", "no_data"]
                               },
                               "unit": {
                                 "type": "string"
@@ -3026,12 +2556,7 @@
                           },
                           "realign": {
                             "type": "object",
-                            "required": [
-                              "gap",
-                              "move",
-                              "save",
-                              "lower"
-                            ],
+                            "required": ["gap", "move", "save", "lower"],
                             "properties": {
                               "gap": {
                                 "type": "string",
@@ -3041,11 +2566,7 @@
                               },
                               "move": {
                                 "type": "object",
-                                "required": [
-                                  "amount",
-                                  "holdingId",
-                                  "holdingBaseValue"
-                                ],
+                                "required": ["amount", "holdingId", "holdingBaseValue"],
                                 "properties": {
                                   "amount": {
                                     "type": "string",
@@ -3068,11 +2589,7 @@
                               },
                               "save": {
                                 "type": "object",
-                                "required": [
-                                  "months",
-                                  "perMonth",
-                                  "backBy"
-                                ],
+                                "required": ["months", "perMonth", "backBy"],
                                 "properties": {
                                   "months": {
                                     "type": "integer"
@@ -3090,9 +2607,7 @@
                               },
                               "lower": {
                                 "type": "object",
-                                "required": [
-                                  "newAmount"
-                                ],
+                                "required": ["newAmount"],
                                 "properties": {
                                   "newAmount": {
                                     "type": "string",
@@ -3107,10 +2622,7 @@
                           },
                           "lesson": {
                             "type": "object",
-                            "required": [
-                              "month",
-                              "text"
-                            ],
+                            "required": ["month", "text"],
                             "properties": {
                               "month": {
                                 "type": "string"
@@ -3128,14 +2640,7 @@
                       "type": "array",
                       "items": {
                         "type": "object",
-                        "required": [
-                          "id",
-                          "name",
-                          "assetClass",
-                          "unit",
-                          "amount",
-                          "baseValue"
-                        ],
+                        "required": ["id", "name", "assetClass", "unit", "amount", "baseValue"],
                         "properties": {
                           "id": {
                             "type": "string"
@@ -3177,12 +2682,7 @@
                       "type": "array",
                       "items": {
                         "type": "object",
-                        "required": [
-                          "id",
-                          "name",
-                          "assetClass",
-                          "platformId"
-                        ],
+                        "required": ["id", "name", "assetClass", "platformId"],
                         "properties": {
                           "id": {
                             "type": "string"
@@ -3218,16 +2718,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -3249,16 +2744,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -3280,16 +2770,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -3310,9 +2795,7 @@
     },
     "/api/v1/goals": {
       "get": {
-        "tags": [
-          "goals"
-        ],
+        "tags": ["goals"],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -3320,11 +2803,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "latestMonth",
-                    "coach",
-                    "items"
-                  ],
+                  "required": ["latestMonth", "coach", "items"],
                   "properties": {
                     "latestMonth": {
                       "type": "string",
@@ -3332,17 +2811,10 @@
                     },
                     "coach": {
                       "type": "object",
-                      "required": [
-                        "kind"
-                      ],
+                      "required": ["kind"],
                       "properties": {
                         "kind": {
-                          "enum": [
-                            "no_goals",
-                            "no_data",
-                            "all_safe",
-                            "floor_broken"
-                          ]
+                          "enum": ["no_goals", "no_data", "all_safe", "floor_broken"]
                         },
                         "goalName": {
                           "type": "string"
@@ -3379,15 +2851,11 @@
                             "anyOf": [
                               {
                                 "type": "string",
-                                "enum": [
-                                  "floor"
-                                ]
+                                "enum": ["floor"]
                               },
                               {
                                 "type": "string",
-                                "enum": [
-                                  "target"
-                                ]
+                                "enum": ["target"]
                               }
                             ]
                           },
@@ -3395,21 +2863,15 @@
                             "anyOf": [
                               {
                                 "type": "string",
-                                "enum": [
-                                  "classes"
-                                ]
+                                "enum": ["classes"]
                               },
                               {
                                 "type": "string",
-                                "enum": [
-                                  "btc"
-                                ]
+                                "enum": ["btc"]
                               },
                               {
                                 "type": "string",
-                                "enum": [
-                                  "stable_usdt"
-                                ]
+                                "enum": ["stable_usdt"]
                               }
                             ]
                           },
@@ -3462,13 +2924,7 @@
                             ],
                             "properties": {
                               "status": {
-                                "enum": [
-                                  "safe",
-                                  "below_floor",
-                                  "reached",
-                                  "in_progress",
-                                  "no_data"
-                                ]
+                                "enum": ["safe", "below_floor", "reached", "in_progress", "no_data"]
                               },
                               "unit": {
                                 "type": "string"
@@ -3519,21 +2975,13 @@
                           },
                           "plan": {
                             "type": "object",
-                            "required": [
-                              "month",
-                              "option",
-                              "details"
-                            ],
+                            "required": ["month", "option", "details"],
                             "properties": {
                               "month": {
                                 "type": "string"
                               },
                               "option": {
-                                "enum": [
-                                  "move",
-                                  "save",
-                                  "lower"
-                                ]
+                                "enum": ["move", "save", "lower"]
                               },
                               "details": {
                                 "type": "object",
@@ -3544,10 +2992,7 @@
                           },
                           "lesson": {
                             "type": "object",
-                            "required": [
-                              "month",
-                              "text"
-                            ],
+                            "required": ["month", "text"],
                             "properties": {
                               "month": {
                                 "type": "string"
@@ -3569,21 +3014,14 @@
         }
       },
       "post": {
-        "tags": [
-          "goals"
-        ],
+        "tags": ["goals"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "name",
-                  "kind",
-                  "measure",
-                  "amount"
-                ],
+                "required": ["name", "kind", "measure", "amount"],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -3594,15 +3032,11 @@
                     "anyOf": [
                       {
                         "type": "string",
-                        "enum": [
-                          "floor"
-                        ]
+                        "enum": ["floor"]
                       },
                       {
                         "type": "string",
-                        "enum": [
-                          "target"
-                        ]
+                        "enum": ["target"]
                       }
                     ]
                   },
@@ -3610,36 +3044,22 @@
                     "anyOf": [
                       {
                         "type": "string",
-                        "enum": [
-                          "classes"
-                        ]
+                        "enum": ["classes"]
                       },
                       {
                         "type": "string",
-                        "enum": [
-                          "btc"
-                        ]
+                        "enum": ["btc"]
                       },
                       {
                         "type": "string",
-                        "enum": [
-                          "stable_usdt"
-                        ]
+                        "enum": ["stable_usdt"]
                       }
                     ]
                   },
                   "classes": {
                     "type": "array",
                     "items": {
-                      "enum": [
-                        "cash",
-                        "bonds",
-                        "stocks",
-                        "gold",
-                        "stable",
-                        "crypto",
-                        "receivables"
-                      ]
+                      "enum": ["cash", "bonds", "stocks", "gold", "stable", "crypto", "receivables"]
                     },
                     "maxItems": 7
                   },
@@ -3686,9 +3106,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "id"
-                  ],
+                  "required": ["id"],
                   "properties": {
                     "id": {
                       "type": "string"
@@ -3704,16 +3122,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -3734,18 +3147,14 @@
     },
     "/api/v1/goals/{id}": {
       "patch": {
-        "tags": [
-          "goals"
-        ],
+        "tags": ["goals"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "version"
-                ],
+                "required": ["version"],
                 "properties": {
                   "version": {
                     "type": "integer",
@@ -3760,15 +3169,11 @@
                     "anyOf": [
                       {
                         "type": "string",
-                        "enum": [
-                          "floor"
-                        ]
+                        "enum": ["floor"]
                       },
                       {
                         "type": "string",
-                        "enum": [
-                          "target"
-                        ]
+                        "enum": ["target"]
                       }
                     ]
                   },
@@ -3776,36 +3181,22 @@
                     "anyOf": [
                       {
                         "type": "string",
-                        "enum": [
-                          "classes"
-                        ]
+                        "enum": ["classes"]
                       },
                       {
                         "type": "string",
-                        "enum": [
-                          "btc"
-                        ]
+                        "enum": ["btc"]
                       },
                       {
                         "type": "string",
-                        "enum": [
-                          "stable_usdt"
-                        ]
+                        "enum": ["stable_usdt"]
                       }
                     ]
                   },
                   "classes": {
                     "type": "array",
                     "items": {
-                      "enum": [
-                        "cash",
-                        "bonds",
-                        "stocks",
-                        "gold",
-                        "stable",
-                        "crypto",
-                        "receivables"
-                      ]
+                      "enum": ["cash", "bonds", "stocks", "gold", "stable", "crypto", "receivables"]
                     },
                     "maxItems": 7
                   },
@@ -3864,15 +3255,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "ok"
-                  ],
+                  "required": ["ok"],
                   "properties": {
                     "ok": {
                       "type": "boolean",
-                      "enum": [
-                        true
-                      ]
+                      "enum": [true]
                     }
                   }
                 }
@@ -3885,16 +3272,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -3916,16 +3298,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -3947,16 +3324,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -3975,9 +3347,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "goals"
-        ],
+        "tags": ["goals"],
         "parameters": [
           {
             "schema": {
@@ -4006,15 +3376,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "ok"
-                  ],
+                  "required": ["ok"],
                   "properties": {
                     "ok": {
                       "type": "boolean",
-                      "enum": [
-                        true
-                      ]
+                      "enum": [true]
                     }
                   }
                 }
@@ -4027,16 +3393,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -4058,16 +3419,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -4088,9 +3444,7 @@
     },
     "/api/v1/summary": {
       "get": {
-        "tags": [
-          "summary"
-        ],
+        "tags": ["summary"],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -4134,10 +3488,7 @@
                     },
                     "change": {
                       "type": "object",
-                      "required": [
-                        "abs",
-                        "pct"
-                      ],
+                      "required": ["abs", "pct"],
                       "properties": {
                         "abs": {
                           "type": "string",
@@ -4159,11 +3510,7 @@
                       "type": "array",
                       "items": {
                         "type": "object",
-                        "required": [
-                          "assetClass",
-                          "value",
-                          "pct"
-                        ],
+                        "required": ["assetClass", "value", "pct"],
                         "properties": {
                           "assetClass": {
                             "type": "string"
@@ -4202,11 +3549,7 @@
                       "type": "array",
                       "items": {
                         "type": "object",
-                        "required": [
-                          "code",
-                          "total",
-                          "changeAbs"
-                        ],
+                        "required": ["code", "total", "changeAbs"],
                         "properties": {
                           "code": {
                             "type": "string"
@@ -4238,9 +3581,7 @@
     },
     "/api/v1/prices": {
       "get": {
-        "tags": [
-          "prices"
-        ],
+        "tags": ["prices"],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -4248,13 +3589,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "baseCurrency",
-                    "units",
-                    "rates",
-                    "crypto",
-                    "fiat"
-                  ],
+                  "required": ["baseCurrency", "units", "rates", "crypto", "fiat"],
                   "properties": {
                     "baseCurrency": {
                       "type": "string"
@@ -4341,9 +3676,7 @@
                     },
                     "fiat": {
                       "type": "object",
-                      "required": [
-                        "lastRefresh"
-                      ],
+                      "required": ["lastRefresh"],
                       "properties": {
                         "lastRefresh": {
                           "type": "string",
@@ -4361,9 +3694,7 @@
     },
     "/api/v1/prices/refresh": {
       "post": {
-        "tags": [
-          "prices"
-        ],
+        "tags": ["prices"],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -4371,30 +3702,13 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "crypto",
-                    "fiat"
-                  ],
+                  "required": ["crypto", "fiat"],
                   "properties": {
                     "crypto": {
-                      "enum": [
-                        "refreshed",
-                        "too_soon",
-                        "inactive",
-                        "disabled",
-                        "failed",
-                        "nothing"
-                      ]
+                      "enum": ["refreshed", "too_soon", "inactive", "disabled", "failed", "nothing"]
                     },
                     "fiat": {
-                      "enum": [
-                        "refreshed",
-                        "too_soon",
-                        "inactive",
-                        "disabled",
-                        "failed",
-                        "nothing"
-                      ]
+                      "enum": ["refreshed", "too_soon", "inactive", "disabled", "failed", "nothing"]
                     }
                   }
                 }
@@ -4406,18 +3720,14 @@
     },
     "/api/v1/prices/{unit}/manual": {
       "put": {
-        "tags": [
-          "prices"
-        ],
+        "tags": ["prices"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "basePerUnit"
-                ],
+                "required": ["basePerUnit"],
                 "properties": {
                   "basePerUnit": {
                     "type": "string",
@@ -4464,15 +3774,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "ok"
-                  ],
+                  "required": ["ok"],
                   "properties": {
                     "ok": {
                       "type": "boolean",
-                      "enum": [
-                        true
-                      ]
+                      "enum": [true]
                     }
                   }
                 }
@@ -4485,16 +3791,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -4513,9 +3814,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "prices"
-        ],
+        "tags": ["prices"],
         "parameters": [
           {
             "schema": {
@@ -4551,15 +3850,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "ok"
-                  ],
+                  "required": ["ok"],
                   "properties": {
                     "ok": {
                       "type": "boolean",
-                      "enum": [
-                        true
-                      ]
+                      "enum": [true]
                     }
                   }
                 }
@@ -4571,9 +3866,7 @@
     },
     "/api/v1/rates/history": {
       "get": {
-        "tags": [
-          "prices"
-        ],
+        "tags": ["prices"],
         "parameters": [
           {
             "schema": {
@@ -4593,11 +3886,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "month",
-                    "rates",
-                    "sources"
-                  ],
+                  "required": ["month", "rates", "sources"],
                   "properties": {
                     "month": {
                       "type": "string"
@@ -4627,9 +3916,7 @@
     },
     "/api/v1/notes": {
       "get": {
-        "tags": [
-          "notes"
-        ],
+        "tags": ["notes"],
         "parameters": [
           {
             "schema": {
@@ -4659,10 +3946,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "items",
-                    "nextCursor"
-                  ],
+                  "required": ["items", "nextCursor"],
                   "properties": {
                     "items": {
                       "type": "array",
@@ -4693,10 +3977,7 @@
                             "type": "string"
                           },
                           "kind": {
-                            "enum": [
-                              "lesson",
-                              "note"
-                            ]
+                            "enum": ["lesson", "note"]
                           },
                           "text": {
                             "type": "string"
@@ -4719,19 +4000,14 @@
         }
       },
       "post": {
-        "tags": [
-          "notes"
-        ],
+        "tags": ["notes"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "month",
-                  "text"
-                ],
+                "required": ["month", "text"],
                 "properties": {
                   "month": {
                     "type": "string",
@@ -4759,9 +4035,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "id"
-                  ],
+                  "required": ["id"],
                   "properties": {
                     "id": {
                       "type": "string"
@@ -4777,16 +4051,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -4808,16 +4077,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -4838,9 +4102,7 @@
     },
     "/api/v1/settings": {
       "get": {
-        "tags": [
-          "settings"
-        ],
+        "tags": ["settings"],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -4848,12 +4110,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "serverName",
-                    "baseCurrency",
-                    "displayCurrencies",
-                    "version"
-                  ],
+                  "required": ["serverName", "baseCurrency", "displayCurrencies", "version"],
                   "properties": {
                     "serverName": {
                       "type": "string"
@@ -4878,18 +4135,14 @@
         }
       },
       "patch": {
-        "tags": [
-          "settings"
-        ],
+        "tags": ["settings"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "version"
-                ],
+                "required": ["version"],
                 "properties": {
                   "version": {
                     "type": "integer",
@@ -4901,18 +4154,7 @@
                     "maxLength": 120
                   },
                   "baseCurrency": {
-                    "enum": [
-                      "IDR",
-                      "USD",
-                      "SGD",
-                      "EUR",
-                      "JPY",
-                      "MYR",
-                      "AUD",
-                      "SAR",
-                      "GBP",
-                      "CNY"
-                    ]
+                    "enum": ["IDR", "USD", "SGD", "EUR", "JPY", "MYR", "AUD", "SAR", "GBP", "CNY"]
                   }
                 }
               }
@@ -4926,12 +4168,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "serverName",
-                    "baseCurrency",
-                    "displayCurrencies",
-                    "version"
-                  ],
+                  "required": ["serverName", "baseCurrency", "displayCurrencies", "version"],
                   "properties": {
                     "serverName": {
                       "type": "string"
@@ -4959,16 +4196,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -4989,9 +4221,7 @@
     },
     "/api/v1/display-currencies": {
       "get": {
-        "tags": [
-          "settings"
-        ],
+        "tags": ["settings"],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -4999,9 +4229,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "codes"
-                  ],
+                  "required": ["codes"],
                   "properties": {
                     "codes": {
                       "type": "array",
@@ -5017,18 +4245,14 @@
         }
       },
       "put": {
-        "tags": [
-          "settings"
-        ],
+        "tags": ["settings"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "codes"
-                ],
+                "required": ["codes"],
                 "properties": {
                   "codes": {
                     "type": "array",
@@ -5068,9 +4292,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "codes"
-                  ],
+                  "required": ["codes"],
                   "properties": {
                     "codes": {
                       "type": "array",
@@ -5089,16 +4311,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "error"
-                  ],
+                  "required": ["error"],
                   "properties": {
                     "error": {
                       "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
+                      "required": ["code", "message"],
                       "properties": {
                         "code": {
                           "type": "string"
@@ -5119,9 +4336,7 @@
     },
     "/api/v1/server-info": {
       "get": {
-        "tags": [
-          "settings"
-        ],
+        "tags": ["settings"],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -5149,10 +4364,7 @@
                       "nullable": true
                     },
                     "database": {
-                      "enum": [
-                        "sqlite",
-                        "postgres"
-                      ]
+                      "enum": ["sqlite", "postgres"]
                     },
                     "users": {
                       "type": "integer"

@@ -102,6 +102,19 @@ describe('price cache and API', () => {
     expect((await api('POST', '/prices/refresh')).json().crypto).toBe('refreshed');
   });
 
+  it('fetches fiat again at once when a new currency has no rate yet', async () => {
+    const { api } = await withProviders();
+    expect((await api('POST', '/prices/refresh')).json().fiat).toBe('refreshed');
+    expect(await t.app.clovolio.prices.refreshFiat()).toBe('too_soon');
+    await api('PUT', '/display-currencies', { codes: ['SGD'] });
+    const sgd = (await api('GET', '/prices'))
+      .json()
+      .rates.find((r: { unit: string }) => r.unit === 'SGD');
+    expect(sgd.source).toBe('exchangerate-api');
+    await t.db.db.deleteFrom('price_cache').where('unit', '=', 'SGD').execute();
+    expect(await t.app.clovolio.prices.refreshFiat()).toBe('refreshed');
+  });
+
   it('only refreshes crypto from the job while the app is in use', async () => {
     await withProviders();
     t.clock.set(new Date(t.clock.now().getTime() + 60 * 60 * 1000));

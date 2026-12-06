@@ -19,7 +19,7 @@
     "test:pg": "pnpm --filter @clovolio/db --filter @clovolio/server run test:pg",
     "test:e2e": "pnpm --filter @clovolio/web run test:e2e",
     "check:money": "node scripts/check-money.mjs",
-    "gen:api": "pnpm --filter @clovolio/server run gen:openapi && pnpm --filter @clovolio/web run gen:api",
+    "gen:api": "pnpm --filter @clovolio/server run gen:openapi && pnpm --filter @clovolio/web run gen:api && prettier --write apps/server/openapi.json apps/web/src/lib/api/schema.d.ts",
     "db:migrate": "pnpm --filter @clovolio/server run cli migrate",
     "db:migration:new": "node scripts/new-migration.mjs",
     "prepare": "husky || true"

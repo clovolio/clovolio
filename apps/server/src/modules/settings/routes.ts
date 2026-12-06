@@ -71,6 +71,7 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
         // The new base cannot also be a display currency.
         const d = (await displayCurrencies(db, hh)).filter((c) => c !== req.body.baseCurrency);
         await replaceDisplayCurrencies(db, hh, d);
+        await app.clovolio.prices.refreshFiat().catch(() => 'failed');
       }
       return view(hh);
     },
@@ -106,6 +107,8 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
       if (req.body.codes.includes(base))
         throw badRequest('base_not_display', 'The base currency is always shown.');
       await replaceDisplayCurrencies(db, hh, req.body.codes);
+      // New currencies get a rate now (fiat refresh skips nothing it lacks).
+      await app.clovolio.prices.refreshFiat().catch(() => 'failed');
       return { codes: req.body.codes };
     },
   );

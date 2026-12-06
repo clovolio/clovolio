@@ -192,8 +192,12 @@ export class PriceService {
     if (!providers.length) return 'disabled';
     const now = this.clock.now().getTime();
     const last = await this.lastRun('fiat');
-    if (!opts.force && last && now - Date.parse(last) < FIAT_MAX_AGE_MS / 2) return 'too_soon';
     const units = await this.unitsInUse();
+    // A currency added since the last run (e.g. a new display currency) is fetched right away.
+    const cached = await this.cachedRates();
+    const missing = units.some((u) => !cached[u] && providers.some((p) => p.supports(u)));
+    if (!opts.force && !missing && last && now - Date.parse(last) < FIAT_MAX_AGE_MS / 2)
+      return 'too_soon';
     try {
       for (const p of providers) {
         const want = units.filter((u) => p.supports(u));
