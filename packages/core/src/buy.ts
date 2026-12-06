@@ -1,0 +1,86 @@
+/** Buy check (doc 01 §7.8): does paying for this from a class or holding break a floor? */
+import { type DecimalString, cmp, dec, sub, sum, toDecimalString } from './money.ts';
+import { type GoalSpec, type HoldingRef, type SnapshotInput, goalUnit, measure } from './goals.ts';
+import { convert } from './rates.ts';
+import type { AssetClass } from './units.ts';
+
+export type PaysFrom = { assetClass: AssetClass } | { holdingId: string };
+
+export interface BuyCheckInput {
+  goals: readonly { id: string; name: string; spec: GoalSpec }[];
+  holdings: readonly HoldingRef[];
+  snapshot: SnapshotInput;
+  paysFrom: PaysFrom;
+  amount: DecimalString;
+  /** Currency of the amount. */
+  unit: string;
+}
+
+export interface BuyEffect {
+  goalId: string;
+  name: string;
+  unit: string;
+  have: DecimalString;
+  floor: DecimalString;
+  after: DecimalString;
+  breaks: boolean;
+  shortBy: DecimalString | null;
+  /** Free to spend above this floor before the buy. */
+  surplus: DecimalString;
+}
+
+function counts(
+  spec: GoalSpec,
+  h: { assetClass: AssetClass; unit: string } | null,
+  cls: AssetClass,
+): boolean {
+  if (spec.measure === 'btc') return h?.unit === 'BTC';
+  if (spec.measure === 'stable_usdt') return cls === 'stable';
+  return spec.classes.includes(cls);
+}
+
+export function buyCheck(i: BuyCheckInput): {
+  breaks: boolean;
+  available: DecimalString;
+  affected: BuyEffect[];
+} {
+  let holding: HoldingRef | null = null;
+  let cls: AssetClass;
+  if ('holdingId' in i.paysFrom) {
+    const id = i.paysFrom.holdingId;
+    holding = i.holdings.find((h) => h.id === id) ?? null;
+    if (!holding) throw new RangeError(`Unknown holding: ${id}`);
+    cls = holding.assetClass;
+  } else cls = i.paysFrom.assetClass;
+
+  // Money available in the paying source, in the buy currency.
+  const sources = holding ? [holding] : i.holdings.filter((h) => h.assetClass === cls);
+  const available = sum(
+    sources
+      .filter((h) => i.snapshot.values[h.id] !== undefined)
+      .map((h) => convert(i.snapshot.values[h.id]!, h.unit, i.unit, i.snapshot.rates)),
+  );
+
+  const affected: BuyEffect[] = [];
+  for (const g of i.goals) {
+    if (g.spec.kind !== 'floor' || !counts(g.spec, holding, cls)) continue;
+    const unit = goalUnit(g.spec);
+    const have = measure(g.spec, i.holdings, i.snapshot);
+    const spend = convert(i.amount, i.unit, unit, i.snapshot.rates);
+    const after = sub(have, spend);
+    const breaks = cmp(after, g.spec.amount) < 0;
+    const surplusD = dec(have).minus(dec(g.spec.amount));
+    affected.push({
+      goalId: g.id,
+      name: g.name,
+      unit,
+      have,
+      floor: toDecimalString(dec(g.spec.amount)),
+      after,
+      breaks,
+      shortBy: breaks ? sub(g.spec.amount, after) : null,
+      surplus: surplusD.isNegative() ? '0' : toDecimalString(surplusD),
+    });
+  }
+  return { breaks: affected.some((a) => a.breaks), available, affected };
+}
