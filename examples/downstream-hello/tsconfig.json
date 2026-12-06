@@ -1,5 +1,0 @@
-{
-  "extends": "@clovolio/config/tsconfig.node.json",
-  // The server's ambient declarations (packages without their own types) come along.
-  "include": ["server", "test", "../../apps/server/src/types"]
-}
