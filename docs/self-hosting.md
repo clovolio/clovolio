@@ -149,8 +149,8 @@ docker compose -f docker/docker-compose.yml up -d --build
 
 Migrations run on start. Before they change an existing SQLite database, Clovolio writes a copy
 to `/data/backups/clovolio-before-<version>-<time>.db` and keeps the last three. With Postgres it
-logs a reminder to run `pg_dump` first. After a major upgrade (or a minor one while the version is
-0.x) owners see a banner asking them to download a backup.
+logs a reminder to run `pg_dump` first. After a major upgrade owners see a banner asking them to
+download a backup.
 
 To go back after a failed upgrade with SQLite: stop the container, copy the `clovolio-before-…`
 file over `/data/clovolio.db`, and start the previous version.

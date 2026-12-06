@@ -14,7 +14,6 @@ confirmed issues within 30 days, sooner for critical ones.
 | Version | Supported |
 | ------- | --------- |
 | 1.x     | Yes       |
-| 0.x     | No        |
 
 ## Hardening notes for self-hosters
 

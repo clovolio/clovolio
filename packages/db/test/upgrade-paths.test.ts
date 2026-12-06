@@ -138,7 +138,12 @@ async function seed(db: Kysely<any>) {
   return { hh, holding };
 }
 
-describe.each(Object.entries(RELEASED_SCHEMAS))('upgrade from %s', (version, last) => {
+// No released versions yet (first release is 1.0.0): the suite below is skipped until there is one.
+describe
+  .skipIf(Object.keys(RELEASED_SCHEMAS).length === 0)
+  .each(
+    Object.entries(RELEASED_SCHEMAS).length ? Object.entries(RELEASED_SCHEMAS) : [['none', '']],
+  )('upgrade from %s', (version, last) => {
   it(`keeps every record when migrating from ${version} to the latest schema`, async () => {
     const t = await createTestDb([], { migrate: false });
     try {

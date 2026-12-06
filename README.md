@@ -20,55 +20,26 @@ month you do a short check-in, and Clovolio tells you whether every goal is stil
 
 ## Features
 
-- First-run setup (the first account becomes the owner), login, sessions
-- Platforms (bank, broker, exchange, wallet, personal) and holdings in any supported currency,
-  stablecoin, coin or gold unit
-- Monthly check-in with live conversion, prefilled from last month, empty-platform handling
-- Floor and target goals, goal cards with status, coach line and summary
-- Accounts page with allocation by class
-- Desktop sidebar and phone bottom navigation
-
-Since 0.2:
-
-- Live prices (CoinGecko Demo key, ExchangeRate-API) with a shared server cache and manual overrides
-- Review and realign steps: every broken floor gets a plan and a note you will see again
-- Check-ins for past months with that month's rates
-- Display currencies and "Show totals in"
-
-Since 0.3:
-
+- Floor and target goals (by asset class, BTC units or stablecoins), with a coach line that says
+  whether every floor is safe; dated targets show the monthly amount needed
+- Monthly check-in prefilled from last month, with live conversion and each month's rates frozen;
+  past months can be added too
+- Review and realign: every broken floor gets a plan and a note you will see again
+- Check before buying, with your own lesson and an optional 48-hour cooling-off
+- Platforms and holdings in any supported currency, stablecoin, coin or gold unit; allocation by
+  class
+- Live prices (CoinGecko Demo key, ExchangeRate-API, ECB rates for past months) with manual
+  overrides; display currencies and "Show totals in"
+- Timeline with life events and lowered-floor markers; goal history
 - Spreadsheet import (.xlsx, .csv or pasted rows; long or wide layouts; saved mappings)
-- Timeline with life events and lowered-floor markers
-- Goal history and target dates with the monthly amount needed
-
-Since 0.4:
-
-- Check before buying: see whether a buy breaks a floor, with your own lesson, and an optional
-  48-hour cooling-off
-- Backups that hold everything, encrypted with a passphrase by default; restore by merging or
-  replacing, with a preview first
-- One-way .xlsx export with a sheet per table
-
-Since 0.5:
-
-- Household: invite viewers (or other owners) by email or a one-time link; viewers see goals,
-  timeline and totals, read-only. You choose whether they see amounts or only percentages, and
-  whether they see your notes; hidden data never leaves the server
-- Reminders by email (SMTP) and web push: monthly check-in, weekly goals, cooling-off end, and
-  floor alerts for viewers
-- Installable app (PWA) that works offline for reading the shell; Bahasa Indonesia throughout
-
-Since 0.9:
-
+- Household: invite viewers (or other owners); viewers see goals, timeline and totals read-only,
+  with amounts and notes only if you allow; hidden data never leaves the server
+- Reminders by email (SMTP) and web push
+- Backups encrypted by default, restore with a preview, one-way .xlsx export
 - Two-step login (TOTP) with recovery codes
 - Optional AI monthly summary with an exact preview of what is sent
-- A copy of the database before every upgrade that migrates it
-- [Self-hosting guide](docs/self-hosting.md) and [user guide](docs/guide/README.md)
-
-Since 1.0:
-
-- Postgres fully supported and tested on every change
-- Upgrades tested from every released version
+- SQLite or Postgres; a copy of the database before every upgrade that migrates it
+- Installable app (PWA); English and Bahasa Indonesia; desktop sidebar and phone navigation
 
 ## Documentation
 
@@ -96,7 +67,7 @@ docker compose -f docker/docker-compose.yml up -d
 Open http://localhost:3000 and complete the setup. Put Clovolio behind a reverse proxy with HTTPS
 (for example Caddy) before using it over a network.
 
-To use Postgres (17, fully supported from 1.0) instead of SQLite:
+To use Postgres (17) instead of SQLite:
 `docker/docker-compose.postgres.yml` (also set `POSTGRES_PASSWORD`).
 
 Forgot a password? `docker compose -f docker/docker-compose.yml exec clovolio clovolio reset-password you@example.com`
@@ -126,7 +97,7 @@ docker compose -f docker/docker-compose.yml exec -e CLOVOLIO_BACKUP_PASSPHRASE=.
 | `COINGECKO_API_KEY`                       | none                     | Free CoinGecko Demo key; without it crypto rates are typed by hand   |
 | `FIAT_RATES_PROVIDER`                     | `exchangerate-api-open`  | `none` turns fiat rate fetching off                                  |
 | `SMTP_URL` / `SMTP_FROM`                  | none                     | Invites and reminders by email, e.g. `smtps://user:pass@host:465`    |
-| `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` | none                     | Optional AI summary, from 0.9                                        |
+| `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` | none                     | Optional AI monthly summary                                          |
 | `ENABLE_FEATURE_API_DOCS`                 | `false`                  | Serve OpenAPI docs at `/api/docs`                                    |
 | `RATE_LIMIT_PER_MINUTE`                   | `600`                    | Per-IP API requests per minute; login has its own stricter limit     |
 | `LOG_LEVEL`                               | `info`                   | `fatal`, `error`, `warn`, `info`, `debug`, `trace`, `silent`         |
