@@ -49,6 +49,19 @@ export const coreRoutes: RouteDef[] = [
     load: () => import('./pages/Realign.svelte'),
   },
   {
+    path: '/buy',
+    guard: 'owner',
+    load: () => import('./pages/Buy.svelte'),
+    nav: {
+      group: 'plan',
+      label: m.nav_buy,
+      tabLabel: m.nav_buy_tab,
+      icon: 'buy',
+      order: 2,
+      tab: true,
+    },
+  },
+  {
     path: '/accounts',
     guard: 'auth',
     load: () => import('./pages/Accounts.svelte'),

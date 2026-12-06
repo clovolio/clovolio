@@ -13,6 +13,13 @@
 
   const goals = new Loader(() => unwrap(api.GET('/api/v1/goals')));
   void app.refreshSummary();
+  // Cooling-off reminder (doc 01 §7.8): the first buy still waiting for a decision.
+  let cooling = $state<{ what: string; until: string | null; ended: boolean } | null>(null);
+  if (app.isOwner)
+    void unwrap(api.GET('/api/v1/buys')).then((r) => {
+      const b = r.items.find((x) => x.status === 'cooling');
+      cooling = b ? { what: b.what, until: b.coolingUntil, ended: b.coolingEnded } : null;
+    });
 
   const coach = $derived.by(() => {
     const c = goals.data?.coach;
@@ -39,6 +46,14 @@
       </div>
     {/if}
   </div>
+
+  {#if cooling}
+    <a class="cooling" href="/buy">
+      {cooling.ended
+        ? m.buy_cooling_banner_ended({ what: cooling.what })
+        : m.buy_cooling_banner({ what: cooling.what, date: fmt.dateTime(cooling.until ?? '') })}
+    </a>
+  {/if}
 
   {#if goals.error}
     <PageError message={goals.error} onretry={() => goals.load()} />
@@ -82,6 +97,20 @@
     gap: 14px;
     align-items: flex-end;
     justify-content: space-between;
+  }
+  .cooling {
+    display: block;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: var(--warn-fg);
+    text-decoration: none;
+    min-height: 44px;
+  }
+  .cooling:hover {
+    border-color: var(--warn-fg);
   }
   .acts {
     display: flex;

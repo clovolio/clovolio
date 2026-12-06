@@ -55,6 +55,18 @@ const ERRORS: Record<string, () => string> = {
   unreadable_file: m.err_unreadable_file,
   too_many_rows: m.err_too_many_rows,
   invalid_mapping: m.err_invalid_mapping,
+  invalid_source: m.err_invalid_source,
+  still_cooling: m.err_still_cooling,
+  not_cooling: m.err_not_cooling,
+  not_a_backup: m.err_not_a_backup,
+  unsupported_version: m.err_unsupported_version,
+  missing_table: m.err_backup_checks,
+  bad_value: m.err_backup_checks,
+  bad_reference: m.err_backup_checks,
+  duplicate: m.err_backup_checks,
+  passphrase_required: m.err_passphrase_required,
+  wrong_passphrase: m.err_wrong_passphrase,
+  weak_passphrase: m.err_weak_passphrase,
 };
 
 /** A sentence for the user; known codes are translated, others fall back to a calm generic one. */

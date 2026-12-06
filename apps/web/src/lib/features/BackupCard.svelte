@@ -1,0 +1,402 @@
+<script lang="ts">
+  /** Backup, restore and one-way .xlsx export (doc 01 §7.13). Owners only. */
+  import Button from '../ui/Button.svelte';
+  import Card from '../ui/Card.svelte';
+  import InlineError from '../ui/InlineError.svelte';
+  import Note from '../ui/Note.svelte';
+  import Segmented from '../ui/Segmented.svelte';
+  import TextField from '../ui/TextField.svelte';
+  import { api, unwrap } from '../api/client.ts';
+  import { app } from '../stores/app.svelte.ts';
+  import { errorText } from '../labels.ts';
+  import { fmt, m } from '../i18n.ts';
+
+  let tab = $state('export');
+
+  // Back up
+  let encrypt = $state(true);
+  let passphrase = $state('');
+  let exportError = $state<string | null>(null);
+  let exportMsg = $state<string | null>(null);
+  let exporting = $state(false);
+
+  async function download() {
+    exportError = null;
+    exportMsg = null;
+    if (encrypt && passphrase.length < 8) {
+      exportError = m.err_weak_passphrase();
+      return;
+    }
+    exporting = true;
+    try {
+      const f = await unwrap(
+        api.POST('/api/v1/backup/export', {
+          body: encrypt ? { encrypt: true, passphrase } : { encrypt: false },
+        }),
+      );
+      save(new Blob([f.content], { type: 'application/json' }), f.fileName);
+      exportMsg = m.backup_saved({ file: f.fileName });
+    } catch (e) {
+      exportError = errorText(e);
+    } finally {
+      exporting = false;
+    }
+  }
+
+  function save(blob: Blob, name: string) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // Restore
+  type Preview = Awaited<ReturnType<typeof validate>>;
+  let content = $state<string | null>(null);
+  let restorePass = $state('');
+  let preview = $state<Preview | null>(null);
+  let restoreError = $state<string | null>(null);
+  let restoreMsg = $state<string | null>(null);
+  let mode = $state('merge');
+  let replaceOk = $state(false);
+  let checking = $state(false);
+  let restoring = $state(false);
+
+  const ROWS = [
+    ['platforms', m.tbl_platforms],
+    ['holdings', m.tbl_holdings],
+    ['checkins', m.tbl_checkins],
+    ['goals', m.tbl_goals],
+    ['life_events', m.tbl_life_events],
+    ['notes', m.tbl_notes],
+  ] as const;
+
+  function validate(c: string) {
+    return unwrap(
+      api.POST('/api/v1/backup/validate', {
+        body: restorePass ? { content: c, passphrase: restorePass } : { content: c },
+      }),
+    );
+  }
+
+  async function pick(e: Event) {
+    const f = (e.currentTarget as HTMLInputElement).files?.[0];
+    preview = null;
+    restoreError = null;
+    restoreMsg = null;
+    content = f ? await f.text() : null;
+  }
+
+  async function check() {
+    if (!content) return;
+    checking = true;
+    restoreError = null;
+    preview = null;
+    try {
+      preview = await validate(content);
+    } catch (e) {
+      restoreError = errorText(e);
+    } finally {
+      checking = false;
+    }
+  }
+
+  async function restore() {
+    if (!content || !preview) return;
+    restoring = true;
+    restoreError = null;
+    try {
+      const m2 = mode as 'merge' | 'replace';
+      await unwrap(
+        api.POST('/api/v1/backup/restore', {
+          body: restorePass
+            ? { content, passphrase: restorePass, mode: m2 }
+            : { content, mode: m2 },
+        }),
+      );
+      restoreMsg = m2 === 'replace' ? m.restore_done_replace() : m.restore_done_merge();
+      preview = null;
+      content = null;
+      restorePass = '';
+      replaceOk = false;
+      await app.refreshSummary();
+    } catch (e) {
+      restoreError = errorText(e);
+    } finally {
+      restoring = false;
+    }
+  }
+
+  function cancel() {
+    preview = null;
+    content = null;
+    restoreError = null;
+    replaceOk = false;
+  }
+</script>
+
+<Card class="backup-card" id="data">
+  <div class="head">
+    <div>
+      <h2>{m.backup_title()}</h2>
+      <p class="help">{m.backup_sub()}</p>
+    </div>
+    <Segmented
+      label={m.backup_title()}
+      bind:value={tab}
+      options={[
+        { value: 'export', label: m.backup_tab_export() },
+        { value: 'restore', label: m.backup_tab_restore() },
+        { value: 'sheet', label: m.backup_tab_sheet() },
+      ]}
+    />
+  </div>
+
+  {#if tab === 'export'}
+    <label class="check">
+      <input type="checkbox" bind:checked={encrypt} />
+      <span>
+        <strong>{m.backup_encrypt()}</strong>
+        <span class="help">{m.backup_encrypt_help()}</span>
+      </span>
+    </label>
+    {#if encrypt}
+      <TextField
+        label={m.backup_passphrase()}
+        type="password"
+        autocomplete="new-password"
+        help={m.backup_passphrase_help()}
+        bind:value={passphrase}
+      />
+    {:else}
+      <Note>{m.backup_plain_warn()}</Note>
+    {/if}
+    <InlineError message={exportError} />
+    <div class="acts">
+      <Button loading={exporting} onclick={download}>{m.backup_download()}</Button>
+      {#if exportMsg}<span class="help" role="status">{exportMsg}</span>{/if}
+    </div>
+  {:else if tab === 'restore'}
+    <ol>
+      <li>{m.restore_step1()}</li>
+      <li>{m.restore_step2()}</li>
+      <li>{m.restore_step3()}</li>
+    </ol>
+    <div class="fld">
+      <label for="restore-file">{m.restore_file()}</label>
+      <input
+        id="restore-file"
+        class="inp"
+        type="file"
+        accept=".json,.enc,application/json"
+        onchange={pick}
+      />
+    </div>
+    <TextField
+      label={m.restore_passphrase()}
+      type="password"
+      autocomplete="off"
+      bind:value={restorePass}
+    />
+    <InlineError message={restoreError} />
+    {#if preview}
+      <div class="valid" role="status">
+        <strong>
+          {m.restore_valid({ version: '1', date: fmt.date(preview.exportedAt) })}
+        </strong>
+        <span>{m.restore_summary({ code: preview.baseCurrency })}</span>
+      </div>
+      <div class="rows">
+        {#each ROWS as [key, label] (key)}
+          {@const s = preview.summary[key]}
+          {#if s}
+            <div class="row">
+              <strong>{label()}</strong>
+              <span class="num">
+                {m.restore_row({ new: s.new, updated: s.updated, kept: s.kept })}
+              </span>
+            </div>
+          {/if}
+        {/each}
+      </div>
+      <fieldset>
+        <legend>{m.restore_how()}</legend>
+        {#each [['merge', m.restore_merge, m.restore_merge_detail], ['replace', m.restore_replace, m.restore_replace_detail]] as const as [v, l, d] (v)}
+          <label class="mode" class:on={mode === v}>
+            <input type="radio" name="restore-mode" value={v} bind:group={mode} />
+            <span><strong>{l()}</strong><span class="meta">{d()}</span></span>
+          </label>
+        {/each}
+      </fieldset>
+      {#if mode === 'replace'}
+        <label class="check">
+          <input type="checkbox" bind:checked={replaceOk} />
+          <span>{m.restore_replace_ok()}</span>
+        </label>
+      {/if}
+      <div class="acts">
+        <Button
+          variant={mode === 'replace' ? 'danger' : 'primary'}
+          loading={restoring}
+          disabled={mode === 'replace' && !replaceOk}
+          onclick={restore}
+        >
+          {m.restore_button()}
+        </Button>
+        <Button variant="ghost" onclick={cancel}>{m.cancel()}</Button>
+      </div>
+    {:else}
+      <div class="acts">
+        <Button variant="ghost" loading={checking} disabled={!content} onclick={check}>
+          {m.restore_check()}
+        </Button>
+      </div>
+    {/if}
+    {#if restoreMsg}<Note>{restoreMsg}</Note>{/if}
+  {:else}
+    <p class="text">{m.sheet_text()}</p>
+    <div class="acts">
+      <Button variant="ghost" href="/api/v1/export.xlsx" download>{m.sheet_download()}</Button>
+    </div>
+  {/if}
+</Card>
+
+<style>
+  :global(.backup-card) {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+  }
+  h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+  .help {
+    margin: 2px 0 0;
+  }
+  .check {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .check input {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    margin: 2px 0 0;
+  }
+  .check strong {
+    display: block;
+    font-size: 14px;
+  }
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  ol {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 14px;
+    color: var(--text-2);
+    line-height: 1.6;
+  }
+  .fld {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .fld label {
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .inp {
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-money);
+    padding: 9px 10px;
+    min-height: 44px;
+    background: var(--surface);
+  }
+  .valid {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: var(--warn-fg);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 14px;
+  }
+  .rows {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 9px 12px;
+    font-size: 14px;
+  }
+  .row + .row {
+    border-top: 1px solid var(--line);
+  }
+  .row span {
+    color: var(--text-2);
+    text-align: right;
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  legend {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  .mode {
+    flex: 1 1 220px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+  }
+  .mode.on {
+    border: 2px solid var(--ink);
+  }
+  .meta {
+    display: block;
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  .text {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-2);
+  }
+</style>

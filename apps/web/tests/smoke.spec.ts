@@ -143,6 +143,42 @@ test('show totals in another currency', async ({ page }, info) => {
   await expect(page.locator('aside').getByText('$2,379')).toBeVisible();
 });
 
+test('a buy that breaks the floor starts a cooling-off', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'writes data once');
+  await login(page);
+  await page.getByRole('link', { name: 'Check before buying' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Check before buying' })).toBeVisible();
+  await page.getByLabel('What are you buying?').fill('BTC');
+  await page.getByLabel('Amount').fill('1,000,000,000');
+  await expect(page.getByText('This would break your floor “Cash floor”.')).toBeVisible();
+  await page.getByRole('button', { name: 'Start 48-hour cooling-off' }).click();
+  await expect(page.getByText(/Cooling off until/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Still want it' })).toBeDisabled();
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: /Cooling off: BTC, until/ })).toBeVisible();
+});
+
+test('back up, then restore the file by merging', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'writes data once');
+  await login(page);
+  await page.goto('/settings');
+  await page.getByLabel('Passphrase', { exact: true }).fill('a long test passphrase');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download backup' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^clovolio-backup-.*\.json\.enc$/);
+  const file = await download.path();
+  await page.getByRole('radio', { name: 'Restore' }).click();
+  await page.getByLabel('Backup file').setInputFiles(file);
+  await page.getByLabel(/Passphrase, if the file/).fill('a long test passphrase');
+  await page.getByRole('button', { name: 'Check file' }).click();
+  await expect(page.getByText(/Valid backup/)).toBeVisible();
+  await expect(page.getByText(/0 new · 0 updated · 1 already here/).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Restore', exact: true }).click();
+  await expect(page.getByText(/Restored and merged/)).toBeVisible();
+});
+
 test('log out and back in, see goals on this screen size', async ({ page }) => {
   await login(page);
   await expect(page.getByText('Below floor')).toBeVisible();
@@ -156,6 +192,7 @@ test('log out and back in, see goals on this screen size', async ({ page }) => {
     ['/checkin', /check-in|is saved/],
     ['/timeline', 'Timeline'],
     ['/import', 'Import from a spreadsheet'],
+    ['/buy', 'Check before buying'],
   ] as const) {
     await page.goto(path);
     await expect(page.getByRole('heading', { name: heading }).first()).toBeVisible();

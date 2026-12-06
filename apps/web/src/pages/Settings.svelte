@@ -9,6 +9,7 @@
   import Slot from '../lib/Slot.svelte';
   import CurrenciesCard from '../lib/features/CurrenciesCard.svelte';
   import PricesCard from '../lib/features/PricesCard.svelte';
+  import BackupCard from '../lib/features/BackupCard.svelte';
   import { api, unwrap } from '../lib/api/client.ts';
   import type { ServerInfo, Settings } from '../lib/api/types.ts';
   import { app } from '../lib/stores/app.svelte.ts';
@@ -144,6 +145,7 @@
       </dl>
     </Card>
   </div>
+  {#if app.isOwner}<BackupCard />{/if}
   <Slot name="settings.sections" />
 </section>
 
