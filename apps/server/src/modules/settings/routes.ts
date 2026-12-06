@@ -4,7 +4,7 @@ import { Type } from 'typebox';
 import { sql } from 'kysely';
 import { nowIso } from '@clovolio/db';
 import { badRequest, conflict } from '../../lib/errors.ts';
-import { ErrorBody, FiatT, Name, UnitT, Version } from '../../lib/schemas.ts';
+import { ErrorBody, FiatT, Name, Ok, UnitT, Version } from '../../lib/schemas.ts';
 import { requireAuth, requireOwner, userOf } from '../../plugins/guards.ts';
 import { findHousehold } from '../auth/repo.ts';
 import { displayCurrencies, replaceDisplayCurrencies } from './repo.ts';
@@ -149,6 +149,40 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
         aiKey: !!config.aiApiKey,
         timeZone: config.tz,
       };
+    },
+  );
+
+  const Notice = Type.Union([
+    Type.Object({
+      from: Type.String(),
+      to: Type.String(),
+      snapshot: Type.Union([Type.String(), Type.Null()]),
+    }),
+    Type.Null(),
+  ]);
+
+  r.get(
+    '/server/upgrade-notice',
+    {
+      schema: { tags: ['settings'], response: { 200: Type.Object({ notice: Notice }) } },
+      preValidation: requireOwner,
+    },
+    async () => {
+      const row = await app.clovolio.db
+        .selectFrom('kv')
+        .select('value')
+        .where('key', '=', 'upgrade.notice')
+        .executeTakeFirst();
+      return { notice: row ? JSON.parse(row.value) : null };
+    },
+  );
+
+  r.delete(
+    '/server/upgrade-notice',
+    { schema: { tags: ['settings'], response: { 200: Ok } }, preValidation: requireOwner },
+    async () => {
+      await app.clovolio.db.deleteFrom('kv').where('key', '=', 'upgrade.notice').execute();
+      return { ok: true as const };
     },
   );
 }

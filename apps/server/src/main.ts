@@ -3,6 +3,7 @@ import { connect, migrateToLatest } from '@clovolio/db';
 import { buildApp } from './app.ts';
 import { ConfigError, loadConfig } from './config.ts';
 import { CronerScheduler } from './jobs/scheduler.ts';
+import { recordVersion, snapshotBeforeMigrate } from './lib/upgrade.ts';
 
 async function main() {
   let config;
@@ -17,7 +18,11 @@ async function main() {
   }
   const webRoot = config.webRoot ?? fileURLToPath(new URL('../../web/dist', import.meta.url));
   const db = connect(config.databaseUrl);
+  const snapshot = await snapshotBeforeMigrate(db, config.databaseUrl, config.version, (m) =>
+    console.log(m),
+  );
   await migrateToLatest(db.db);
+  await recordVersion(db, config.version, snapshot);
   const scheduler = new CronerScheduler(config.tz, (name, err) =>
     console.error(`job ${name} failed`, err),
   );

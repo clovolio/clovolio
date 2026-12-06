@@ -577,5 +577,9 @@
   "ai_card_empty": "Belum ada ringkasan untuk bulan ini.",
   "err_ai_off": "Nyalakan ringkasan AI di Pengaturan dulu.",
   "err_ai_failed": "Penyedia AI tidak menjawab. Coba lagi nanti.",
-  "err_feature_off": "Ini belum dipasang di server ini."
+  "err_feature_off": "Ini belum dipasang di server ini.",
+  "upgrade_notice": "Clovolio diperbarui dari {from} ke {to}. Unduh cadangan sekarang supaya bisa kembali kalau ada yang terasa salah.",
+  "upgrade_snapshot": "Salinan database sebelum pembaruan ada di {file}.",
+  "upgrade_backup": "Cadangkan sekarang",
+  "upgrade_dismiss": "Tutup"
 }

@@ -10,6 +10,7 @@
   import CurrencyPills from './CurrencyPills.svelte';
   import PriceStatus from './PriceStatus.svelte';
   import WarningBanner from './WarningBanner.svelte';
+  import UpgradeBanner from './UpgradeBanner.svelte';
   import { grouped, groupLabel, isActive, navItems, tabs, type NavItem } from './nav.ts';
   import type { RouteDef } from '../router/types.ts';
   import { navigate, router } from '../router/router.svelte.ts';
@@ -39,6 +40,7 @@
 
 <a class="skip" href="#main">{m.skip_to_content()}</a>
 {#if app.config?.httpWarning && app.isOwner}<WarningBanner />{/if}
+{#if app.isOwner}<UpgradeBanner />{/if}
 
 <div class="shell">
   <aside class="side">

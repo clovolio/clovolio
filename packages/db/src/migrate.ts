@@ -54,3 +54,25 @@ export async function migrateToLatest(
   }
   return out;
 }
+
+/** Core migrations not yet applied, and whether any were applied before (an existing install). */
+export async function migrationStatus(
+  db: Kysely<Database>,
+): Promise<{ pending: string[]; applied: number }> {
+  const schema =
+    db.getExecutor().adapter instanceof PostgresAdapter
+      ? (await sql<{ s: string }>`select current_schema() as s`.execute(db)).rows[0]?.s
+      : undefined;
+  const migrator = new Migrator({
+    db,
+    ...(schema ? { migrationTableSchema: schema } : {}),
+    provider: { getMigrations: async () => coreMigrations },
+    migrationTableName: 'kysely_migration',
+    migrationLockTableName: 'kysely_migration_lock',
+  });
+  const list = await migrator.getMigrations();
+  return {
+    pending: list.filter((m) => !m.executedAt).map((m) => m.name),
+    applied: list.filter((m) => m.executedAt).length,
+  };
+}

@@ -577,5 +577,9 @@
   "ai_card_empty": "No summary for this month yet.",
   "err_ai_off": "Turn on AI summaries in Settings first.",
   "err_ai_failed": "The AI provider did not answer. Try again later.",
-  "err_feature_off": "This is not set up on this server."
+  "err_feature_off": "This is not set up on this server.",
+  "upgrade_notice": "Clovolio was updated from {from} to {to}. Download a backup now, so you can go back if something looks wrong.",
+  "upgrade_snapshot": "A copy of the database from before the update is at {file}.",
+  "upgrade_backup": "Back up now",
+  "upgrade_dismiss": "Dismiss"
 }
