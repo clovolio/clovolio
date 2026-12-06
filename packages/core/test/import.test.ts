@@ -272,3 +272,25 @@ describe('parseSheet: edges', () => {
     expect(wide.months[1]!.values).toEqual([{ platform: 'X', holding: 'X', amount: '3' }]);
   });
 });
+
+describe('parseSheet: typed cells from .xlsx', () => {
+  it('takes number cells as exact amounts whatever the locale', () => {
+    const r = parseSheet(
+      [
+        ['m', 'h', 'a'],
+        ['2026-11-30', 'Gold', 1234.567],
+        ['2026-11-30', 'Cash', 1e-7],
+        ['2026-11-30', 'Blank', null],
+      ],
+      {
+        layout: 'long',
+        headerRow: 0,
+        locale: 'id',
+        columns: { month: 0, holding: 1, amount: 2 },
+        defaults: { unit: 'GOLDG' },
+      },
+    );
+    expect(r.months[0]!.values.map((v) => v.amount)).toEqual(['1234.567', '0.0000001']);
+    expect(r.errors).toEqual([]);
+  });
+});

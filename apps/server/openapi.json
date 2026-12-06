@@ -2838,7 +2838,8 @@
                           "version",
                           "evaluation",
                           "plan",
-                          "lesson"
+                          "lesson",
+                          "pace"
                         ],
                         "properties": {
                           "id": {
@@ -2999,6 +3000,42 @@
                               },
                               "text": {
                                 "type": "string"
+                              }
+                            },
+                            "nullable": true
+                          },
+                          "pace": {
+                            "type": "object",
+                            "required": [
+                              "monthsLeft",
+                              "perMonthNeeded",
+                              "reached",
+                              "onPace",
+                              "behindBy"
+                            ],
+                            "properties": {
+                              "monthsLeft": {
+                                "type": "integer"
+                              },
+                              "perMonthNeeded": {
+                                "type": "string",
+                                "pattern": "^-?\\d+(\\.\\d+)?$",
+                                "maxLength": 64,
+                                "description": "Decimal string"
+                              },
+                              "reached": {
+                                "type": "boolean"
+                              },
+                              "onPace": {
+                                "type": "boolean",
+                                "nullable": true
+                              },
+                              "behindBy": {
+                                "type": "string",
+                                "pattern": "^-?\\d+(\\.\\d+)?$",
+                                "maxLength": 64,
+                                "description": "Decimal string",
+                                "nullable": true
                               }
                             },
                             "nullable": true
@@ -3230,6 +3267,11 @@
                     "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
                     "description": "YYYY-MM",
                     "nullable": true
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "nullable": true
                   }
                 }
               }
@@ -3414,6 +3456,105 @@
             }
           },
           "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/goals/{id}/history": {
+      "get": {
+        "tags": ["goals"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "month",
+                          "field",
+                          "oldValue",
+                          "newValue",
+                          "reason",
+                          "createdAt"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "month": {
+                            "type": "string"
+                          },
+                          "field": {
+                            "enum": ["amount", "target_month", "classes"]
+                          },
+                          "oldValue": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "newValue": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "reason": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
             "description": "Default Response",
             "content": {
               "application/json": {
@@ -4383,6 +4524,1375 @@
                     },
                     "timeZone": {
                       "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/life-events": {
+      "get": {
+        "tags": ["life-events"],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "month",
+                          "name",
+                          "category",
+                          "amount",
+                          "currency",
+                          "version"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "month": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "category": {
+                            "enum": ["house", "vehicle", "pilgrimage", "education", "other"]
+                          },
+                          "amount": {
+                            "type": "string",
+                            "pattern": "^-?\\d+(\\.\\d+)?$",
+                            "maxLength": 64,
+                            "description": "Decimal string"
+                          },
+                          "currency": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["life-events"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["month", "name", "category", "amount", "currency"],
+                "properties": {
+                  "month": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                    "description": "YYYY-MM"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "category": {
+                    "enum": ["house", "vehicle", "pilgrimage", "education", "other"]
+                  },
+                  "amount": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "currency": {
+                    "enum": [
+                      "IDR",
+                      "USD",
+                      "SGD",
+                      "EUR",
+                      "JPY",
+                      "MYR",
+                      "AUD",
+                      "SAR",
+                      "GBP",
+                      "CNY",
+                      "USDT",
+                      "USDC",
+                      "BTC",
+                      "ETH",
+                      "SOL",
+                      "PAXG",
+                      "GOLDG"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["id"],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/life-events/{id}": {
+      "patch": {
+        "tags": ["life-events"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["version"],
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "month": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                    "description": "YYYY-MM"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "category": {
+                    "enum": ["house", "vehicle", "pilgrimage", "education", "other"]
+                  },
+                  "amount": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "currency": {
+                    "enum": [
+                      "IDR",
+                      "USD",
+                      "SGD",
+                      "EUR",
+                      "JPY",
+                      "MYR",
+                      "AUD",
+                      "SAR",
+                      "GBP",
+                      "CNY",
+                      "USDT",
+                      "USDC",
+                      "BTC",
+                      "ETH",
+                      "SOL",
+                      "PAXG",
+                      "GOLDG"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ok"],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [true]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["life-events"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ok"],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [true]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/timeline": {
+      "get": {
+        "tags": ["timeline"],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "baseCurrency",
+                    "bars",
+                    "max",
+                    "eventsBeforeFirst",
+                    "lifeTotal",
+                    "unconverted"
+                  ],
+                  "properties": {
+                    "baseCurrency": {
+                      "type": "string"
+                    },
+                    "bars": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["month", "liquid", "lifeCumulative", "events", "lowered"],
+                        "properties": {
+                          "month": {
+                            "type": "string"
+                          },
+                          "liquid": {
+                            "type": "string",
+                            "pattern": "^-?\\d+(\\.\\d+)?$",
+                            "maxLength": 64,
+                            "description": "Decimal string",
+                            "nullable": true
+                          },
+                          "lifeCumulative": {
+                            "type": "string",
+                            "pattern": "^-?\\d+(\\.\\d+)?$",
+                            "maxLength": 64,
+                            "description": "Decimal string"
+                          },
+                          "events": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": ["id", "month", "name", "category", "amountBase"],
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "month": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "category": {
+                                  "type": "string"
+                                },
+                                "amountBase": {
+                                  "type": "string",
+                                  "pattern": "^-?\\d+(\\.\\d+)?$",
+                                  "maxLength": 64,
+                                  "description": "Decimal string"
+                                }
+                              }
+                            }
+                          },
+                          "lowered": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": ["month", "goalName", "from", "to"],
+                              "properties": {
+                                "month": {
+                                  "type": "string"
+                                },
+                                "goalName": {
+                                  "type": "string"
+                                },
+                                "from": {
+                                  "type": "string",
+                                  "pattern": "^-?\\d+(\\.\\d+)?$",
+                                  "maxLength": 64,
+                                  "description": "Decimal string"
+                                },
+                                "to": {
+                                  "type": "string",
+                                  "pattern": "^-?\\d+(\\.\\d+)?$",
+                                  "maxLength": 64,
+                                  "description": "Decimal string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "max": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d+)?$",
+                      "maxLength": 64,
+                      "description": "Decimal string"
+                    },
+                    "eventsBeforeFirst": {
+                      "type": "integer"
+                    },
+                    "lifeTotal": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d+)?$",
+                      "maxLength": 64,
+                      "description": "Decimal string"
+                    },
+                    "unconverted": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/import/parse": {
+      "post": {
+        "tags": ["import"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": ["kind", "data"],
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": ["xlsx"]
+                      },
+                      "data": {
+                        "type": "string",
+                        "maxLength": 16777216
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": ["kind", "text"],
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": ["text"]
+                      },
+                      "text": {
+                        "type": "string",
+                        "maxLength": 16777216
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["sheets"],
+                  "properties": {
+                    "sheets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["name", "rows"],
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "rows": {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 1000
+                                  },
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "nullable": true,
+                                    "enum": [null]
+                                  }
+                                ]
+                              },
+                              "maxItems": 500
+                            },
+                            "maxItems": 100000
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/import/preview": {
+      "post": {
+        "tags": ["import"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["rows", "mapping"],
+                "properties": {
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 1000
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "object",
+                            "nullable": true,
+                            "enum": [null]
+                          }
+                        ]
+                      },
+                      "maxItems": 500
+                    },
+                    "maxItems": 100000
+                  },
+                  "mapping": {
+                    "type": "object",
+                    "required": ["layout", "headerRow", "locale", "columns", "defaults"],
+                    "properties": {
+                      "layout": {
+                        "enum": ["long", "wide"]
+                      },
+                      "headerRow": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000
+                      },
+                      "locale": {
+                        "enum": ["en", "id"]
+                      },
+                      "columns": {
+                        "type": "object",
+                        "properties": {
+                          "month": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          },
+                          "platform": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          },
+                          "holding": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          },
+                          "amount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          },
+                          "unit": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          },
+                          "assetClass": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          },
+                          "note": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          }
+                        }
+                      },
+                      "defaults": {
+                        "type": "object",
+                        "properties": {
+                          "unit": {
+                            "type": "string",
+                            "maxLength": 16
+                          },
+                          "platform": {
+                            "type": "string",
+                            "maxLength": 120
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["baseCurrency", "months", "platforms", "errors", "rowsRead"],
+                  "properties": {
+                    "baseCurrency": {
+                      "type": "string"
+                    },
+                    "months": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "month",
+                          "values",
+                          "note",
+                          "total",
+                          "future",
+                          "existing",
+                          "rateUnits"
+                        ],
+                        "properties": {
+                          "month": {
+                            "type": "string"
+                          },
+                          "values": {
+                            "type": "integer"
+                          },
+                          "note": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "total": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "future": {
+                            "type": "boolean"
+                          },
+                          "existing": {
+                            "anyOf": [
+                              {
+                                "enum": ["draft", "saved"]
+                              },
+                              {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [null]
+                              }
+                            ]
+                          },
+                          "rateUnits": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "platforms": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["name", "exists", "holdings"],
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "exists": {
+                            "type": "boolean"
+                          },
+                          "holdings": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": ["name", "unit", "assetClass", "exists"],
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "unit": {
+                                  "type": "string"
+                                },
+                                "assetClass": {
+                                  "type": "string"
+                                },
+                                "exists": {
+                                  "type": "boolean"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["row", "reason", "value"],
+                        "properties": {
+                          "row": {
+                            "type": "integer"
+                          },
+                          "reason": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "rowsRead": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/import/commit": {
+      "post": {
+        "tags": ["import"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["rows", "mapping"],
+                "properties": {
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 1000
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "object",
+                            "nullable": true,
+                            "enum": [null]
+                          }
+                        ]
+                      },
+                      "maxItems": 500
+                    },
+                    "maxItems": 100000
+                  },
+                  "mapping": {
+                    "type": "object",
+                    "required": ["layout", "headerRow", "locale", "columns", "defaults"],
+                    "properties": {
+                      "layout": {
+                        "enum": ["long", "wide"]
+                      },
+                      "headerRow": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000
+                      },
+                      "locale": {
+                        "enum": ["en", "id"]
+                      },
+                      "columns": {
+                        "type": "object",
+                        "properties": {
+                          "month": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          },
+                          "platform": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          },
+                          "holding": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          },
+                          "amount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          },
+                          "unit": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          },
+                          "assetClass": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          },
+                          "note": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          }
+                        }
+                      },
+                      "defaults": {
+                        "type": "object",
+                        "properties": {
+                          "unit": {
+                            "type": "string",
+                            "maxLength": 16
+                          },
+                          "platform": {
+                            "type": "string",
+                            "maxLength": 120
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "overwrite": {
+                    "type": "boolean"
+                  },
+                  "rates": {
+                    "type": "object",
+                    "maxProperties": 50,
+                    "additionalProperties": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d+)?$",
+                      "maxLength": 64
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["imported", "skipped", "platformsCreated", "holdingsCreated"],
+                  "properties": {
+                    "imported": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "skipped": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "platformsCreated": {
+                      "type": "integer"
+                    },
+                    "holdingsCreated": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/import/profiles": {
+      "get": {
+        "tags": ["import"],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "name", "layout", "mapping", "version"],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "layout": {
+                            "enum": ["long", "wide"]
+                          },
+                          "mapping": {
+                            "type": "object",
+                            "required": ["layout", "headerRow", "locale", "columns", "defaults"],
+                            "properties": {
+                              "layout": {
+                                "enum": ["long", "wide"]
+                              },
+                              "headerRow": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1000
+                              },
+                              "locale": {
+                                "enum": ["en", "id"]
+                              },
+                              "columns": {
+                                "type": "object",
+                                "properties": {
+                                  "month": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 499
+                                  },
+                                  "platform": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 499
+                                  },
+                                  "holding": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 499
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 499
+                                  },
+                                  "unit": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 499
+                                  },
+                                  "assetClass": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 499
+                                  },
+                                  "note": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 499
+                                  }
+                                }
+                              },
+                              "defaults": {
+                                "type": "object",
+                                "properties": {
+                                  "unit": {
+                                    "type": "string",
+                                    "maxLength": 16
+                                  },
+                                  "platform": {
+                                    "type": "string",
+                                    "maxLength": 120
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "version": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["import"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "mapping"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "mapping": {
+                    "type": "object",
+                    "required": ["layout", "headerRow", "locale", "columns", "defaults"],
+                    "properties": {
+                      "layout": {
+                        "enum": ["long", "wide"]
+                      },
+                      "headerRow": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000
+                      },
+                      "locale": {
+                        "enum": ["en", "id"]
+                      },
+                      "columns": {
+                        "type": "object",
+                        "properties": {
+                          "month": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          },
+                          "platform": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          },
+                          "holding": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          },
+                          "amount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          },
+                          "unit": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          },
+                          "assetClass": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          },
+                          "note": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 499
+                          }
+                        }
+                      },
+                      "defaults": {
+                        "type": "object",
+                        "properties": {
+                          "unit": {
+                            "type": "string",
+                            "maxLength": 16
+                          },
+                          "platform": {
+                            "type": "string",
+                            "maxLength": 120
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["id"],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/import/profiles/{id}": {
+      "delete": {
+        "tags": ["import"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ok"],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [true]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
                     }
                   }
                 }

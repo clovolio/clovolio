@@ -30,6 +30,7 @@ import { noteRoutes } from './modules/notes/routes.ts';
 import { settingsRoutes } from './modules/settings/routes.ts';
 import { lifeEventRoutes } from './modules/life-events/routes.ts';
 import { timelineRoutes } from './modules/timeline/routes.ts';
+import { importRoutes } from './modules/import/routes.ts';
 import { registerErrorHandling, registerNotFound } from './plugins/errors.ts';
 import { securityPlugin } from './plugins/security.ts';
 import { sessionPlugin } from './plugins/session.ts';
@@ -171,6 +172,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await settingsRoutes(api);
       await lifeEventRoutes(api);
       await timelineRoutes(api);
+      await importRoutes(api);
       for (const p of ctx.ext.authProviders)
         if (p.register)
           await api.register(async (a) => p.register!(a), { prefix: `/auth/${p.id}` });

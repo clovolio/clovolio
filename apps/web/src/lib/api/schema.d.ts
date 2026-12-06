@@ -1568,6 +1568,15 @@ export interface paths {
                   month: string;
                   text: string;
                 } | null;
+                pace: {
+                  monthsLeft: number;
+                  /** @description Decimal string */
+                  perMonthNeeded: string;
+                  reached: boolean;
+                  onPace: boolean | null;
+                  /** @description Decimal string */
+                  behindBy: string | null;
+                } | null;
               }[];
             };
           };
@@ -1761,6 +1770,7 @@ export interface paths {
             amount?: string;
             /** @description YYYY-MM */
             targetMonth?: string | null;
+            reason?: string | null;
           };
         };
       };
@@ -1824,6 +1834,69 @@ export interface paths {
         };
       };
     };
+    trace?: never;
+  };
+  '/api/v1/goals/{id}/history': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                id: string;
+                month: string;
+                /** @enum {unknown} */
+                field: 'amount' | 'target_month' | 'classes';
+                oldValue: string | null;
+                newValue: string | null;
+                reason: string | null;
+                createdAt: string;
+              }[];
+            };
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: {
+                code: string;
+                message: string;
+                details?: unknown;
+              };
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/api/v1/summary': {
@@ -2494,6 +2567,762 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/life-events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                id: string;
+                month: string;
+                name: string;
+                /** @enum {unknown} */
+                category: 'house' | 'vehicle' | 'pilgrimage' | 'education' | 'other';
+                /** @description Decimal string */
+                amount: string;
+                currency: string;
+                version: number;
+              }[];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            /** @description YYYY-MM */
+            month: string;
+            name: string;
+            /** @enum {unknown} */
+            category: 'house' | 'vehicle' | 'pilgrimage' | 'education' | 'other';
+            amount: string;
+            /** @enum {unknown} */
+            currency:
+              | 'IDR'
+              | 'USD'
+              | 'SGD'
+              | 'EUR'
+              | 'JPY'
+              | 'MYR'
+              | 'AUD'
+              | 'SAR'
+              | 'GBP'
+              | 'CNY'
+              | 'USDT'
+              | 'USDC'
+              | 'BTC'
+              | 'ETH'
+              | 'SOL'
+              | 'PAXG'
+              | 'GOLDG';
+          };
+        };
+      };
+      responses: {
+        /** @description Default Response */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              id: string;
+            };
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: {
+                code: string;
+                message: string;
+                details?: unknown;
+              };
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/life-events/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {boolean} */
+              ok: true;
+            };
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: {
+                code: string;
+                message: string;
+                details?: unknown;
+              };
+            };
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            version: number;
+            /** @description YYYY-MM */
+            month?: string;
+            name?: string;
+            /** @enum {unknown} */
+            category?: 'house' | 'vehicle' | 'pilgrimage' | 'education' | 'other';
+            amount?: string;
+            /** @enum {unknown} */
+            currency?:
+              | 'IDR'
+              | 'USD'
+              | 'SGD'
+              | 'EUR'
+              | 'JPY'
+              | 'MYR'
+              | 'AUD'
+              | 'SAR'
+              | 'GBP'
+              | 'CNY'
+              | 'USDT'
+              | 'USDC'
+              | 'BTC'
+              | 'ETH'
+              | 'SOL'
+              | 'PAXG'
+              | 'GOLDG';
+          };
+        };
+      };
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {boolean} */
+              ok: true;
+            };
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: {
+                code: string;
+                message: string;
+                details?: unknown;
+              };
+            };
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: {
+                code: string;
+                message: string;
+                details?: unknown;
+              };
+            };
+          };
+        };
+        /** @description Default Response */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: {
+                code: string;
+                message: string;
+                details?: unknown;
+              };
+            };
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  '/api/v1/timeline': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              baseCurrency: string;
+              bars: {
+                month: string;
+                /** @description Decimal string */
+                liquid: string | null;
+                /** @description Decimal string */
+                lifeCumulative: string;
+                events: {
+                  id: string;
+                  month: string;
+                  name: string;
+                  category: string;
+                  /** @description Decimal string */
+                  amountBase: string;
+                }[];
+                lowered: {
+                  month: string;
+                  goalName: string;
+                  /** @description Decimal string */
+                  from: string;
+                  /** @description Decimal string */
+                  to: string;
+                }[];
+              }[];
+              /** @description Decimal string */
+              max: string;
+              eventsBeforeFirst: number;
+              /** @description Decimal string */
+              lifeTotal: string;
+              unconverted: string[];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/import/parse': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json':
+            | {
+                /** @enum {string} */
+                kind: 'xlsx';
+                data: string;
+              }
+            | {
+                /** @enum {string} */
+                kind: 'text';
+                text: string;
+              };
+        };
+      };
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              sheets: {
+                name: string;
+                rows: (string | number | (never | null))[][];
+              }[];
+            };
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: {
+                code: string;
+                message: string;
+                details?: unknown;
+              };
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/import/preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            rows: (string | number | (never | null))[][];
+            mapping: {
+              /** @enum {unknown} */
+              layout: 'long' | 'wide';
+              headerRow: number;
+              /** @enum {unknown} */
+              locale: 'en' | 'id';
+              columns: {
+                month?: number;
+                platform?: number;
+                holding?: number;
+                amount?: number;
+                unit?: number;
+                assetClass?: number;
+                note?: number;
+              };
+              defaults: {
+                unit?: string;
+                platform?: string;
+              };
+            };
+          };
+        };
+      };
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              baseCurrency: string;
+              months: {
+                month: string;
+                values: number;
+                note: string | null;
+                total: string | null;
+                future: boolean;
+                existing: ('draft' | 'saved') | (never | null);
+                rateUnits: string[];
+              }[];
+              platforms: {
+                name: string;
+                exists: boolean;
+                holdings: {
+                  name: string;
+                  unit: string;
+                  assetClass: string;
+                  exists: boolean;
+                }[];
+              }[];
+              errors: {
+                row: number;
+                reason: string;
+                value: string;
+              }[];
+              rowsRead: number;
+            };
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: {
+                code: string;
+                message: string;
+                details?: unknown;
+              };
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/import/commit': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            rows: (string | number | (never | null))[][];
+            mapping: {
+              /** @enum {unknown} */
+              layout: 'long' | 'wide';
+              headerRow: number;
+              /** @enum {unknown} */
+              locale: 'en' | 'id';
+              columns: {
+                month?: number;
+                platform?: number;
+                holding?: number;
+                amount?: number;
+                unit?: number;
+                assetClass?: number;
+                note?: number;
+              };
+              defaults: {
+                unit?: string;
+                platform?: string;
+              };
+            };
+            overwrite?: boolean;
+            rates?: {
+              [key: string]: string;
+            };
+          };
+        };
+      };
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              imported: string[];
+              skipped: string[];
+              platformsCreated: number;
+              holdingsCreated: number;
+            };
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: {
+                code: string;
+                message: string;
+                details?: unknown;
+              };
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/import/profiles': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              items: {
+                id: string;
+                name: string;
+                /** @enum {unknown} */
+                layout: 'long' | 'wide';
+                mapping: {
+                  /** @enum {unknown} */
+                  layout: 'long' | 'wide';
+                  headerRow: number;
+                  /** @enum {unknown} */
+                  locale: 'en' | 'id';
+                  columns: {
+                    month?: number;
+                    platform?: number;
+                    holding?: number;
+                    amount?: number;
+                    unit?: number;
+                    assetClass?: number;
+                    note?: number;
+                  };
+                  defaults: {
+                    unit?: string;
+                    platform?: string;
+                  };
+                };
+                version: number;
+              }[];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            name: string;
+            mapping: {
+              /** @enum {unknown} */
+              layout: 'long' | 'wide';
+              headerRow: number;
+              /** @enum {unknown} */
+              locale: 'en' | 'id';
+              columns: {
+                month?: number;
+                platform?: number;
+                holding?: number;
+                amount?: number;
+                unit?: number;
+                assetClass?: number;
+                note?: number;
+              };
+              defaults: {
+                unit?: string;
+                platform?: string;
+              };
+            };
+          };
+        };
+      };
+      responses: {
+        /** @description Default Response */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              id: string;
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/import/profiles/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {boolean} */
+              ok: true;
+            };
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: {
+                code: string;
+                message: string;
+                details?: unknown;
+              };
+            };
+          };
+        };
+      };
+    };
     options?: never;
     head?: never;
     patch?: never;

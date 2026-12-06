@@ -3,7 +3,7 @@
  * plus a column mapping into proposed months, platforms and holdings, with row errors.
  * Long layout: one row per holding per month. Wide layout: months as columns.
  */
-import { type DecimalString, type Locale, parseAmount } from './money.ts';
+import { type DecimalString, type Locale, dec, parseAmount, toDecimalString } from './money.ts';
 import { type Month, isMonth } from './months.ts';
 import { type AssetClass, isUnitCode, suggestClass } from './units.ts';
 
@@ -142,6 +142,9 @@ function parseClass(cell: string): AssetClass | null {
   return CLASS_WORDS[s] ?? null;
 }
 
+/** A sheet cell: text, or a number from an .xlsx file (taken as an exact value). */
+export type Cell = string | number | null;
+
 export interface ImportMapping {
   layout: 'long' | 'wide';
   /** 0-based index of the header row; data starts on the next row. */
@@ -183,7 +186,7 @@ export interface ImportResult {
 }
 
 export function parseSheet(
-  rows: readonly (readonly string[])[],
+  rows: readonly (readonly Cell[])[],
   mapping: ImportMapping,
 ): ImportResult {
   const c = mapping.columns;
@@ -206,16 +209,10 @@ export function parseSheet(
   // First spelling seen wins for each platform name (matching is case-insensitive).
   const platformNames = new Map<string, string>();
   let rowsRead = 0;
-  const get = (r: readonly string[], i: number | undefined) =>
-    i === undefined ? '' : (r[i] ?? '').trim();
+  const text = (v: Cell | undefined) => (v === null || v === undefined ? '' : String(v).trim());
+  const get = (r: readonly Cell[], i: number | undefined) => (i === undefined ? '' : text(r[i]));
 
-  function add(
-    rowNo: number,
-    month: Month,
-    r: readonly string[],
-    amountCell: string,
-    note: string,
-  ) {
+  function add(rowNo: number, month: Month, r: readonly Cell[], amountCell: Cell, note: string) {
     const holding = get(r, c.holding);
     if (!holding) {
       errors.push({ row: rowNo, reason: 'missing_holding', value: '' });
@@ -228,9 +225,13 @@ export function parseSheet(
       errors.push({ row: rowNo, reason: 'bad_unit', value: unitCell });
       return;
     }
-    const amount = parseAmount(amountCell.replace(/^(rp|\$)\s*/i, ''), mapping.locale);
+    // Number cells from .xlsx are exact values; text goes through the sheet's number format.
+    const amount =
+      typeof amountCell === 'number'
+        ? toDecimalString(dec(String(amountCell)))
+        : parseAmount(text(amountCell).replace(/^(rp|\$)\s*/i, ''), mapping.locale);
     if (amount === null || amount.startsWith('-')) {
-      errors.push({ row: rowNo, reason: 'bad_amount', value: amountCell });
+      errors.push({ row: rowNo, reason: 'bad_amount', value: text(amountCell) });
       return;
     }
     const m = months.get(month) ?? { note: null, values: new Map() };
@@ -268,9 +269,9 @@ export function parseSheet(
   if (mapping.layout === 'long') {
     data.forEach((r, i) => {
       const rowNo = mapping.headerRow + 2 + i;
-      if (!r.some((x) => x.trim() !== '')) return;
-      const amountCell = get(r, c.amount);
-      if (amountCell === '') return;
+      if (!r.some((x) => text(x) !== '')) return;
+      const amountCell = r[c.amount!] ?? null;
+      if (text(amountCell) === '') return;
       const month = parseMonthCell(get(r, c.month));
       if (!month) {
         errors.push({ row: rowNo, reason: 'bad_month', value: get(r, c.month) });
@@ -282,16 +283,16 @@ export function parseSheet(
     const header = rows[mapping.headerRow] ?? [];
     const used = new Set(Object.values(c).filter((x): x is number => x !== undefined));
     const monthCols = header
-      .map((h, i) => ({ i, month: used.has(i) ? null : parseMonthCell(h) }))
+      .map((h, i) => ({ i, month: used.has(i) ? null : parseMonthCell(text(h)) }))
       .filter((x): x is { i: number; month: Month } => !!x.month);
     if (!monthCols.length)
       errors.push({ row: mapping.headerRow + 1, reason: 'no_month_columns', value: '' });
     data.forEach((r, i) => {
       const rowNo = mapping.headerRow + 2 + i;
-      if (!r.some((x) => x.trim() !== '')) return;
+      if (!r.some((x) => text(x) !== '')) return;
       for (const mc of monthCols) {
-        const cell = (r[mc.i] ?? '').trim();
-        if (cell !== '') add(rowNo, mc.month, r, cell, '');
+        const cell = r[mc.i] ?? null;
+        if (text(cell) !== '') add(rowNo, mc.month, r, cell, '');
       }
     });
   }
