@@ -6,6 +6,23 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-06
+
+The first stable version of the self-hosted edition: everything in phase 1 of the plan, on SQLite
+or Postgres.
+
+### Added
+
+- Postgres 17 is fully supported: the integration tests and the full browser test suite run on
+  Postgres for every pull request.
+- Upgrade-path tests: a database at the schema of every released version is migrated to the latest
+  with its data checked, on SQLite and Postgres. Released migrations are pinned by checksum.
+
+### Fixed
+
+- The example downstream build type-checks with the server's web push types.
+- CodeQL runs with the permissions it needs.
+
 ## [0.9.0] - 2026-12-06
 
 ### Added

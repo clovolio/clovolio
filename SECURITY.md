@@ -11,10 +11,10 @@ confirmed issues within 30 days, sooner for critical ones.
 
 ## Supported versions
 
-| Version            | Supported |
-| ------------------ | --------- |
-| Latest 0.x release | Yes       |
-| Older releases     | No        |
+| Version | Supported |
+| ------- | --------- |
+| 1.x     | Yes       |
+| 0.x     | No        |
 
 ## Hardening notes for self-hosters
 

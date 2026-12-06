@@ -1,6 +1,6 @@
 {
   "name": "@clovolio/server",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Clovolio server: Fastify API, CLI and static web app",
   "license": "AGPL-3.0-only",

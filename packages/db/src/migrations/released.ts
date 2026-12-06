@@ -7,4 +7,5 @@ export const RELEASED_SCHEMAS: Record<string, string> = {
   '0.4.0': '0001_initial',
   '0.5.0': '0001_initial',
   '0.9.0': '0002_ai_summaries',
+  '1.0.0': '0002_ai_summaries',
 };

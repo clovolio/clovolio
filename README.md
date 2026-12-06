@@ -65,7 +65,10 @@ Since 0.9:
 - A copy of the database before every upgrade that migrates it
 - [Self-hosting guide](docs/self-hosting.md) and [user guide](docs/guide/README.md)
 
-Planned next: 1.0 (Postgres fully supported, migration tests from released versions).
+Since 1.0:
+
+- Postgres fully supported and tested on every change
+- Upgrades tested from every released version
 
 ## Documentation
 
