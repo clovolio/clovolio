@@ -334,7 +334,7 @@
   .verdict.bad {
     background: var(--bad-bg);
     border: 2px solid var(--bad);
-    color: var(--bad-fg);
+    color: var(--bad-ink);
   }
   .memory {
     margin: 0;

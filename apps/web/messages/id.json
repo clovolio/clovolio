@@ -590,5 +590,9 @@
   "server_add_user": "Tambah pengguna",
   "server_backup_now": "Cadangkan server ini",
   "backup_file_meta": "Versi format 1 · riwayat {months} bulan",
-  "buy_approx": "pembelian ini ≈ {amount}"
+  "buy_approx": "pembelian ini ≈ {amount}",
+  "backup_look_inside": "Lihat isi berkas",
+  "backup_copy": "Salin sebagai teks",
+  "backup_copied": "Tersalin",
+  "backup_copy_blocked": "Penyalinan diblokir browser. Unduh berkasnya saja."
 }

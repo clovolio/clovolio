@@ -24,6 +24,8 @@
   --bad-bg: #fce4e1;
   --bad-border: #f2b8b0;
   --bad-fg: #8e1b12;
+  /* Body text on --bad-bg (warning boxes): darker than --bad-fg for long sentences. */
+  --bad-ink: #5e120b;
   --neutral-bg: #efe9da;
   --neutral-fg: #3b4660;
   --live: #2e7d4f;

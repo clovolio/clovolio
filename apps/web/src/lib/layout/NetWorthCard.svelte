@@ -6,6 +6,13 @@
   const s = $derived(app.summary);
   const shown = $derived(app.shown);
   const signed = (v: string, code: string) => (v.startsWith('-') ? '' : '+') + fmt.money(v, code);
+  // Desktop sidebar: the total in the other display currencies ("≈ $9,750 · ≈ S$12,668").
+  const alts = $derived(
+    (s?.inCurrencies ?? [])
+      .filter((c) => c.code !== shown?.code && c.total)
+      .map((c) => `≈ ${fmt.money(c.total!, c.code)}`)
+      .join(' · '),
+  );
 </script>
 
 <div class="nw {variant}">
@@ -20,7 +27,8 @@
       </span>{/if}
   {:else if shown?.total}
     <strong class="num total">{fmt.money(shown.total, shown.code)}</strong>
-    {#if shown.changeAbs}<span class="num alt">
+    {#if variant === 'side' && alts}<span class="num alt">{alts}</span>
+    {:else if shown.changeAbs}<span class="num alt">
         {m.vs_last_month({ change: signed(shown.changeAbs, shown.code) })}
       </span>{/if}
   {:else}

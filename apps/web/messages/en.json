@@ -590,5 +590,9 @@
   "server_add_user": "Add a user",
   "server_backup_now": "Back up this server",
   "backup_file_meta": "Format version 1 · {months} months of history",
-  "buy_approx": "this buy ≈ {amount}"
+  "buy_approx": "this buy ≈ {amount}",
+  "backup_look_inside": "Look inside the file",
+  "backup_copy": "Copy as text",
+  "backup_copied": "Copied",
+  "backup_copy_blocked": "Copy was blocked by the browser. Download the file instead."
 }

@@ -50,6 +50,44 @@
     }
   }
 
+  // Unencrypted only: the real file, fetched on demand for the preview and "Copy as text".
+  const NL = String.fromCharCode(10);
+  let plain = $state<string | null>(null);
+  let copied = $state(false);
+  async function plainFile() {
+    plain ??= (await unwrap(api.POST('/api/v1/backup/export', { body: { encrypt: false } })))
+      .content;
+    return plain;
+  }
+  const filePreview = $derived(
+    plain === null
+      ? ''
+      : (() => {
+          const lines = JSON.stringify(JSON.parse(plain), null, 2).split(NL);
+          return lines.slice(0, 40).join(NL) + (lines.length > 40 ? `${NL}  …` : '');
+        })(),
+  );
+  async function lookInside(e: Event) {
+    if ((e.currentTarget as HTMLDetailsElement).open && plain === null) {
+      try {
+        await plainFile();
+      } catch (err) {
+        exportError = errorText(err);
+      }
+    }
+  }
+  async function copyText() {
+    exportError = null;
+    copied = false;
+    try {
+      await navigator.clipboard.writeText(await plainFile());
+      copied = true;
+    } catch (err) {
+      exportError =
+        err instanceof Error && err.name !== 'ApiError' ? m.backup_copy_blocked() : errorText(err);
+    }
+  }
+
   function save(blob: Blob, name: string) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -203,10 +241,19 @@
       />
     {:else}
       <Note>{m.backup_plain_warn()}</Note>
+      <details class="look" ontoggle={lookInside}>
+        <summary>{m.backup_look_inside()}</summary>
+        <pre>{filePreview}</pre>
+      </details>
     {/if}
     <InlineError message={exportError} />
     <div class="acts">
       <Button loading={exporting} onclick={download}>{m.backup_download()}</Button>
+      {#if !encrypt}
+        <Button variant="ghost" onclick={copyText}>
+          {copied ? m.backup_copied() : m.backup_copy()}
+        </Button>
+      {/if}
       {#if exportMsg}<span class="help" role="status">{exportMsg}</span>{/if}
     </div>
   {:else if tab === 'restore'}
@@ -326,6 +373,30 @@
   }
   .help {
     margin: 2px 0 0;
+  }
+  .look {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .look summary {
+    cursor: pointer;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .look pre {
+    margin: 0;
+    padding: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow: auto;
+    max-height: 240px;
+    background: var(--surface);
   }
   .file {
     display: flex;

@@ -186,6 +186,13 @@ test('back up, then restore the file by merging', async ({ page }, info) => {
   await expect(page.getByText(/Valid backup/)).toBeVisible();
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByLabel('Or paste the backup')).toHaveValue('');
+
+  // Without a passphrase the file can be previewed and copied.
+  await page.getByRole('radio', { name: 'Back up' }).click();
+  await page.getByLabel('Protect with a passphrase').uncheck();
+  await expect(page.getByRole('button', { name: 'Copy as text' })).toBeVisible();
+  await page.getByText('Look inside the file').click();
+  await expect(page.getByText('"format": "clovolio-backup"')).toBeVisible();
 });
 
 test('invite a viewer who sees percentages only', async ({ page, browser }, info) => {
