@@ -5,8 +5,13 @@ import { loadConfig } from '../src/config.ts';
 import { encryptBackup } from '../src/lib/backup-crypto.ts';
 import { type TestApp, OWNER, client, makeApp, setupOwner } from './helpers.ts';
 
-let t: TestApp;
-afterEach(async () => t?.close());
+let t: TestApp | null = null;
+afterEach(async () => {
+  // Some tests do not start an app; close each one once.
+  await t?.close();
+  t = null;
+});
+const T = () => t!;
 
 describe('security review fixes', () => {
   it('TRUST_PROXY never trusts every hop', () => {
@@ -24,7 +29,7 @@ describe('security review fixes', () => {
     t = await makeApp({}, { TRUST_PROXY: 'true' });
     await setupOwner(t.app);
     const tryLogin = (xff: string) =>
-      t.app.inject({
+      T().app.inject({
         method: 'POST',
         url: '/api/v1/auth/login',
         headers: { 'x-requested-with': 't', 'x-forwarded-for': `${xff}, 203.0.113.9` },
@@ -38,7 +43,7 @@ describe('security review fixes', () => {
     t = await makeApp();
     await setupOwner(t.app);
     const from = (ip: string) =>
-      t.app.inject({
+      T().app.inject({
         method: 'POST',
         url: '/api/v1/auth/login',
         remoteAddress: ip,
