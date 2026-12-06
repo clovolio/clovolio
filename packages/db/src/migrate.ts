@@ -1,4 +1,4 @@
-import type { Kysely } from 'kysely';
+import { type Kysely, PostgresAdapter, sql } from 'kysely';
 import { type Migration, type MigrationResult, Migrator } from 'kysely/migration';
 import { coreMigrations } from './migrations/index.ts';
 import type { Database } from './types.ts';
@@ -15,10 +15,18 @@ export interface MigrateResult {
   results: MigrationResult[];
 }
 
-async function run(db: Kysely<Database>, namespace: string, migrations: Record<string, Migration>) {
+async function run(
+  db: Kysely<Database>,
+  namespace: string,
+  migrations: Record<string, Migration>,
+  schema: string | undefined,
+) {
   const suffix = namespace === 'core' ? '' : `_${namespace}`;
   const migrator = new Migrator({
     db,
+    // On Postgres the tracking tables are schema-qualified: Kysely's existence check otherwise
+    // finds same-named tables in other schemas and skips creating its own.
+    ...(schema ? { migrationTableSchema: schema } : {}),
     provider: { getMigrations: async () => migrations },
     migrationTableName: `kysely_migration${suffix}`,
     migrationLockTableName: `kysely_migration_lock${suffix}`,
@@ -33,12 +41,16 @@ export async function migrateToLatest(
   db: Kysely<Database>,
   extra: readonly MigrationFolder[] = [],
 ): Promise<MigrateResult[]> {
-  const out = [await run(db, 'core', coreMigrations)];
+  const schema =
+    db.getExecutor().adapter instanceof PostgresAdapter
+      ? (await sql<{ s: string }>`select current_schema() as s`.execute(db)).rows[0]?.s
+      : undefined;
+  const out = [await run(db, 'core', coreMigrations, schema)];
   for (const f of extra) {
     if (!/^[a-z][a-z0-9_]*$/.test(f.namespace) || f.namespace === 'core') {
       throw new Error(`Invalid migration namespace: ${f.namespace}`);
     }
-    out.push(await run(db, f.namespace, f.migrations));
+    out.push(await run(db, f.namespace, f.migrations, schema));
   }
   return out;
 }

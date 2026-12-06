@@ -24,9 +24,12 @@ export async function createTestDb(extra: readonly MigrationFolder[] = []): Prom
     await admin.close();
     const conn = connect(pgUrl, { searchPath: schema });
     await migrateToLatest(conn.db, extra);
+    const url = new URL(pgUrl);
+    url.searchParams.set('options', `-c search_path=${schema}`);
     return {
       ...conn,
-      url: pgUrl,
+      // The URL carries the schema, so code that connects by URL (the CLI) uses it too.
+      url: url.toString(),
       searchPath: schema,
       close: async () => {
         await conn.close();
