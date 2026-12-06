@@ -8,17 +8,44 @@ export type Summary = Awaited<ReturnType<typeof loadSummary>>;
 const loadConfig = () => unwrap(api.GET('/api/v1/config'));
 const loadMe = () => unwrap(api.GET('/api/v1/auth/me'));
 const loadSummary = () => unwrap(api.GET('/api/v1/summary'));
+const loadPrices = () => unwrap(api.GET('/api/v1/prices'));
+export type PriceInfo = Awaited<ReturnType<typeof loadPrices>>;
+
+const DISPLAY_KEY = 'clovolio.display';
 
 class AppState {
   config = $state<Config | null>(null);
   me = $state<Me | null>(null);
   summary = $state<Summary | null>(null);
+  prices = $state<PriceInfo | null>(null);
+  /** "Show totals in": one of the base and display currencies (kept per browser). */
+  displayCode = $state<string | null>(
+    typeof localStorage === 'undefined' ? null : localStorage.getItem(DISPLAY_KEY),
+  );
   ready = $state(false);
   /** Extra feature flags from mountApp (merged over the server's). */
   extraFeatures = $state<Record<string, boolean>>({});
 
   features = $derived({ ...(this.config?.features ?? {}), ...this.extraFeatures });
   isOwner = $derived(this.me?.user.role === 'owner');
+  /** Totals in the chosen currency (falls back to the base). */
+  shown = $derived.by(() => {
+    const list = this.summary?.inCurrencies ?? [];
+    return list.find((c) => c.code === this.displayCode) ?? list[0] ?? null;
+  });
+
+  setDisplay(code: string) {
+    this.displayCode = code;
+    localStorage.setItem(DISPLAY_KEY, code);
+  }
+
+  async refreshPrices() {
+    try {
+      this.prices = await loadPrices();
+    } catch {
+      this.prices = null;
+    }
+  }
 
   async boot() {
     this.config = await loadConfig();
@@ -29,7 +56,7 @@ class AppState {
         this.me = null;
       }
     }
-    if (this.me) await this.refreshSummary();
+    if (this.me) await Promise.all([this.refreshSummary(), this.refreshPrices()]);
     this.ready = true;
   }
 
@@ -44,7 +71,7 @@ class AppState {
   async signedIn(me: Me) {
     this.me = me;
     if (this.config) this.config = { ...this.config, setupRequired: false };
-    await this.refreshSummary();
+    await Promise.all([this.refreshSummary(), this.refreshPrices()]);
   }
 
   async logout() {

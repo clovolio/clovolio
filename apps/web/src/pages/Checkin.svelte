@@ -25,7 +25,9 @@
   import { ApiError, api, unwrap } from '../lib/api/client.ts';
   import type { CheckinForm, Platform } from '../lib/api/types.ts';
   import { app } from '../lib/stores/app.svelte.ts';
-  import { navigate } from '../lib/router/router.svelte.ts';
+  import { navigate, router } from '../lib/router/router.svelte.ts';
+  import { flow } from '../lib/stores/checkin-flow.svelte.ts';
+  import SelectField from '../lib/ui/SelectField.svelte';
   import { errorText } from '../lib/labels.ts';
   import { fmt, m } from '../lib/i18n.ts';
 
@@ -41,11 +43,17 @@
   let busy = $state(false);
   let saved = $state(false);
 
+  type RateSource = 'provider' | 'history' | 'manual';
+  let rateSrc = $state<Record<string, RateSource>>({});
+  let picking = $state(false);
+  let pickMonth = $state('');
+
   async function load() {
     loadError = null;
     try {
-      const month =
+      const current =
         app.summary?.currentMonth ?? (await unwrap(api.GET('/api/v1/summary'))).currentMonth;
+      const month = router.query.get('month') ?? current;
       const f = await unwrap(
         api.GET('/api/v1/checkins/{month}/form', { params: { path: { month } } }),
       );
@@ -55,15 +63,23 @@
           if (values[h.id] === undefined)
             values[h.id] = from[h.id] !== undefined ? fmt.input(from[h.id]!, h.unit) : '';
         }
-      const rates = { ...f.cachedRates, ...(f.previous?.rates ?? {}), ...(f.checkin?.rates ?? {}) };
+      // Rate layers: last month (carried, counts as typed) < price feed or that month's history < saved draft.
+      const feed = { ...f.cachedRates, ...f.historyRates };
+      const rates = { ...(f.previous?.rates ?? {}), ...feed, ...(f.checkin?.rates ?? {}) };
+      const srcOf = (u: string): RateSource =>
+        (f.checkin?.rateSources[u] as RateSource | undefined) ??
+        (f.historyRates[u] ? 'history' : f.cachedRates[u] ? 'provider' : 'manual');
       const base = f.baseCurrency;
       if (rates[base]) {
         for (const [u, r] of Object.entries(rates)) {
           if (rateIn[u] !== undefined || u === base) continue;
           rateIn[u] = fmt.input(roundTo(basePerUnit(r, rates[base]!), 8), 'BTC');
+          rateSrc[u] = srcOf(u);
         }
-        if (base !== 'USD' && rateIn.USD === undefined)
+        if (base !== 'USD' && rateIn.USD === undefined) {
           rateIn.USD = fmt.input(roundTo(basePerUnit('1', rates[base]!), 6), 'BTC');
+          rateSrc.USD = srcOf(base);
+        }
       }
       if (f.checkin?.note && !note) note = f.checkin.note;
       form = f;
@@ -169,6 +185,9 @@
       document.getElementById(`r-${missing[0]}`)?.focus();
       return;
     }
+    const rateSources: Record<string, RateSource> = {};
+    for (const u of Object.keys(rates))
+      rateSources[u] = rateSrc[u === base ? 'USD' : u] ?? 'manual';
     busy = true;
     try {
       const d = await unwrap(
@@ -178,19 +197,13 @@
             ...(form.checkin ? { version: form.checkin.version } : {}),
             values: out,
             rates,
+            rateSources,
             note: note.trim() || null,
           },
         }),
       );
-      await unwrap(
-        api.POST('/api/v1/checkins/{month}/save', {
-          params: { path: { month } },
-          body: { version: d.version },
-        }),
-      );
-      await app.refreshSummary();
-      saved = true;
-      window.scrollTo(0, 0);
+      flow.start(month, d.version);
+      navigate(`/checkin/review?month=${month}`);
     } catch (err) {
       error = errorText(err);
       if (err instanceof ApiError && err.code === 'conflict') void load();
@@ -201,6 +214,34 @@
 </script>
 
 <svelte:head><title>{m.nav_checkin()} · Clovolio</title></svelte:head>
+
+{#snippet pastPicker()}
+  <div class="past">
+    {#if picking}
+      <SelectField
+        label={m.past_month_label()}
+        bind:value={pickMonth}
+        options={form!.availableMonths
+          .filter((x) => x !== form!.month)
+          .map((x) => ({ value: x, label: fmt.month(x, true) }))}
+      />
+      <Button variant="ghost" onclick={() => pickMonth && navigate(`/checkin?month=${pickMonth}`)}>
+        {m.add()}
+      </Button>
+    {:else}
+      <button
+        type="button"
+        class="linkbtn"
+        onclick={() => {
+          picking = true;
+          pickMonth = form!.availableMonths.find((x) => x !== form!.month) ?? '';
+        }}
+      >
+        {m.add_past_month()}
+      </button>
+    {/if}
+  </div>
+{/snippet}
 
 <section class="page">
   {#if loadError}
@@ -213,11 +254,25 @@
       text={m.checkin_saved_text()}
     >
       <Button onclick={() => navigate('/')}>{m.back_to_goals()}</Button>
+      {#if form.availableMonths.length}{@render pastPicker()}{/if}
     </EmptyState>
   {:else}
-    <div>
-      <h1>{m.checkin_title({ month: fmt.monthName(month) })}</h1>
-      <p class="sub">{m.checkin_sub()}</p>
+    {@const isPast = form.origin === 'backfilled'}
+    <div class="head">
+      <div>
+        <h1>
+          {isPast
+            ? m.checkin_title({ month: fmt.month(month, true) })
+            : m.checkin_title({ month: fmt.monthName(month) })}
+          {#if isPast}<Badge>{m.backfilled()}</Badge>{/if}
+        </h1>
+        <p class="sub">
+          {isPast ? m.checkin_past_sub({ month: fmt.month(month, true) }) : m.checkin_sub()}
+        </p>
+      </div>
+      {#if form.availableMonths.length > 1}
+        {@render pastPicker()}
+      {/if}
     </div>
 
     {#if form.platforms.filter((p) => p.status === 'open').length === 0}
@@ -324,12 +379,20 @@
                     unit={base}
                     compact
                     bind:value={rateIn[u]}
-                    oninput={() => (missing = missing.filter((x) => x !== u))}
+                    oninput={() => {
+                      missing = missing.filter((x) => x !== u);
+                      rateSrc[u] = 'manual';
+                    }}
                     invalid={missing.includes(u)}
                     describedby={missing.includes(u) ? `r-${u}-err` : undefined}
                   />
-                  {#if missing.includes(u)}<span class="err" id="r-{u}-err">
-                      {m.rate_needed()}
+                  {#if missing.includes(u)}<span class="err" id="r-{u}-err">{m.rate_needed()}</span>
+                  {:else if rateIn[u]}<span class="help">
+                      {rateSrc[u] === 'history'
+                        ? m.rate_from_history()
+                        : rateSrc[u] === 'provider'
+                          ? m.rate_from_feed()
+                          : m.rate_typed()}
                     </span>{/if}
                 </div>
               {/each}
@@ -350,7 +413,7 @@
 
         <InlineError message={error} />
         <div class="acts">
-          <Button type="submit" loading={busy}>{m.save_checkin()}</Button>
+          <Button type="submit" loading={busy}>{m.review_against_goals()}</Button>
           <Button variant="ghost" href="/">{m.cancel()}</Button>
         </div>
       </form>
@@ -359,6 +422,34 @@
 </section>
 
 <style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .head h1 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .past {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+  .linkbtn {
+    background: none;
+    border: 0;
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: underline;
+    min-height: 44px;
+    padding: 0 2px;
+  }
   form {
     display: flex;
     flex-direction: column;

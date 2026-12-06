@@ -23,6 +23,12 @@ export const test = base.extend<{ cspGuard: void }>({
         if (msg.type() === 'error' && !/status of 401/.test(msg.text())) problems.push(msg.text());
       });
       page.on('pageerror', (err) => problems.push(err.message));
+      page.on('response', (res) => {
+        if (res.status() >= 400 && res.status() !== 401)
+          problems.push(
+            `${res.request().method()} ${new URL(res.url()).pathname} → ${res.status()}`,
+          );
+      });
       await use();
       expect(problems, 'console errors / CSP violations').toEqual([]);
     },

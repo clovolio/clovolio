@@ -47,10 +47,30 @@ const ERRORS: Record<string, () => string> = {
   classes_required: m.err_classes_required,
   invalid_amount: m.err_invalid_amount,
   platform_closed: m.err_platform_closed,
+  realign_required: m.err_realign_required,
+  note_required: m.err_note_required,
+  already_saved: m.err_already_saved,
+  future_month: m.err_future_month,
 };
 
 /** A sentence for the user; known codes are translated, others fall back to a calm generic one. */
 export function errorText(e: unknown): string {
   if (e instanceof ApiError) return (ERRORS[e.code] ?? m.err_generic)();
   return m.err_generic();
+}
+
+/** "3 min ago" style age. */
+export function ageText(minutes: number): string {
+  if (minutes < 2) return m.age_just_now();
+  if (minutes < 60) return m.age_minutes({ n: String(minutes) });
+  if (minutes < 60 * 48) return m.age_hours({ n: String(Math.floor(minutes / 60)) });
+  return m.age_days({ n: String(Math.floor(minutes / 1440)) });
+}
+
+export function rateSourceLabel(source: string): string {
+  if (source === 'coingecko') return m.src_coingecko();
+  if (source === 'exchangerate-api' || source === 'frankfurter') return m.src_fiat();
+  if (source === 'derived-paxg') return m.src_derived();
+  if (source === 'manual') return m.src_manual();
+  return source;
 }

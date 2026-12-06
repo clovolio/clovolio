@@ -2,7 +2,7 @@ import { OWNER, expect, login, test } from './fixtures.ts';
 
 test.describe.configure({ mode: 'serial' });
 
-test('first run: setup, platform, holdings, check-in with a rate, goal', async ({ page }, info) => {
+test('first run: setup, platform, holdings, check-in with review, goal', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'setup runs once');
   await page.goto('/');
   await expect(page).toHaveURL(/\/setup$/);
@@ -28,7 +28,7 @@ test('first run: setup, platform, holdings, check-in with a rate, goal', async (
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByText('Dollar account')).toBeVisible();
 
-  // Check-in: amounts and the USD rate.
+  // Check-in: amounts, the USD rate, review, save.
   await page
     .getByRole('link', { name: /Check-in/ })
     .first()
@@ -36,16 +36,19 @@ test('first run: setup, platform, holdings, check-in with a rate, goal', async (
   await expect(page.getByRole('heading', { name: /check-in/ })).toBeVisible();
   await page.getByLabel('Savings').fill('31,000,000');
   await page.getByLabel('Dollar account').fill('500');
-  await page.getByRole('button', { name: 'Save check-in' }).click();
+  await page.getByRole('button', { name: 'Review against goals' }).click();
   await expect(
     page.getByText('Add a rate for every currency or coin in this check-in.'),
   ).toBeVisible();
   await page.getByLabel('1 USD in IDR').fill('16,500');
   await expect(page.getByText('≈ Rp 8.3 jt')).toBeVisible();
+  await expect(page.getByText('Typed by you')).toBeVisible();
+  await page.getByRole('button', { name: 'Review against goals' }).click();
+  await expect(page.getByRole('heading', { name: 'All floors kept' })).toBeVisible();
   await page.getByRole('button', { name: 'Save check-in' }).click();
   await expect(page.getByRole('heading', { name: /is saved/ })).toBeVisible();
 
-  // Goal: cash floor of Rp 40 jt → broken (31 jt cash; USD account is cash too → 39.25 jt).
+  // Goal: cash floor of Rp 40 jt → broken (31 jt + 500 USD in cash = 39.25 jt).
   await page.goto('/goals/new');
   await page.getByLabel('Goal name').fill('Cash floor');
   await page.getByLabel('Amount').fill('40,000,000');
@@ -56,18 +59,60 @@ test('first run: setup, platform, holdings, check-in with a rate, goal', async (
   await expect(page.getByText('Rp 39.3 jt').first()).toBeVisible();
 });
 
+test('backfill a past month that breaks the floor and realign it', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'writes data once');
+  await login(page);
+  await page.goto('/checkin');
+  await page.getByRole('button', { name: 'Add a past month' }).click();
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByText('Backfilled')).toBeVisible();
+  await page.getByLabel('Savings').fill('20,000,000');
+  await page.getByLabel('Dollar account').fill('0');
+  await page.getByRole('button', { name: 'Review against goals' }).click();
+  await expect(page.getByRole('heading', { name: 'A floor broke this month' })).toBeVisible();
+  await page.getByRole('button', { name: 'Realign Cash floor' }).click();
+  await expect(page.getByRole('heading', { name: 'Realign: Cash floor' })).toBeVisible();
+  await page.getByRole('button', { name: 'Save plan and check-in' }).click();
+  await expect(page.getByText(/Write a short note first/)).toBeVisible();
+  await page.getByLabel('Months', { exact: true }).selectOption('4');
+  await expect(page.getByText('Save Rp 5 jt a month for 4 months')).toBeVisible();
+  await page.getByLabel(/What happened/).fill('Paid the house roof from cash.');
+  await page.getByRole('button', { name: 'Save plan and check-in' }).click();
+  await expect(page.getByRole('heading', { name: 'Your goals' })).toBeVisible();
+  await expect(page.getByText(/Realign plan:/)).toBeVisible();
+  await expect(page.getByText(/you wrote “Paid the house roof from cash.”/)).toBeVisible();
+});
+
+test('show totals in another currency', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'writes data once');
+  await login(page);
+  await page.goto('/settings');
+  await page.getByLabel('Currency to add').selectOption('USD');
+  await page.getByRole('button', { name: 'Add currency' }).click();
+  await expect(page.getByRole('button', { name: 'Remove USD' })).toBeVisible();
+  await page.goto('/');
+  await page.getByRole('radio', { name: 'USD' }).click();
+  await expect(page.locator('aside').getByText('$2,379')).toBeVisible();
+});
+
 test('log out and back in, see goals on this screen size', async ({ page }) => {
   await login(page);
   await expect(page.getByText('Below floor')).toBeVisible();
-  // No horizontal overflow at this width.
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
-  await page.goto('/accounts');
-  await expect(page.getByRole('heading', { name: 'Accounts and holdings' })).toBeVisible();
-  await page.goto('/settings');
-  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  for (const [path, heading] of [
+    ['/accounts', 'Accounts and holdings'],
+    ['/settings', 'Settings'],
+    ['/checkin', /check-in|is saved/],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name: heading }).first()).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+    ).toBeLessThanOrEqual(0);
+  }
 });
 
 test('wrong password shows the shared login error', async ({ page }) => {

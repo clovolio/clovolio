@@ -1,9 +1,13 @@
 <script lang="ts">
   import Chip from '../ui/Chip.svelte';
   import type { Summary } from '../api/types.ts';
+  import { app } from '../stores/app.svelte.ts';
   import { fmt, m } from '../i18n.ts';
   let { s }: { s: Summary } = $props();
-  const signed = (v: string) => (v.startsWith('-') ? '' : '+') + fmt.money(v, s.baseCurrency);
+  const shown = $derived(
+    app.shown ?? { code: s.baseCurrency, total: s.total, changeAbs: s.change?.abs ?? null },
+  );
+  const signed = (v: string) => (v.startsWith('-') ? '' : '+') + fmt.money(v, shown.code);
 </script>
 
 <div class="strip">
@@ -11,11 +15,18 @@
     <span class="lbl">
       {s.latestMonth ? m.lnw_month({ month: fmt.month(s.latestMonth) }) : m.lnw()}
     </span>
-    <p class="num big">{s.total ? fmt.money(s.total, s.baseCurrency) : m.no_checkin_yet()}</p>
+    <p class="num big">{shown.total ? fmt.money(shown.total, shown.code) : m.no_checkin_yet()}</p>
+    {#if (app.summary?.inCurrencies.length ?? 0) > 1}
+      <div class="alts">
+        {#each (app.summary?.inCurrencies ?? []).filter((c) => c.code !== shown.code && c.total) as c (c.code)}
+          <Chip><strong>{c.code}</strong> {fmt.money(c.total!, c.code)}</Chip>
+        {/each}
+      </div>
+    {/if}
   </div>
   <div class="cell">
     <span class="lbl">{m.change_vs_last()}</span>
-    <p class="num big">{s.change ? signed(s.change.abs) : '—'}</p>
+    <p class="num big">{shown.changeAbs ? signed(shown.changeAbs) : '—'}</p>
     <div class="chip">
       {#if s.change?.pct}
         <Chip tone={s.change.pct.startsWith('-') ? 'bad' : 'ok'}>
@@ -64,6 +75,13 @@
     font-weight: 800;
     line-height: 1.2;
     overflow-wrap: anywhere;
+  }
+  .alts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 6px;
   }
   .chip {
     margin-top: auto;

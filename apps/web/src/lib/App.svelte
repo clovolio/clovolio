@@ -14,7 +14,13 @@
   let { routes }: { routes: readonly RouteDef[] } = $props();
 
   let bootError = $state<string | null>(null);
-  let Page = $state<Component<{ params: Record<string, string> }> | null>(null);
+  // The loaded page and the route it belongs to: a page only renders for its own route, so the
+  // previous page never re-mounts under the next URL while the next page is loading.
+  let loaded = $state<{
+    route: RouteDef;
+    Page: Component<{ params: Record<string, string> }>;
+  } | null>(null);
+  const Page = $derived(loaded && loaded.route === router.route ? loaded.Page : null);
   let loadedFor: RouteDef | null = null;
 
   async function boot() {
@@ -53,12 +59,11 @@
     if (!r || r === loadedFor) return;
     loadedFor = r;
     if (r.load) {
-      Page = null;
       r.load().then((mod) => {
-        if (loadedFor === r) Page = mod.default;
+        if (loadedFor === r) loaded = { route: r, Page: mod.default };
       });
-    } else {
-      Page = r.page ?? null;
+    } else if (r.page) {
+      loaded = { route: r, Page: r.page };
     }
   });
 
@@ -99,10 +104,9 @@
     {#if Page}<Page params={router.params} />{/if}
   {:else}
     <AppShell {routes}>
-      {#if Page}{#key router.path}<Page params={router.params} />{/key}{:else}<Skeleton
-          h={28}
-          w="40%"
-        />{/if}
+      {#if Page}{#key router.path + router.search}<Page
+            params={router.params}
+          />{/key}{:else}<Skeleton h={28} w="40%" />{/if}
     </AppShell>
   {/if}
 {/if}

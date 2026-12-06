@@ -61,6 +61,21 @@
   const pctLine = $derived(
     isFloor ? m.pct_of_floor({ pct: String(e.pct) }) : m.pct_of_target({ pct: String(e.pct) }),
   );
+  const plan = $derived.by(() => {
+    const p = goal.plan;
+    if (!p) return null;
+    const d = p.details as Record<string, string | number | null>;
+    const unit = String(d.unit ?? e.unit);
+    if (p.option === 'move') return m.plan_move({ amount: fmt.money(String(d.amount), unit) });
+    if (p.option === 'save')
+      return m.plan_save({
+        amount: fmt.money(String(d.perMonth), unit),
+        months: String(d.months),
+        month: fmt.month(String(d.backBy)),
+      });
+    return m.plan_lower({ amount: fmt.money(String(d.newAmount), unit) });
+  });
+  const showLesson = $derived(!!goal.lesson && (!e.ok || !!goal.plan));
   const line = $derived.by(() => {
     if (e.status === 'no_data') return m.goal_no_data_line();
     if (e.freeAboveFloor) return m.free_above({ amount: fmt.money(e.freeAboveFloor, e.unit) });
@@ -85,6 +100,11 @@
     <ProgressBar pct={e.pct} tone={barTone} label={m.progress_of({ name: goal.name })} />
   </div>
   <p class="line">{line}</p>
+  {#if plan}<p class="box plan"><strong>{m.plan_label()}</strong> {plan}</p>{/if}
+  {#if showLesson && goal.lesson}<p class="box lesson">
+      <strong>{m.ingat()}</strong>
+      {m.ingat_goal({ month: fmt.month(goal.lesson.month), text: goal.lesson.text })}
+    </p>{/if}
   <div class="footwrap">
     <div class="foot">
       <span>{latestMonth ? m.updated_month({ month: fmt.month(latestMonth) }) : ''}</span>
@@ -158,6 +178,20 @@
     font-size: 14px;
     color: var(--text-2);
     line-height: 1.45;
+  }
+  .box {
+    margin: 12px 0 0;
+    font-size: 14px;
+    border-radius: 10px;
+    padding: 10px 12px;
+    overflow-wrap: anywhere;
+  }
+  .plan {
+    background: var(--warn-bg);
+    color: var(--warn-fg);
+  }
+  .lesson {
+    background: var(--surface-2);
   }
   .footwrap {
     margin-top: auto;

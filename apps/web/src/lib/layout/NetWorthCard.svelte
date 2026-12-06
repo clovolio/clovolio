@@ -4,6 +4,8 @@
   import { fmt, m } from '../i18n.ts';
   let { variant = 'side' }: { variant?: 'side' | 'mobile' } = $props();
   const s = $derived(app.summary);
+  const shown = $derived(app.shown);
+  const signed = (v: string, code: string) => (v.startsWith('-') ? '' : '+') + fmt.money(v, code);
 </script>
 
 <div class="nw {variant}">
@@ -11,13 +13,10 @@
   <span class="lbl">
     {s?.latestMonth ? m.lnw_month({ month: fmt.month(s.latestMonth) }) : m.lnw()}
   </span>
-  {#if s?.total}
-    <strong class="num total">{fmt.money(s.total, s.baseCurrency)}</strong>
-    {#if s.change}<span class="num alt">
-        {m.vs_last_month({
-          change:
-            (s.change.abs.startsWith('-') ? '' : '+') + fmt.money(s.change.abs, s.baseCurrency),
-        })}
+  {#if shown?.total}
+    <strong class="num total">{fmt.money(shown.total, shown.code)}</strong>
+    {#if shown.changeAbs}<span class="num alt">
+        {m.vs_last_month({ change: signed(shown.changeAbs, shown.code) })}
       </span>{/if}
   {:else}
     <strong class="total none">{m.no_checkin_yet()}</strong>

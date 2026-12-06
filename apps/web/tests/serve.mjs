@@ -16,6 +16,7 @@ const child = spawn(process.execPath, [main], {
     ROOT_URL: 'http://localhost:3100',
     SESSION_SECRET: 'e2e-only-session-secret-0123456789abcdef',
     LOG_LEVEL: 'warn',
+    FIAT_RATES_PROVIDER: 'none',
     NODE_ENV: 'production',
   },
 });

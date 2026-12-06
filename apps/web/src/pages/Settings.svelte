@@ -5,8 +5,12 @@
   import TextField from '../lib/ui/TextField.svelte';
   import InlineError from '../lib/ui/InlineError.svelte';
   import Note from '../lib/ui/Note.svelte';
+  import Skeleton from '../lib/ui/Skeleton.svelte';
   import Slot from '../lib/Slot.svelte';
+  import CurrenciesCard from '../lib/features/CurrenciesCard.svelte';
+  import PricesCard from '../lib/features/PricesCard.svelte';
   import { api, unwrap } from '../lib/api/client.ts';
+  import type { ServerInfo, Settings } from '../lib/api/types.ts';
   import { app } from '../lib/stores/app.svelte.ts';
   import { errorText } from '../lib/labels.ts';
   import { getLocale, m, setLocale } from '../lib/i18n.ts';
@@ -18,14 +22,17 @@
   let pwError = $state<string | null>(null);
   let pwDone = $state(false);
   let busy = $state(false);
+  let settings = $state<Settings | null>(null);
+  let info = $state<ServerInfo | null>(null);
+
+  void unwrap(api.GET('/api/v1/settings')).then((s) => (settings = s));
+  if (app.isOwner) void unwrap(api.GET('/api/v1/server-info')).then((i) => (info = i));
+  void app.refreshPrices();
 
   async function changeLang(v: string) {
     langError = null;
     try {
-      const me = await unwrap(
-        api.PATCH('/api/v1/auth/me', { body: { language: v as 'en' | 'id' } }),
-      );
-      app.me = me;
+      app.me = await unwrap(api.PATCH('/api/v1/auth/me', { body: { language: v as 'en' | 'id' } }));
       setLocale(v as 'en' | 'id');
     } catch (e) {
       langError = errorText(e);
@@ -56,12 +63,21 @@
       busy = false;
     }
   }
+  const yes = (b: boolean) => (b ? m.configured() : m.not_configured());
 </script>
 
 <svelte:head><title>{m.settings_title()} · Clovolio</title></svelte:head>
 
 <section class="page">
   <h1>{m.settings_title()}</h1>
+  <div class="grid">
+    {#if settings}<CurrenciesCard {settings} onchanged={(s) => (settings = s)} />{:else}<Skeleton
+        h={220}
+        r={12}
+      />{/if}
+    <PricesCard />
+  </div>
+
   <Card class="row-card">
     <div>
       <h2>{m.language()}</h2>
@@ -111,8 +127,20 @@
         <dd>{app.config?.serverName ?? ''}</dd>
         <dt>{m.server_version()}</dt>
         <dd class="num">{app.config?.version ?? ''}</dd>
-        <dt>{m.server_base_row()}</dt>
-        <dd>{app.me?.household.baseCurrency ?? ''}</dd>
+        {#if info}
+          <dt>{m.server_database()}</dt>
+          <dd>{info.database === 'sqlite' ? 'SQLite' : 'Postgres'}</dd>
+          <dt>{m.server_users()}</dt>
+          <dd class="num">{info.users}</dd>
+          <dt>{m.server_smtp()}</dt>
+          <dd>{yes(info.smtp)}</dd>
+          <dt>{m.server_price_key()}</dt>
+          <dd>{yes(info.coingeckoKey)}</dd>
+          <dt>{m.server_ai_key()}</dt>
+          <dd>{yes(info.aiKey)}</dd>
+          <dt>{m.server_tz()}</dt>
+          <dd>{info.timeZone}</dd>
+        {/if}
       </dl>
     </Card>
   </div>

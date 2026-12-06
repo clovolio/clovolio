@@ -7,6 +7,8 @@
   import Sheet from '../ui/Sheet.svelte';
   import Slot from '../Slot.svelte';
   import NetWorthCard from './NetWorthCard.svelte';
+  import CurrencyPills from './CurrencyPills.svelte';
+  import PriceStatus from './PriceStatus.svelte';
   import WarningBanner from './WarningBanner.svelte';
   import { grouped, groupLabel, isActive, navItems, tabs, type NavItem } from './nav.ts';
   import type { RouteDef } from '../router/types.ts';
@@ -60,6 +62,7 @@
       <Slot name="nav.extra" />
     </nav>
     <div class="foot">
+      <PriceStatus />
       <div class="edition">
         <strong>{m.edition_line({ version: app.config?.version ?? '' })}</strong>
         {#if due && app.summary}<span>
@@ -76,12 +79,13 @@
 
   <main id="main" class="main" tabindex="-1">
     <div class="mhead">
-      <div class="mtop"><Logo inverse size={24} /></div>
+      <div class="mtop"><Logo inverse size={24} /><PriceStatus variant="mobile" /></div>
       <NetWorthCard variant="mobile" />
+      <CurrencyPills variant="pills" />
       <Kawung size={160} class="mhead-motif" />
     </div>
     <div class="inner">
-      <div class="topbar"><span>{fmt.date(today, true)}</span></div>
+      <div class="topbar"><span>{fmt.date(today, true)}</span><CurrencyPills /></div>
       {@render children()}
     </div>
   </main>
@@ -297,6 +301,10 @@
     .mtop {
       color: var(--on-ink);
       position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
     .bnav {
       display: flex;

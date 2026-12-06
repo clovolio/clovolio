@@ -125,3 +125,19 @@ export function classifyMoves(
   });
   return { newMoney: toDecimalString(newMoney), moved: toDecimalString(moved), items: out };
 }
+
+/** "Save X a month for N months" for a gap in `unit` (N from 1 to 12). */
+export function savePlan(
+  gap: DecimalString,
+  unit: string,
+  month: Month,
+  months: number,
+): RealignOptions['save'] {
+  if (!Number.isInteger(months) || months < 1 || months > 12)
+    throw new RangeError('months must be 1 to 12');
+  return {
+    months,
+    perMonth: stepUp(toDecimalString(dec(gap).dividedBy(months)), unit),
+    backBy: addMonths(month, months),
+  };
+}

@@ -18,7 +18,9 @@ const SKIP_DIRS = new Set([
 ]);
 const SKIP_FILES = /(\.test\.ts|\.spec\.ts|schema\.d\.ts)$/;
 const ALLOWED = [
-  /Number\(r\.numUpdatedRows\)/, // row counts
+  /Number\(\w+\.numUpdatedRows\)/, // row counts
+  /return v \? Number\.parseInt\(v, 10\) : 0;/, // CoinGecko call counter
+  /users: Number\(users\.rows/, // member count
   /Number\.parseInt\(portRaw, 10\)/, // PORT
   /Number\(match\[[12]\]\)/, // month index
   /Number\(mo\) - 1/, // month name index

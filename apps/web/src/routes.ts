@@ -37,6 +37,18 @@ export const coreRoutes: RouteDef[] = [
     },
   },
   {
+    path: '/checkin/review',
+    guard: 'owner',
+    activeNav: '/checkin',
+    load: () => import('./pages/Review.svelte'),
+  },
+  {
+    path: '/checkin/realign',
+    guard: 'owner',
+    activeNav: '/checkin',
+    load: () => import('./pages/Realign.svelte'),
+  },
+  {
     path: '/accounts',
     guard: 'auth',
     load: () => import('./pages/Accounts.svelte'),

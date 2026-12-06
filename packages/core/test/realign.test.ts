@@ -225,3 +225,20 @@ describe('more realign cases', () => {
     ).toThrow(/ghost/);
   });
 });
+
+describe('savePlan', () => {
+  it('matches realignOptions for any N', async () => {
+    const { savePlan } = await import('../src/realign.ts');
+    expect(savePlan('4000000', 'IDR', '2026-12', 3)).toEqual({
+      months: 3,
+      perMonth: '1400000',
+      backBy: '2027-03',
+    });
+    expect(savePlan('0.04', 'BTC', '2026-12', 3)).toEqual({
+      months: 3,
+      perMonth: '0.01333334',
+      backBy: '2027-03',
+    });
+    expect(() => savePlan('1', 'IDR', '2026-12', 0)).toThrow(RangeError);
+  });
+});
