@@ -1,5 +1,5 @@
 /**
- * AI monthly summary (doc 01 §7.12, doc 06 §11.2): off unless AI_API_KEY is set and the owner
+ * AI monthly summary: off unless AI_API_KEY is set and the owner
  * turns it on. Sends only aggregates — class totals and goal states — never platform or holding
  * names. Notes and lessons only with their own switch. The preview is exactly what is sent.
  */

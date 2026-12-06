@@ -3,7 +3,7 @@
   import { ageText } from '../labels.ts';
   import { m } from '../i18n.ts';
   let { variant = 'side' }: { variant?: 'side' | 'mobile' } = $props();
-  // Age of the freshest provider price; stale after an hour (doc 05 §14).
+  // Age of the freshest provider price; stale after an hour.
   const age = $derived.by(() => {
     const rates = (app.prices?.rates ?? []).filter((r) => !r.manual);
     return rates.length ? Math.min(...rates.map((r) => r.ageMinutes)) : null;

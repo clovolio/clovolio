@@ -1,4 +1,4 @@
-/** API errors are `{ error: { code, message, details? } }` with an HTTP status (doc 06 §8). */
+/** API errors are `{ error: { code, message, details? } }` with an HTTP status. */
 export class AppError extends Error {
   readonly status: number;
   readonly code: string;

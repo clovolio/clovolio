@@ -1,4 +1,4 @@
-# Nightly end-to-end run on Chromium and WebKit (doc 06 §14, 0.9). Pull requests run Chromium.
+# Nightly end-to-end run on Chromium and WebKit. Pull requests run Chromium.
 name: E2E nightly
 on:
   schedule:

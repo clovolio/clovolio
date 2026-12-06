@@ -1,5 +1,5 @@
 <script lang="ts">
-  /** Reminder switches (owners) and web push on this device (everyone). Doc 01 §7.11. */
+  /** Reminder switches (owners) and web push on this device (everyone). */
   import Button from '../ui/Button.svelte';
   import Card from '../ui/Card.svelte';
   import InlineError from '../ui/InlineError.svelte';

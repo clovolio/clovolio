@@ -1,6 +1,6 @@
 # ADR-0010: Run the server's TypeScript directly on Node 24
 
-Status: accepted (0.1)
+Status: accepted
 
 ## Context
 

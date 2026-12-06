@@ -3,7 +3,7 @@ import { type Migration, type MigrationResult, Migrator } from 'kysely/migration
 import { coreMigrations } from './migrations/index.ts';
 import type { Database } from './types.ts';
 
-/** A set of migrations from a downstream distribution. Never alters core tables (doc 06 §16). */
+/** A set of migrations from a downstream distribution. Never alters core tables. */
 export interface MigrationFolder {
   /** Short lowercase name, used for the tracking table: kysely_migration_<namespace>. */
   namespace: string;

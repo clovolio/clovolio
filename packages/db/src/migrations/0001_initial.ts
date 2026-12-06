@@ -286,7 +286,7 @@ export async function up(db: Kysely<any>): Promise<void> {
     .addColumn('updated_at', 'text', (c) => c.notNull())
     .execute();
 
-  // Indexes (doc 06 §6). sessions.token_hash, users.email and (household_id, month) are unique above.
+  // Indexes. sessions.token_hash, users.email and (household_id, month) are unique above.
   await db.schema
     .createIndex('checkin_values_checkin')
     .on('checkin_values')

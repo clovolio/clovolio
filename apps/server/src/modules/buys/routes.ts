@@ -1,4 +1,4 @@
-/** Buy check and cooling off (doc 01 §7.8). */
+/** Buy check and cooling off. */
 import type { FastifyInstance } from 'fastify';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import { Type } from 'typebox';

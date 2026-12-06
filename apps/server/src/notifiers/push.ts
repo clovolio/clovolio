@@ -1,4 +1,4 @@
-/** Web push (doc 06 §2, §8): VAPID keys made on first use and kept in kv. */
+/** Web push: VAPID keys made on first use and kept in kv. */
 import type { Kysely } from 'kysely';
 import * as webpush from 'web-push';
 import { type Database, newId, nowIso } from '@clovolio/db';

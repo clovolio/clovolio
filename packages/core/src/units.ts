@@ -69,7 +69,7 @@ export function fiatUnits(): string[] {
     .map((x) => x.code);
 }
 
-/** Classification defaults (doc 01 §6): coins → crypto, USDT/USDC → stable, PAXG/gold grams → gold. */
+/** Classification defaults: coins → crypto, USDT/USDC → stable, PAXG/gold grams → gold. */
 export function suggestClass(unit: string, fallback: AssetClass = 'cash'): AssetClass {
   if (unit === 'PAXG' || unit === 'GOLDG') return 'gold';
   const kind = UNITS[unit]?.kind;

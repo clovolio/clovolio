@@ -133,7 +133,7 @@
     if (n >= 1 && n <= rows.length) mapping.headerRow = n - 1;
   }
 
-  // Live summary in the browser through @clovolio/core (doc 06 §9).
+  // Live summary in the browser through @clovolio/core.
   const live = $derived.by(() => {
     try {
       const r = parseSheet(rows, $state.snapshot(mapping) as ImportMapping);

@@ -1,4 +1,4 @@
-/** Buy check (doc 01 §7.8): does paying for this from a class or holding break a floor? */
+/** Buy check: does paying for this from a class or holding break a floor? */
 import { type DecimalString, cmp, dec, sub, sum, toDecimalString } from './money.ts';
 import { type GoalSpec, type HoldingRef, type SnapshotInput, goalUnit, measure } from './goals.ts';
 import { convert } from './rates.ts';

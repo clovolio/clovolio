@@ -1,6 +1,6 @@
 # ADR-0003: Decimal strings for money and rates
 
-Status: accepted (0.1)
+Status: accepted
 
 ## Context
 

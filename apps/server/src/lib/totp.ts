@@ -1,5 +1,5 @@
 /**
- * Two-step login (doc 01 §7.1, doc 06 §11.2): TOTP per RFC 6238 (SHA-1, 6 digits, 30 s), the
+ * Two-step login: TOTP per RFC 6238 (SHA-1, 6 digits, 30 s), the
  * secret encrypted at rest (AES-256-GCM, key from SESSION_SECRET via HKDF), and single-use
  * recovery codes. Small enough to keep in-house instead of adding a dependency.
  */

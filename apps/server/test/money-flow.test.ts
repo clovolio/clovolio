@@ -107,7 +107,7 @@ describe('platforms and holdings', () => {
 
   it('blocks viewers from writing and requires login to read', async () => {
     const viewer = await viewerClient(t, householdId);
-    // Accounts are owner-only from 0.5: viewers see goals, timeline and totals (doc 01 §7.2).
+    // Accounts are owner-only: viewers see goals, timeline and totals.
     expect((await viewer('GET', '/platforms')).statusCode).toBe(403);
     expect((await viewer('POST', '/platforms', { name: 'X', kind: 'bank' })).statusCode).toBe(403);
     const anon = (await import('./helpers.ts')).client(t.app);
@@ -379,7 +379,7 @@ describe('check-in, goals and summary', () => {
       allocation: [],
     });
 
-    // Seed a saved November directly (past months come in 0.2).
+    // Seed a saved November directly.
     const now = new Date().toISOString();
     await t.db.db
       .insertInto('checkins')

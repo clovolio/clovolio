@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * clovolio CLI (doc 06 §3): migrate, reset-password, create-user, seed-demo.
+ * clovolio CLI: migrate, reset-password, create-user, seed-demo.
  * Runs inside the container: `docker compose exec clovolio clovolio reset-password you@example.com`.
  */
 import { randomBytes } from 'node:crypto';

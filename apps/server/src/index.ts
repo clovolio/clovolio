@@ -1,4 +1,4 @@
-// Public API of @clovolio/server for downstream distributions (doc 06 §16).
+// Public API of @clovolio/server for downstream distributions.
 export { buildApp, API_PREFIX, type BuildAppOptions } from './app.ts';
 export { loadConfig, computeFeatures, type Config, type Features } from './config.ts';
 export type { AppContext, SessionUser } from './context.ts';

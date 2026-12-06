@@ -7,7 +7,7 @@ export async function requireAuth(req: FastifyRequest, _reply: FastifyReply): Pr
   if (!req.user) throw unauthorized();
 }
 
-/** preValidation (before body checks): owners only (all mutating routes unless noted, doc 06 §8). */
+/** preValidation (before body checks): owners only (all mutating routes unless noted). */
 export async function requireOwner(req: FastifyRequest, _reply: FastifyReply): Promise<void> {
   if (!req.user) throw unauthorized();
   if (req.user.role !== 'owner') throw forbidden();

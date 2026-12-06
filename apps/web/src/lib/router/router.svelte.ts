@@ -1,5 +1,5 @@
 /**
- * A small History API router (doc 06 §9). Routes come from a code-defined table so
+ * A small History API router. Routes come from a code-defined table so
  * downstream builds can add pages from packages.
  */
 import { compile, match } from './match.ts';

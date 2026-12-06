@@ -1,5 +1,5 @@
 /**
- * Generic demo data (like the prototype's), never real data. Used by `clovolio seed-demo`.
+ * Generic demo data, never real data. Used by `clovolio seed-demo`.
  * Creates platforms, holdings, four saved months before the current one, and three goals.
  */
 import type { Kysely } from 'kysely';

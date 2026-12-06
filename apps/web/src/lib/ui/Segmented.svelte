@@ -1,5 +1,5 @@
 <script lang="ts">
-  /** Segmented control as a radiogroup with arrow-key support (doc 05 §11). */
+  /** Segmented control as a radiogroup with arrow-key support. */
   let {
     options,
     value = $bindable(''),

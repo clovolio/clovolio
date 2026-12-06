@@ -1,4 +1,4 @@
-// Clovolio service worker (doc 06 §9): caches the app shell only. Never caches /api responses,
+// Clovolio service worker: caches the app shell only. Never caches /api responses,
 // so no amounts are ever stored by the browser cache. Shows web push reminders.
 const SHELL = 'clovolio-shell-v1';
 

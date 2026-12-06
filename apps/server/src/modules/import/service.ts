@@ -1,5 +1,5 @@
 /**
- * Spreadsheet import (doc 01 §7.14). Stateless: the client sends the sheet rows and the mapping
+ * Spreadsheet import. Stateless: the client sends the sheet rows and the mapping
  * with every call. Commit runs in one transaction and creates `imported` check-ins.
  */
 import type { FastifyInstance } from 'fastify';

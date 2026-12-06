@@ -1,5 +1,5 @@
 /**
- * Configuration comes from env only, validated at start (doc 06 §5). Fails fast with every
+ * Configuration comes from env only, validated at start. Fails fast with every
  * problem listed. The feature registry is computed from it and can be extended by buildApp.
  */
 import { parseDatabaseUrl } from '@clovolio/db';
@@ -137,7 +137,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
 
 export type Features = Record<string, boolean>;
 
-/** Built-in features from env (doc 06 §5). Downstream builds add their own through buildApp. */
+/** Built-in features from env. Downstream builds add their own through buildApp. */
 export function computeFeatures(config: Config, extra: Features = {}): Features {
   return {
     email: !!config.smtpUrl,

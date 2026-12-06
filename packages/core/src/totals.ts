@@ -1,4 +1,4 @@
-/** Snapshot totals: liquid net worth, by class, by platform, change (doc 01 §7.3, §7.6). */
+/** Snapshot totals: liquid net worth, by class, by platform, change. */
 import { type DecimalString, dec, isZero, percent, sub, sum, toDecimalString } from './money.ts';
 import { type UsdRates, convert } from './rates.ts';
 import { ASSET_CLASSES, type AssetClass } from './units.ts';

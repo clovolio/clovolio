@@ -1,5 +1,5 @@
 /**
- * Backup encryption (doc 01 §7.13, 06 §11.2): AES-256-GCM with a key derived from the passphrase
+ * Backup encryption: AES-256-GCM with a key derived from the passphrase
  * by Argon2id. The envelope carries the KDF parameters, a random salt and nonce, and the auth tag.
  */
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';

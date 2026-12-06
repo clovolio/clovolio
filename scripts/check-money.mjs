@@ -1,4 +1,4 @@
-// Fails when floating-point number parsing could touch money (prompt quality bar, doc 06 §6).
+// Fails when floating-point number parsing could touch money.
 // parseFloat is banned outright. Number(), parseInt() and .toNumber() need a `// not money`
 // comment on the same line (row counts from the database are allowed as they are).
 // Amounts must go through @clovolio/core (decimal.js).

@@ -23,7 +23,7 @@ class AppState {
     typeof localStorage === 'undefined' ? null : localStorage.getItem(DISPLAY_KEY),
   );
   ready = $state(false);
-  /** Browser connectivity; offline disables inputs (doc 05 §14). */
+  /** Browser connectivity; offline disables inputs. */
   online = $state(typeof navigator === 'undefined' ? true : navigator.onLine);
   /** Extra feature flags from mountApp (merged over the server's). */
   extraFeatures = $state<Record<string, boolean>>({});

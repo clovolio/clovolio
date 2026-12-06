@@ -1,5 +1,5 @@
 /**
- * Kysely table types for the phase 1 schema (doc 06 §6).
+ * Kysely table types for the core schema.
  * Conventions: ULID text ids; ISO-8601 UTC text timestamps; months 'YYYY-MM';
  * amounts and rates are decimal strings; booleans are 0/1 integers; JSON is text.
  */

@@ -13,7 +13,7 @@
 
   const goals = new Loader(() => unwrap(api.GET('/api/v1/goals')));
   void app.refreshSummary();
-  // Cooling-off reminder (doc 01 §7.8): the first buy still waiting for a decision.
+  // Cooling-off reminder: the first buy still waiting for a decision.
   let cooling = $state<{ what: string; until: string | null; ended: boolean } | null>(null);
   if (app.isOwner)
     void unwrap(api.GET('/api/v1/buys')).then((r) => {
@@ -104,7 +104,7 @@
     align-items: flex-end;
     justify-content: space-between;
   }
-  /* The coach line wraps; the two buttons stay to the right (prototype). */
+  /* The coach line wraps; the two buttons stay to the right. */
   .title {
     flex: 1 1 320px;
     min-width: 0;

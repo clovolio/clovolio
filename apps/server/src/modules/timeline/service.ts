@@ -1,4 +1,4 @@
-/** Timeline and life-event totals, computed in core from saved check-ins (doc 01 §7.9). */
+/** Timeline and life-event totals, computed in core from saved check-ins. */
 import type { Kysely } from 'kysely';
 import {
   type AssetClass,
@@ -87,7 +87,7 @@ export async function buildTimeline(db: Db, prices: PriceService, householdId: s
       unconverted.push(e.id);
     }
   }
-  // Lowered floors show as markers (doc 01 §7.5).
+  // Lowered floors show as markers.
   const loweredFloors = history
     .filter(
       (h) => h.kind === 'floor' && h.old_value && h.new_value && cmp(h.new_value, h.old_value) < 0,

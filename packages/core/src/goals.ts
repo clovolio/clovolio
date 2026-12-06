@@ -1,4 +1,4 @@
-/** Goal measures and evaluation (doc 01 §7.5, doc 06 §7). */
+/** Goal measures and evaluation. */
 import { type DecimalString, cmp, dec, percent, sub, sum, toDecimalString } from './money.ts';
 import { type UsdRates, convert } from './rates.ts';
 import type { AssetClass } from './units.ts';

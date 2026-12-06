@@ -18,7 +18,7 @@ const Settings = Type.Object({
 
 export const MAX_DISPLAY_CURRENCIES = 4;
 
-/** Household settings (doc 01 §7.10). Changing the base never rewrites history (USD pivot). */
+/** Household settings. Changing the base never rewrites history (USD pivot). */
 export async function settingsRoutes(app: FastifyInstance): Promise<void> {
   const r = app.withTypeProvider<TypeBoxTypeProvider>();
   const { db } = app.clovolio;

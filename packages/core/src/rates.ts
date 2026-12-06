@@ -73,7 +73,7 @@ export function requiredRateUnits(unitsInUse: readonly string[], base: string): 
 /** Grams in one troy ounce (PAXG is 1 troy oz of gold). */
 export const GRAMS_PER_TROY_OUNCE = '31.1034768';
 
-/** usd_per_unit of GOLDG (1 g of gold) from the PAXG price (doc 01 §7.4). */
+/** usd_per_unit of GOLDG (1 g of gold) from the PAXG price. */
 export function goldGramFromPaxg(usdPerPaxg: DecimalString): DecimalString {
   return toDecimalString(
     dec(usdPerPaxg).dividedBy(dec(GRAMS_PER_TROY_OUNCE)).toDecimalPlaces(CONVERT_PLACES),

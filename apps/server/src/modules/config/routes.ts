@@ -11,7 +11,7 @@ const ConfigBody = Type.Object({
   platformSources: Type.Array(Type.Object({ id: Type.String(), label: Type.String() })),
 });
 
-/** Public app config: the SPA renders only from this (doc 06 §5). Never contains secrets. */
+/** Public app config: the SPA renders only from this. Never contains secrets. */
 export async function configRoutes(app: FastifyInstance): Promise<void> {
   app.get('/config', { schema: { tags: ['config'], response: { 200: ConfigBody } } }, async () => {
     const { db, features, config, ext } = app.clovolio;

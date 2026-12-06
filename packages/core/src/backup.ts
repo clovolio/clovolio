@@ -1,5 +1,5 @@
 /**
- * Backup file format `clovolio-backup` v1 (doc 01 §7.13, 06 §7): validation and the merge plan.
+ * Backup file format `clovolio-backup` v1: validation and the merge plan.
  * Merge rule (ADR-0008): match by id, then by natural key; the newer `updated_at` wins.
  * Parents are planned before children so child references can be remapped to existing ids.
  */

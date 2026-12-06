@@ -1,5 +1,5 @@
 /**
- * Email (doc 01 §7.11, doc 05 §14): SMTP from SMTP_URL, one simple template —
+ * Email: SMTP from SMTP_URL, one simple template —
  * ivory background, white card, logo text, one heading, 2 to 4 lines, one navy button.
  */
 import nodemailer from 'nodemailer';

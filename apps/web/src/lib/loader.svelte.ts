@@ -1,4 +1,4 @@
-/** Simple page loader: loading → data | error, with retry (no client cache, doc 06 §9). */
+/** Simple page loader: loading → data | error, with retry (no client cache). */
 import { errorText } from './labels.ts';
 
 export class Loader<T> {

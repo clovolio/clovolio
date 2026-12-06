@@ -1,5 +1,5 @@
 /**
- * mountApp: the single entry point (doc 06 §9). The open source build passes the core routes;
+ * mountApp: the single entry point. The open source build passes the core routes;
  * a downstream build passes core routes plus its own, extra UI slots and feature flags.
  */
 import { mount } from 'svelte';

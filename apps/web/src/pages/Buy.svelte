@@ -33,7 +33,7 @@
   const currencies = $derived([
     ...new Set([...(app.summary?.inCurrencies ?? []).map((c) => c.code), base, 'USD']),
   ]);
-  // Classes that hold money right now; cash first, like the prototype.
+  // Classes that hold money right now, cash first.
   const sources = $derived.by(() => {
     const held = (data.data?.platforms ?? []).flatMap((p) =>
       p.holdings.filter((h) => h.status === 'open').map((h) => h.assetClass as AssetClass),
@@ -62,7 +62,7 @@
   });
 
   const parsed = $derived(fmt.parse(amount));
-  // "≈ $606" next to the available amount, at the latest check-in's rates (prototype).
+  // "≈ $606" next to the available amount, at the latest check-in's rates.
   const approx = $derived.by(() => {
     if (!valid || unit === 'USD' || !app.summary?.rates) return null;
     try {

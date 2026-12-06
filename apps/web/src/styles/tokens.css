@@ -1,4 +1,4 @@
-/* "Emas Terang" design tokens (doc 05 §3–§5). The only place hex values live. */
+/* "Emas Terang" design tokens. The only place hex values live. */
 :root {
   /* Color */
   --ink: #14213d;
@@ -47,7 +47,7 @@
   /* Type */
   --font: 'Plus Jakarta Sans', system-ui, sans-serif;
 
-  /* Spacing (px scale from doc 05 §5) */
+  /* Spacing */
   --s-4: 4px;
   --s-6: 6px;
   --s-8: 8px;

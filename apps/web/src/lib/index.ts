@@ -1,4 +1,4 @@
-// Public API of @clovolio/web for downstream builds (doc 06 §16): mountApp, the core route table,
+// Public API of @clovolio/web for downstream builds: mountApp, the core route table,
 // layout and UI components, stores and helpers.
 export { mountApp, type MountOptions } from './mount.ts';
 export { coreRoutes } from '../routes.ts';

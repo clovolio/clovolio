@@ -1,5 +1,5 @@
 /**
- * Reminders (doc 01 §7.11, doc 06 §10): monthly check-in on the 1st at 08:00, weekly goals on
+ * Reminders: monthly check-in on the 1st at 08:00, weekly goals on
  * Sunday evening, cooling-off end, and floor alerts for viewers. Each send is claimed once in kv,
  * so a job that runs twice (restart, overlap) never sends twice.
  */

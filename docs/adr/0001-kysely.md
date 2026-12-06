@@ -1,6 +1,6 @@
 # ADR-0001: Kysely for SQLite and Postgres
 
-Status: accepted (0.1)
+Status: accepted
 
 ## Context
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  /** After a major upgrade, owners are asked to download a backup (doc 06 §12). */
+  /** After a major upgrade, owners are asked to download a backup. */
   import { api, unwrap } from '../api/client.ts';
   import { m } from '../i18n.ts';
 

@@ -1,5 +1,5 @@
 /**
- * Backup, restore and .xlsx export (doc 01 §7.13). Backups never contain password hashes, TOTP
+ * Backup, restore and .xlsx export. Backups never contain password hashes, TOTP
  * secrets, sessions, invites, push subscriptions or server keys. Restore runs in one transaction.
  */
 import type { FastifyInstance } from 'fastify';
@@ -256,7 +256,7 @@ export function backupService(app: FastifyInstance) {
       return { ok: true as const, mode };
     },
 
-    /** One-way spreadsheet export: one sheet per table (doc 01 §7.13). Amounts stay text, exact. */
+    /** One-way spreadsheet export: one sheet per table. Amounts stay text, exact. */
     async xlsx(householdId: string): Promise<Buffer> {
       const data = await exportData(db, householdId);
       const sheets = BACKUP_TABLES.map((table) => {

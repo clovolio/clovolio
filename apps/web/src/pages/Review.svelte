@@ -131,7 +131,7 @@
             month: fmt.monthName(month),
             total: fmt.money(review.total, base),
             change: signed(review.change.abs),
-            // Month names read better; add the year only when it differs (prototype copy).
+            // Month names read better; add the year only when it differs.
             prev:
               review.previousMonth.slice(0, 4) === month.slice(0, 4)
                 ? fmt.monthName(review.previousMonth)

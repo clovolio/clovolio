@@ -1,4 +1,4 @@
-/** Background jobs (doc 06 §10). Idempotent; each records its last run in kv. */
+/** Background jobs. Idempotent; each records its last run in kv. */
 import type { FastifyInstance } from 'fastify';
 import { nowIso } from '@clovolio/db';
 import { reminderService } from '../modules/reminders/service.ts';

@@ -1,5 +1,5 @@
 /**
- * Viewer masking (doc 01 §7.2): when the owner hides amounts, the server sends every amount as a
+ * Viewer masking: when the owner hides amounts, the server sends every amount as a
  * percent of a reference (a goal's target, the timeline's largest month) with the unit "%".
  */
 import { type DecimalString, dec, toDecimalString } from './money.ts';

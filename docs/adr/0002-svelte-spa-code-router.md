@@ -1,6 +1,6 @@
 # ADR-0002: Svelte + Vite SPA with a code-defined router
 
-Status: accepted (0.1)
+Status: accepted
 
 ## Context
 

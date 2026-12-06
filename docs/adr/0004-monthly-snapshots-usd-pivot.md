@@ -1,6 +1,6 @@
 # ADR-0004: Monthly snapshots with frozen USD-pivot rates
 
-Status: accepted (0.1)
+Status: accepted
 
 ## Context
 
@@ -16,5 +16,4 @@ A check-in that uses non-base units needs rates for those units and for the base
 ## Consequences
 
 - Changing the base currency never rewrites history.
-- Until price providers arrive (0.2), the check-in asks for rates in base terms
-  ("1 USD in IDR") and converts them to the pivot.
+- Rates typed by hand are asked in base terms ("1 USD in IDR") and converted to the pivot.

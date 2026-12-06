@@ -1,5 +1,5 @@
 <script lang="ts">
-  /** AI settings with the exact payload preview (doc 05 §12). Shown when the server has a key. */
+  /** AI settings with the exact payload preview. Shown when the server has a key. */
   import Card from '../ui/Card.svelte';
   import InlineError from '../ui/InlineError.svelte';
   import { api, unwrap } from '../api/client.ts';

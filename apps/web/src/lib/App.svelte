@@ -67,7 +67,7 @@
     }
   });
 
-  // Move focus to the main region after navigation (screen readers, doc 05 §11).
+  // Move focus to the main region after navigation (screen readers).
   let first = true;
   $effect(() => {
     void router.path;

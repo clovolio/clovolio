@@ -110,7 +110,7 @@ export async function setupOwner(
   return { api: client(app, cookie), cookie, householdId: res.json().household.id };
 }
 
-/** Insert a viewer directly (invites arrive in 0.5) and log in. */
+/** Insert a viewer directly (without an invite) and log in. */
 export async function viewerClient(t: TestApp, householdId: string): Promise<Api> {
   const pw = await hashPassword('viewer password 123');
   const now = nowIso();

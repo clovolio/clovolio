@@ -1,6 +1,6 @@
 /**
  * buildApp: the Fastify instance used by main.ts, tests, the CLI and downstream builds.
- * Everything downstream needs goes through BuildAppOptions (doc 06 §16).
+ * Everything downstream needs goes through BuildAppOptions.
  */
 import { resolve } from 'node:path';
 import Fastify, { type FastifyInstance } from 'fastify';
@@ -84,7 +84,7 @@ export interface BuildAppOptions {
 
 export const API_PREFIX = '/api/v1';
 
-/** pino redaction for secrets (doc 06 §11.2). */
+/** pino redaction for secrets. */
 export const REDACT_PATHS = [
   'req.headers.authorization',
   'req.headers.cookie',

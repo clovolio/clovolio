@@ -4,7 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import { isHttps } from '../config.ts';
 import { AppError } from '../lib/errors.ts';
 
-/** Exact CSP from doc 06 §11.2, plus safe defaults that do not loosen it. */
+/** The exact CSP (no inline scripts or styles), plus safe defaults that do not loosen it. */
 export const CSP_DIRECTIVES = {
   defaultSrc: ["'self'"],
   scriptSrc: ["'self'"],
@@ -45,7 +45,7 @@ export async function securityPlugin(app: FastifyInstance): Promise<void> {
       ),
   });
 
-  // CSRF: SameSite=Lax cookie + a custom header on every mutating API request (doc 06 §11.2).
+  // CSRF: SameSite=Lax cookie + a custom header on every mutating API request.
   app.addHook('onRequest', async (req) => {
     if (!MUTATING.has(req.method) || !req.url.startsWith('/api/')) return;
     if (!req.headers['x-requested-with']) {

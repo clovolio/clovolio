@@ -8,7 +8,7 @@ export const OWNER = {
   password: 'e2e-password-123',
 };
 
-/** Fails the test on any CSP violation or console error (doc 06 §11.2). */
+/** Fails the test on any CSP violation or console error. */
 export const test = base.extend<{ cspGuard: void }>({
   cspGuard: [
     async ({ page }, use) => {

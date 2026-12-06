@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  /** Coaching / info box in the warn tones (doc 05 §7 coach note). */
+  /** Coaching / info box in the warn tones. */
   let { children, tone = 'warn' }: { children: Snippet; tone?: 'warn' | 'plain' } = $props();
 </script>
 

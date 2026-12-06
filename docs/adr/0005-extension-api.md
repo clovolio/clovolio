@@ -1,6 +1,6 @@
 # ADR-0005: Extension API for downstream distributions
 
-Status: accepted (0.1)
+Status: accepted
 
 ## Context
 
@@ -19,7 +19,7 @@ notifiers, authProviders, scheduler })`; plugins mount under `/api/v1` and use `
   `goals.after`).
 - Data: every domain table has `household_id`; repo functions take it first.
 
-Packages stay workspace-internal (0.x, not published) until hosted work starts.
+Packages stay workspace-internal (not published) until hosted work starts.
 A sample downstream build that uses only these exports was kept in the repository until 1.0;
 it now lives outside the public repository, so CI no longer builds it.
 

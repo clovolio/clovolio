@@ -3,7 +3,7 @@ import { hash, verify } from '@node-rs/argon2';
 // Algorithm.Argon2id from @node-rs/argon2 (a const enum, which erasable TS cannot import).
 const ARGON2ID = 2;
 
-/** Argon2id parameters (doc 06 §11.2). Stored per user so they can be raised later. */
+/** Argon2id parameters. Stored per user so they can be raised later. */
 export const PASSWORD_PARAMS = { m: 19456, t: 2, p: 1 } as const;
 export type PasswordParams = { m: number; t: number; p: number };
 

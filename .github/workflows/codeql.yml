@@ -1,4 +1,4 @@
-# CodeQL (doc 06 §14, 0.9): JavaScript/TypeScript and the workflows themselves.
+# CodeQL: JavaScript/TypeScript and the workflows themselves.
 name: CodeQL
 on:
   pull_request:

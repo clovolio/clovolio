@@ -29,7 +29,7 @@ const Event = Type.Object({
   version: Type.Integer(),
 });
 
-/** Life events (doc 01 §7.9): money that left liquid net worth for a life goal. Past months only. */
+/** Life events: money that left liquid net worth for a life goal. Past months only. */
 export async function lifeEventRoutes(app: FastifyInstance): Promise<void> {
   const r = app.withTypeProvider<TypeBoxTypeProvider>();
   const { db, clock, config } = app.clovolio;

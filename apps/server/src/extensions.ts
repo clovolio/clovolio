@@ -1,5 +1,5 @@
 /**
- * Extension points for downstream distributions (doc 06 §16). Upstream never imports from
+ * Extension points for downstream distributions. Upstream never imports from
  * downstream: a private build passes these to `buildApp` and `mountApp` instead of forking.
  * These are public API: keep them small, documented and tested.
  */
@@ -44,7 +44,7 @@ export interface Notification {
   button?: string;
 }
 
-/** Delivers reminders (built in from 0.5: SMTP email, web push). */
+/** Delivers reminders (built in: SMTP email, web push). */
 export interface Notifier {
   id: string;
   enabled(): boolean;
@@ -58,7 +58,7 @@ export interface AuthProvider {
   register?(app: FastifyInstance): Promise<void>;
 }
 
-/** Runs background jobs (built in from 0.2: in-process croner, single instance). */
+/** Runs background jobs (built in: in-process croner, single instance). */
 export interface Scheduler {
   schedule(name: string, cron: string, job: () => Promise<void>): void;
   stop(): Promise<void>;

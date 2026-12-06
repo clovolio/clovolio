@@ -1,4 +1,4 @@
-/** Timeline bars (doc 01 §7.9, 05 §8): liquid net worth with cumulative life events on top. */
+/** Timeline bars: liquid net worth with cumulative life events on top. */
 import { type DecimalString, dec, sum, toDecimalString } from './money.ts';
 import { type Month, compareMonths } from './months.ts';
 
@@ -42,7 +42,7 @@ export function timeline(input: {
   const first = months[0]?.month;
   let max = dec('0');
   const bars = months.map((m) => {
-    // Events before the first check-in count in every month (doc 01 §7.9).
+    // Events before the first check-in count in every month.
     const lifeCumulative = sum(
       events.filter((e) => compareMonths(e.month, m.month) <= 0).map((e) => e.amountBase),
     );

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// AI monthly summaries (doc 01 §7.12): 3 to 5 sentences per month, in the user's language.
+// AI monthly summaries: 3 to 5 sentences per month, in the user's language.
 // Not part of backups: they can be regenerated from the data.
 import type { Kysely } from 'kysely';
 

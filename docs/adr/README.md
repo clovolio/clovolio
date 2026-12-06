@@ -12,5 +12,5 @@ Short records of decisions that shape the code: context → decision → consequ
 | [0006](0006-in-process-scheduler.md)        | In-process scheduler, single instance                           |
 | [0007](0007-agpl-cla.md)                    | AGPL-3.0 with a CLA                                             |
 | [0008](0008-optimistic-concurrency.md)      | Optimistic concurrency and restore merge rules                  |
-| [0009](0009-staged-ci.md)                   | Staged CI and the Postgres support timeline                     |
+| [0009](0009-staged-ci.md)                   | CI checks and Postgres support                                  |
 | [0010](0010-node-type-stripping.md)         | Run the server's TypeScript directly on Node 24                 |

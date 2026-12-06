@@ -1,4 +1,4 @@
-/** UI slots: named places where a downstream build inserts components (doc 06 §9, §16). */
+/** UI slots: named places where a downstream build inserts components. */
 import type { Component } from 'svelte';
 
 /** Known slot names; downstream may add more. */

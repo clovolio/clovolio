@@ -1,6 +1,6 @@
 # ADR-0007: AGPL-3.0 with a CLA
 
-Status: accepted (0.1)
+Status: accepted
 
 ## Context
 

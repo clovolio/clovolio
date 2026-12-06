@@ -1,5 +1,5 @@
 /**
- * Household members and invites (doc 01 §7.2, doc 06 §8, §11.2): invite links are single use,
+ * Household members and invites: invite links are single use,
  * expire after 24 hours and are stored hashed. Email goes out through SMTP when configured;
  * otherwise the owner gets the link to share.
  */

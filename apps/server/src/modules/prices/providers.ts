@@ -1,5 +1,5 @@
 /**
- * Built-in price providers (doc 01 §7.4, 06 §10). Each makes at most one batched request.
+ * Built-in price providers. Each makes at most one batched request.
  * `fetch` is injected so tests never touch the network.
  */
 import { UNITS, toDecimalString, dec } from '@clovolio/core';

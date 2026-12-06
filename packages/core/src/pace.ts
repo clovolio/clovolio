@@ -1,4 +1,4 @@
-/** Targets with a date (doc 01 §7.5): the monthly amount needed and whether last month kept pace. */
+/** Targets with a date: the monthly amount needed and whether last month kept pace. */
 import { type DecimalString, dec, toDecimalString } from './money.ts';
 import { type Month, monthsBetween } from './months.ts';
 import { stepUp } from './realign.ts';

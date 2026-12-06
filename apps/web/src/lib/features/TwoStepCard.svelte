@@ -1,5 +1,5 @@
 <script lang="ts">
-  /** Two-step login setup (doc 05 §12): QR, first code, recovery codes shown once; turn off. */
+  /** Two-step login setup: QR, first code, recovery codes shown once; turn off. */
   import Button from '../ui/Button.svelte';
   import Card from '../ui/Card.svelte';
   import InlineError from '../ui/InlineError.svelte';

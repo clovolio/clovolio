@@ -116,7 +116,7 @@ test('keyboard: the skip link comes first and focus is visible', async ({ page }
   await expect(skip).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('main')).toBeFocused();
-  // Tab to the first control in the page and check the focus ring (2 px, doc 05 §11).
+  // Tab to the first control in the page and check the focus ring (2 px).
   await page.keyboard.press('Tab');
   const outline = await page.evaluate(() => {
     const el = document.activeElement as HTMLElement;

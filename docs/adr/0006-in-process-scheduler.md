@@ -1,11 +1,11 @@
 # ADR-0006: In-process scheduler, single instance
 
-Status: accepted (0.2)
+Status: accepted
 
 ## Context
 
 Clovolio needs a few background jobs: crypto prices while someone uses the app, fiat rates once a
-day, session cleanup, and (from 0.5) reminders. A queue or Redis would double the moving parts of a
+day, session cleanup, and reminders. A queue or Redis would double the moving parts of a
 one-container install.
 
 ## Decision

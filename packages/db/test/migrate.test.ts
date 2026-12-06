@@ -51,7 +51,7 @@ async function columns(db: Kysely<unknown>, dialect: string, table: string): Pro
 }
 
 describe('migrations', () => {
-  it('create every phase 1 table, and domain tables carry the common columns', async () => {
+  it('create every core table, and domain tables carry the common columns', async () => {
     t = await createTestDb();
     for (const table of TABLES) {
       const cols = await columns(t.db as Kysely<unknown>, t.dialect, table);

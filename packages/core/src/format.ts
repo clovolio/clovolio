@@ -1,4 +1,4 @@
-/** Display formatting for en and id (doc 05 §10). Pure string work on decimals, no floats. */
+/** Display formatting for en and id. Pure string work on decimals, no floats. */
 import { type DecimalString, type Locale, dec, toDecimalString } from './money.ts';
 import { type Month } from './months.ts';
 import { getUnit } from './units.ts';

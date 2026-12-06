@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Clovolio: one image, one process, one port (doc 06 §12).
+# Clovolio: one image, one process, one port.
 # Node 24 runs the server's TypeScript sources directly; only the web app is built.
 
 FROM node:24-bookworm-slim AS base

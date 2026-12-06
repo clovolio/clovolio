@@ -19,7 +19,7 @@ const Note = Type.Object({
   createdAt: Type.String(),
 });
 
-/** Notes and lessons (doc 06 §8). Lessons are written by realign; notes by hand. */
+/** Notes and lessons. Lessons are written by realign; notes by hand. */
 export async function noteRoutes(app: FastifyInstance): Promise<void> {
   const r = app.withTypeProvider<TypeBoxTypeProvider>();
 
@@ -42,7 +42,7 @@ export async function noteRoutes(app: FastifyInstance): Promise<void> {
       preValidation: requireAuth,
     },
     async (req) => {
-      // Viewers see notes and lessons only when the owner shares them (doc 01 §7.2).
+      // Viewers see notes and lessons only when the owner shares them.
       if (!(await visibility(app, req)).notes) return { items: [], nextCursor: null };
       const page = await listNotes(app.clovolio.db, userOf(req).householdId, {
         cursor: req.query.cursor,

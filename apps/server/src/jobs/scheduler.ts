@@ -1,4 +1,4 @@
-/** In-process scheduler on croner (doc 06 §10). One instance only; a downstream can swap it. */
+/** In-process scheduler on croner. One instance only; a downstream can swap it. */
 import { Cron } from 'croner';
 import type { Scheduler } from '../extensions.ts';
 

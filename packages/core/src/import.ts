@@ -1,5 +1,5 @@
 /**
- * Spreadsheet import (doc 01 §7.14): parse pasted/CSV text, read month cells, and turn a sheet
+ * Spreadsheet import: parse pasted/CSV text, read month cells, and turn a sheet
  * plus a column mapping into proposed months, platforms and holdings, with row errors.
  * Long layout: one row per holding per month. Wide layout: months as columns.
  */

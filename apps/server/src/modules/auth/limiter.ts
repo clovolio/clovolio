@@ -1,6 +1,6 @@
 /**
- * Failed-login limiter: 5 failed tries per 15 minutes per IP + email (doc 01 §7.1, 06 §11.2).
- * In memory, which matches the single-instance deployment (doc 06 §10).
+ * Failed-login limiter: 5 failed tries per 15 minutes per IP + email.
+ * In memory, which matches the single-instance deployment.
  */
 export class LoginLimiter {
   private readonly hits = new Map<string, { count: number; resetAt: number }>();

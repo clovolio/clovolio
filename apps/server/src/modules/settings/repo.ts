@@ -79,7 +79,7 @@ export async function putSetting(db: Db, householdId: string, key: string, value
     .execute();
 }
 
-/** What viewers see (doc 01 §7.2); hidden data is removed by the server. */
+/** What viewers see; hidden data is removed by the server. */
 export interface ViewerSettings {
   /** Amounts and totals; when off, viewers get percentages and statuses only. */
   amounts: boolean;

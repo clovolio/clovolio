@@ -1,5 +1,5 @@
 /**
- * Price cache (doc 01 §7.4, 06 §10): one shared server cache of usd_per_unit. Crypto refreshes
+ * Price cache: one shared server cache of usd_per_unit. Crypto refreshes
  * at most every 10 minutes and only while someone used the app in the last 30 minutes; fiat once
  * a day. Gold per gram is derived from PAXG. Manual overrides are never overwritten.
  */

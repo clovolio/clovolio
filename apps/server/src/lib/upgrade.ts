@@ -1,5 +1,5 @@
 /**
- * Upgrades (doc 01 §8, doc 06 §12): migrations run on start. Before they change an existing
+ * Upgrades: migrations run on start. Before they change an existing
  * SQLite database, a copy is written next to it (the last 3 are kept). After a major upgrade
  * (or a minor one during 0.x) owners are asked to download a backup.
  */

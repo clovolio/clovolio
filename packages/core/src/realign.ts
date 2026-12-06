@@ -1,4 +1,4 @@
-/** Realign options for a broken floor (doc 01 §7.7) and money moves in a check-in (§7.6). */
+/** Realign options for a broken floor and money moves in a check-in */
 import { type DecimalString, dec, toDecimalString } from './money.ts';
 import { type GoalSpec, goalUnit } from './goals.ts';
 import { addMonths, monthsBetween, type Month } from './months.ts';

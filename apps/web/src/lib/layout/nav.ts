@@ -22,7 +22,7 @@ export function grouped(items: NavItem[]) {
   })).filter((x) => x.items.length);
 }
 
-/** Bottom tabs: up to 4 marked entries, then "More" for the rest (doc 05 §6). */
+/** Bottom tabs: up to 4 marked entries, then "More" for the rest. */
 export function tabs(items: NavItem[]) {
   const ordered = grouped(items).flatMap((g) => g.items);
   const tab = ordered.filter((i) => i.tab).slice(0, 4);

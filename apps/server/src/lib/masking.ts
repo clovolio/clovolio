@@ -1,5 +1,5 @@
 /**
- * Server-side masking for viewers (doc 01 §7.2, doc 06 §8): when the owner hides amounts, every
+ * Server-side masking for viewers: when the owner hides amounts, every
  * amount leaves the server only as a percent of a reference, with the unit "%". The shapes stay
  * the same so the web app renders them with the same components.
  */

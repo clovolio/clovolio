@@ -87,7 +87,7 @@ export function checkinService(app: FastifyInstance) {
     }
   }
 
-  /** Any month up to the current one; earlier months are "backfilled" (doc 01 §7.6). */
+  /** Any month up to the current one; earlier months are "backfilled". */
   function assertMonthAllowed(month: string) {
     if (compareMonths(month, thisMonth()) > 0)
       throw badRequest('future_month', 'You cannot check in a future month.');
@@ -358,7 +358,7 @@ export function checkinService(app: FastifyInstance) {
       });
     },
 
-    /** Review step: totals, change, every goal's state, realign options and new holdings (doc 01 §7.6). */
+    /** Review step: totals, change, every goal's state, realign options and new holdings. */
     async review(householdId: string, month: string, version: number) {
       const e = await evaluateDraft(householdId, month, version);
       return {
@@ -393,7 +393,7 @@ export function checkinService(app: FastifyInstance) {
     },
 
     /**
-     * Freeze the month. Every broken floor needs a realign plan with a note (doc 01 §7.7);
+     * Freeze the month. Every broken floor needs a realign plan with a note;
      * moves record where new holdings' money came from. One transaction.
      */
     async save(householdId: string, month: string, input: SaveInput) {

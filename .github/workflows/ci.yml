@@ -1,5 +1,5 @@
-# Staged CI (doc 06 §14): lint, typecheck, unit + integration on SQLite, build, the full
-# Playwright suite on desktop and phone with axe WCAG checks (0.5), and a single-arch Docker
+# Staged CI: lint, typecheck, unit + integration on SQLite, build, the full
+# Playwright suite on desktop and phone with axe WCAG checks, and a single-arch Docker
 # build. Actions are pinned to commit SHAs.
 name: CI
 on:

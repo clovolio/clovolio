@@ -1,5 +1,5 @@
 <script lang="ts">
-  /** Backup, restore and one-way .xlsx export (doc 01 §7.13). Owners only. */
+  /** Backup, restore and one-way .xlsx export. Owners only. */
   import Button from '../ui/Button.svelte';
   import Card from '../ui/Card.svelte';
   import InlineError from '../ui/InlineError.svelte';
@@ -20,7 +20,7 @@
   let exportMsg = $state<string | null>(null);
   let exporting = $state(false);
 
-  // What a backup would hold: file name, months and rows per table (prototype tiles).
+  // What a backup would hold: file name, months and rows per table.
   let info = $state<{ counts: Record<string, number>; months: number } | null>(null);
   void unwrap(api.GET('/api/v1/backup/info')).then((i) => (info = i));
   const fileName = $derived(

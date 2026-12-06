@@ -1,4 +1,4 @@
-# Release (doc 06 §14, 0.9): on a version tag, run the checks, build the multi-arch image
+# Release: on a version tag, run the checks, build the multi-arch image
 # (linux/amd64 + linux/arm64; 32-bit arm/v7 is not supported), make an SBOM, and when
 # publishing is allowed push to GHCR and sign the image with keyless cosign.
 #

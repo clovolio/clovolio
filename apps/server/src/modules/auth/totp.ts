@@ -1,4 +1,4 @@
-/** Two-step login: setup, confirm, disable, and the second login step (doc 06 §8, §11.2). */
+/** Two-step login: setup, confirm, disable, and the second login step. */
 import type { FastifyInstance } from 'fastify';
 import qrcode from 'qrcode-generator';
 import { newId, nowIso } from '@clovolio/db';

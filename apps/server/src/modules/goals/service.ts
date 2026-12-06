@@ -31,7 +31,7 @@ export interface GoalInput {
   targetMonth?: string | null | undefined;
 }
 
-/** Normalize and check a goal definition: measure decides the unit (doc 01 §7.5). */
+/** Normalize and check a goal definition: measure decides the unit. */
 function normalize(input: GoalInput) {
   const classes = input.measure === 'classes' ? [...new Set(input.classes ?? [])] : [];
   if (input.measure === 'classes' && classes.length === 0) {
@@ -207,7 +207,7 @@ export function goalService(app: FastifyInstance) {
         });
         if (!ok) throw conflict();
         await repo.replaceClasses(trx, householdId, id, classes, now);
-        // Goal history (doc 01 §7.5): every change to amount, date or classes, with month and reason.
+        // Goal history: every change to amount, date or classes, with month and reason.
         const month = currentMonth(clock.now(), config.tz);
         const reason = input.reason?.trim() || null;
         const changes: {

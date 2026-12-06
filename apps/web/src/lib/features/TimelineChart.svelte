@@ -1,5 +1,5 @@
 <script lang="ts">
-  /** Stacked monthly bars: liquid net worth in ink, cumulative life events on top (doc 05 §8). */
+  /** Stacked monthly bars: liquid net worth in ink, cumulative life events on top. */
   import { isZero, percent } from '@clovolio/core';
   import type { Timeline } from '../api/types.ts';
   import { categoryLabel } from '../labels.ts';
@@ -103,7 +103,7 @@
     gap: 10px;
     min-height: 230px;
     min-width: max-content;
-    /* Months spread across the card (prototype), still scrolling when there are many. */
+    /* Months spread across the card, still scrolling when there are many. */
     justify-content: space-around;
   }
   .col {

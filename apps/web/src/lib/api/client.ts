@@ -20,7 +20,7 @@ export class ApiError extends Error {
 export const api = createClient<paths>({
   baseUrl: '',
   credentials: 'same-origin',
-  // CSRF: every mutating request carries this header (doc 06 §11.2).
+  // CSRF: every mutating request carries this header.
   headers: { 'X-Requested-With': 'clovolio' },
 });
 
