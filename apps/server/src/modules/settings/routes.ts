@@ -142,7 +142,7 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
         // Release checks stay off until there is a public repository to ask.
         latestRelease: null,
         database: dialect,
-        users: Number(users.rows[0]?.n ?? 0),
+        users: Number(users.rows[0]?.n ?? 0), // not money
         smtp: !!config.smtpUrl,
         coingeckoKey: prices.cryptoEnabled,
         fiatRates: config.fiatRatesProvider !== 'none',

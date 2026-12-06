@@ -73,15 +73,15 @@ function mk(y: number, mo: number): Month | null {
 export function parseMonthCell(cell: string): Month | null {
   const s = cell.trim().toLowerCase();
   let r: RegExpExecArray | null;
-  if ((r = /^(\d{4})-(\d{1,2})(-\d{1,2})?(t.*)?$/.exec(s))) return mk(Number(r[1]), Number(r[2]));
+  if ((r = /^(\d{4})-(\d{1,2})(-\d{1,2})?(t.*)?$/.exec(s))) return mk(Number(r[1]), Number(r[2])); // not money
   if ((r = /^([a-z]+)\.?[\s\-/']+(\d{2}|\d{4})$/.exec(s))) {
     const mo = MONTH_NAMES[r[1]!];
     if (!mo) return null;
-    const y = r[2]!.length === 2 ? 2000 + Number(r[2]) : Number(r[2]);
+    const y = r[2]!.length === 2 ? 2000 + Number(r[2]) : Number(r[2]); // not money
     return mk(y, mo);
   }
-  if ((r = /^(\d{1,2})\/(\d{4})$/.exec(s))) return mk(Number(r[2]), Number(r[1]));
-  if ((r = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(s))) return mk(Number(r[3]), Number(r[2]));
+  if ((r = /^(\d{1,2})\/(\d{4})$/.exec(s))) return mk(Number(r[2]), Number(r[1])); // not money
+  if ((r = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(s))) return mk(Number(r[3]), Number(r[2])); // not money
   return null;
 }
 

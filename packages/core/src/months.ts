@@ -9,7 +9,7 @@ export const isMonth = (m: string): boolean => MONTH.test(m);
 function toIndex(m: Month): number {
   const match = MONTH.exec(m);
   if (!match) throw new RangeError(`Not a month: ${m}`);
-  return Number(match[1]) * 12 + (Number(match[2]) - 1);
+  return Number(match[1]) * 12 + (Number(match[2]) - 1); // not money
 }
 
 function fromIndex(i: number): Month {

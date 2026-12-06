@@ -135,7 +135,7 @@ export function formatMonth(
 ): string {
   const [y, mo] = m.split('-') as [string, string];
   const names = MONTHS[locale][opts.long ? 'long' : 'short'];
-  const name = names[Number(mo) - 1]!;
+  const name = names[Number(mo) - 1]!; // not money
   return opts.monthOnly ? name : `${name} ${y}`;
 }
 
@@ -144,7 +144,7 @@ export function formatDate(isoDate: string, locale: Locale, opts: { long?: boole
   const [y, mo, d] = isoDate
     .slice(0, 10)
     .split('-')
-    .map((x) => Number(x)) as [number, number, number];
+    .map((x) => Number(x)) as [number, number, number]; // not money
   const t = MONTHS[locale];
   if (!opts.long) return `${d} ${t.short[mo - 1]} ${y}`;
   const weekday = new Date(Date.UTC(y, mo - 1, d)).getUTCDay();

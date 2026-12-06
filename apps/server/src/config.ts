@@ -67,7 +67,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   }
 
   const portRaw = str('PORT') ?? '3000';
-  const port = Number.parseInt(portRaw, 10);
+  const port = Number.parseInt(portRaw, 10); // not money
   if (!/^\d+$/.test(portRaw) || port < 1 || port > 65535)
     problems.push('PORT must be a number from 1 to 65535');
 

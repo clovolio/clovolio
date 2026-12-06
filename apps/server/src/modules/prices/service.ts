@@ -136,7 +136,7 @@ export class PriceService {
       this.db,
       `prices.coingecko.calls.${currentMonth(this.clock.now(), 'UTC')}`,
     );
-    return v ? Number.parseInt(v, 10) : 0;
+    return v ? Number.parseInt(v, 10) : 0; // not money
   }
 
   private async countCall() {

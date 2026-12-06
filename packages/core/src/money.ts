@@ -78,7 +78,7 @@ export function roundTo(a: DecimalString, decimals: number): DecimalString {
 export function percent(part: DecimalString, whole: DecimalString, max = 100): number {
   if (dec(whole).isZero()) return 100;
   const p = dec(part).dividedBy(dec(whole)).times(100).toDecimalPlaces(0, D.ROUND_HALF_UP);
-  return Math.max(0, Math.min(max, p.toNumber()));
+  return Math.max(0, Math.min(max, p.toNumber())); // not money
 }
 
 /**

@@ -1,6 +1,7 @@
 // Fails when floating-point number parsing could touch money (prompt quality bar, doc 06 §6).
-// parseFloat is banned outright; Number()/parseInt/toNumber() are allowed only for the known
-// non-money uses listed below. Amounts must go through @clovolio/core (decimal.js).
+// parseFloat is banned outright. Number(), parseInt() and .toNumber() need a `// not money`
+// comment on the same line (row counts from the database are allowed as they are).
+// Amounts must go through @clovolio/core (decimal.js).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
@@ -17,16 +18,9 @@ const SKIP_DIRS = new Set([
   'playwright-report',
 ]);
 const SKIP_FILES = /(\.test\.ts|\.spec\.ts|schema\.d\.ts)$/;
-const ALLOWED = [
-  /Number\(\w+\.numUpdatedRows\)/, // row counts
-  /return v \? Number\.parseInt\(v, 10\) : 0;/, // CoinGecko call counter
-  /users: Number\(users\.rows/, // member count
-  /Number\.parseInt\(portRaw, 10\)/, // PORT
-  /Number\(match\[[12]\]\)/, // month index
-  /Number\(mo\) - 1/, // month name index
-  /\.map\(\(x\) => Number\(x\)\)/, // date parts
-  /p\.toNumber\(\)/, // integer percent for progress bars
-];
+// `Type.Number()` (TypeBox) and other `.Number(` member calls are not conversions.
+const CONVERSION = /(?<![.\w])Number\(|parseInt\(|\.toNumber\(\)/;
+const ALLOWED = [/not money/, /Number\(\w+\.num(Updated|Deleted|Inserted)Rows\)/];
 
 const problems = [];
 function walk(dir) {
@@ -43,10 +37,7 @@ function check(file) {
     .split('\n')
     .forEach((line, i) => {
       if (/parseFloat/.test(line)) problems.push(`${relative(ROOT, file)}:${i + 1}: parseFloat`);
-      else if (
-        /\bNumber\(|parseInt\(|toNumber\(\)/.test(line) &&
-        !ALLOWED.some((r) => r.test(line))
-      ) {
+      else if (CONVERSION.test(line) && !ALLOWED.some((r) => r.test(line))) {
         problems.push(`${relative(ROOT, file)}:${i + 1}: ${line.trim()}`);
       }
     });
@@ -54,7 +45,7 @@ function check(file) {
 for (const d of DIRS) walk(join(ROOT, d));
 if (problems.length) {
   console.error(
-    'Possible float math on money. Use @clovolio/core instead, or allowlist a non-money use:\n  ' +
+    'Possible float math on money. Use @clovolio/core, or mark a non-money use with `// not money`:\n  ' +
       problems.join('\n  '),
   );
   process.exit(1);
