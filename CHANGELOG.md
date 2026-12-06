@@ -6,6 +6,23 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-06
+
+### Added
+
+- Spreadsheet import: upload .xlsx or .csv, or paste from Google Sheets; map columns for a long
+  layout (one row per holding per month) or a wide layout (months as columns); preview months,
+  new platforms and holdings, and rows that could not be read; import creates "imported" months
+  with that month's rates, or rates you type where history has none. Mappings can be saved.
+- Timeline: monthly bars of liquid net worth with cumulative life events on top, markers for life
+  events and lowered floors.
+- Life events with month and year (past allowed), category and amount; events before the first
+  check-in count in every month.
+- Goal history: every change to a goal's amount, date or classes is kept with the month and an
+  optional reason.
+- Targets can have a date: the card shows the monthly amount needed and whether last month kept
+  pace.
+
 ## [0.2.0] - 2026-12-06
 
 ### Added

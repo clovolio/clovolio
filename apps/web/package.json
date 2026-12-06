@@ -1,6 +1,6 @@
 {
   "name": "@clovolio/web",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Clovolio web app: Svelte 5 SPA with a code-defined router",
   "license": "AGPL-3.0-only",

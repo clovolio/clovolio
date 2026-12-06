@@ -35,8 +35,13 @@ Since 0.2:
 - Check-ins for past months with that month's rates
 - Display currencies and "Show totals in"
 
-Planned next: spreadsheet import and timeline (0.3), buy check and backups (0.4), household
-viewers, reminders and PWA (0.5).
+Since 0.3:
+
+- Spreadsheet import (.xlsx, .csv or pasted rows; long or wide layouts; saved mappings)
+- Timeline with life events and lowered-floor markers
+- Goal history and target dates with the monthly amount needed
+
+Planned next: buy check and backups (0.4), household viewers, reminders and PWA (0.5).
 
 ## Privacy
 
