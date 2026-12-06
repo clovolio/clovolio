@@ -13,7 +13,12 @@
   <span class="lbl">
     {s?.latestMonth ? m.lnw_month({ month: fmt.month(s.latestMonth) }) : m.lnw()}
   </span>
-  {#if shown?.total}
+  {#if s?.masked}
+    <strong class="total none">{m.masked_note()}</strong>
+    {#if s.change?.pct}<span class="num alt">
+        {m.vs_last_month({ change: fmt.pct(s.change.pct, true) })}
+      </span>{/if}
+  {:else if shown?.total}
     <strong class="num total">{fmt.money(shown.total, shown.code)}</strong>
     {#if shown.changeAbs}<span class="num alt">
         {m.vs_last_month({ change: signed(shown.changeAbs, shown.code) })}

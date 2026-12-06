@@ -67,6 +67,10 @@ const ERRORS: Record<string, () => string> = {
   passphrase_required: m.err_passphrase_required,
   wrong_passphrase: m.err_wrong_passphrase,
   weak_passphrase: m.err_weak_passphrase,
+  email_taken: m.err_email_taken,
+  last_owner: m.err_last_owner,
+  cannot_remove_self: m.err_cannot_remove_self,
+  invalid_invite: m.err_invalid_invite,
 };
 
 /** A sentence for the user; known codes are translated, others fall back to a calm generic one. */

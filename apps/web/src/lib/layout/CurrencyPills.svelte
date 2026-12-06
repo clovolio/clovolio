@@ -8,7 +8,7 @@
   const current = $derived(app.shown?.code ?? codes[0] ?? '');
 </script>
 
-{#if codes.length > 1}
+{#if codes.length > 1 && !app.summary?.masked}
   {#if variant === 'bar'}
     <div class="bar">
       <span class="lbl" id="totals-in">{m.show_totals_in()}</span>

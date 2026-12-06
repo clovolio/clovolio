@@ -66,6 +66,8 @@
     if (!p) return null;
     const d = p.details as Record<string, string | number | null>;
     const unit = String(d.unit ?? e.unit);
+    const need = { move: d.amount, save: d.perMonth, lower: d.newAmount }[p.option];
+    if (need === undefined || need === null) return null;
     if (p.option === 'move') return m.plan_move({ amount: fmt.money(String(d.amount), unit) });
     if (p.option === 'save')
       return m.plan_save({

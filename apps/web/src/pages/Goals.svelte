@@ -47,6 +47,7 @@
     {/if}
   </div>
 
+  {#if goals.data?.masked}<p class="help">{m.masked_note()}</p>{/if}
   {#if cooling}
     <a class="cooling" href="/buy">
       {cooling.ended

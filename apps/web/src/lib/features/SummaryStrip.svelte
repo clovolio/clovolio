@@ -15,7 +15,13 @@
     <span class="lbl">
       {s.latestMonth ? m.lnw_month({ month: fmt.month(s.latestMonth) }) : m.lnw()}
     </span>
-    <p class="num big">{shown.total ? fmt.money(shown.total, shown.code) : m.no_checkin_yet()}</p>
+    <p class="num big">
+      {s.masked
+        ? m.masked_note()
+        : shown.total
+          ? fmt.money(shown.total, shown.code)
+          : m.no_checkin_yet()}
+    </p>
     {#if (app.summary?.inCurrencies.length ?? 0) > 1}
       <div class="alts">
         {#each (app.summary?.inCurrencies ?? []).filter((c) => c.code !== shown.code && c.total) as c (c.code)}
@@ -26,7 +32,13 @@
   </div>
   <div class="cell">
     <span class="lbl">{m.change_vs_last()}</span>
-    <p class="num big">{shown.changeAbs ? signed(shown.changeAbs) : '—'}</p>
+    <p class="num big">
+      {s.masked && s.change?.pct
+        ? fmt.pct(s.change.pct, true)
+        : shown.changeAbs
+          ? signed(shown.changeAbs)
+          : '—'}
+    </p>
     <div class="chip">
       {#if s.change?.pct}
         <Chip tone={s.change.pct.startsWith('-') ? 'bad' : 'ok'}>
@@ -39,7 +51,7 @@
   </div>
   <div class="cell">
     <span class="lbl">{m.invested_in_life()}</span>
-    <p class="num big">{fmt.money(s.lifeEventsTotal, s.baseCurrency)}</p>
+    <p class="num big">{s.masked ? '—' : fmt.money(s.lifeEventsTotal, s.baseCurrency)}</p>
     <div class="chip"><Chip>{m.life_events_count({ count: String(s.lifeEventsCount) })}</Chip></div>
   </div>
 </div>

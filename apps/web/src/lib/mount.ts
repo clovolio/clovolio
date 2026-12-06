@@ -21,5 +21,10 @@ export function mountApp(opts: MountOptions) {
   slotRegistry.set(opts.slots ?? {});
   app.extraFeatures = opts.features ?? {};
   router.init(opts.routes);
+  addEventListener('online', () => (app.online = true));
+  addEventListener('offline', () => (app.online = false));
+  // The service worker caches the app shell only (never /api). Production builds only.
+  if (import.meta.env.PROD && 'serviceWorker' in navigator)
+    void navigator.serviceWorker.register('/sw.js').catch(() => {});
   return mount(App, { target: opts.target, props: { routes: opts.routes } });
 }

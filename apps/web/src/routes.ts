@@ -6,6 +6,12 @@ export const coreRoutes: RouteDef[] = [
   { path: '/setup', guard: 'setup', bare: true, load: () => import('./pages/Setup.svelte') },
   { path: '/login', guard: 'guest', bare: true, load: () => import('./pages/Login.svelte') },
   {
+    path: '/invite/:token',
+    guard: 'guest',
+    bare: true,
+    load: () => import('./pages/Invite.svelte'),
+  },
+  {
     path: '/',
     guard: 'auth',
     load: () => import('./pages/Goals.svelte'),
@@ -63,7 +69,7 @@ export const coreRoutes: RouteDef[] = [
   },
   {
     path: '/accounts',
-    guard: 'auth',
+    guard: 'owner',
     load: () => import('./pages/Accounts.svelte'),
     nav: { group: 'money', label: m.nav_accounts, icon: 'accounts', order: 0, tab: true },
   },
@@ -78,6 +84,12 @@ export const coreRoutes: RouteDef[] = [
     guard: 'owner',
     activeNav: '/checkin',
     load: () => import('./pages/Import.svelte'),
+  },
+  {
+    path: '/household',
+    guard: 'owner',
+    load: () => import('./pages/Household.svelte'),
+    nav: { group: 'together', label: m.nav_household, icon: 'household', order: 0 },
   },
   {
     path: '/settings',

@@ -17,12 +17,18 @@
   import { fmt, m } from '../lib/i18n.ts';
 
   const data = new Loader(async () => {
-    const [tl, life, notes] = await Promise.all([
+    const [tl, notes] = await Promise.all([
       unwrap(api.GET('/api/v1/timeline')),
-      unwrap(api.GET('/api/v1/life-events')),
       unwrap(api.GET('/api/v1/notes', { params: { query: { limit: 50 } } })),
     ]);
-    return { tl, life: life.items, notes: notes.items };
+    // Life events are owner-only; viewers see the ones on the timeline (masked by the server).
+    const life = app.isOwner
+      ? (await unwrap(api.GET('/api/v1/life-events'))).items
+      : tl.bars
+          .flatMap((b) => b.events)
+          .map((e) => ({ ...e, amount: e.amountBase, currency: tl.baseCurrency }))
+          .reverse();
+    return { tl, life, notes: notes.items };
   });
 
   const now = $derived(app.summary?.currentMonth ?? new Date().toISOString().slice(0, 7));

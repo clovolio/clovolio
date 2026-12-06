@@ -86,7 +86,11 @@
     </div>
     <div class="inner">
       <div class="topbar"><span>{fmt.date(today, true)}</span><CurrencyPills /></div>
-      {@render children()}
+      {#if !app.online}<p class="offline" role="status">{m.offline_bar()}</p>{/if}
+      <!-- Offline: every input and button in the page is disabled until the connection is back. -->
+      <fieldset class="page-fs" disabled={!app.online}>
+        {@render children()}
+      </fieldset>
     </div>
   </main>
 </div>
@@ -229,6 +233,21 @@
   }
   .edition strong {
     color: var(--ink);
+  }
+  .page-fs {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .offline {
+    margin: 0 0 12px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: var(--warn-fg);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
   }
   .main {
     flex: 1 1 600px;

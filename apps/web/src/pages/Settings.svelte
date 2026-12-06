@@ -10,6 +10,7 @@
   import CurrenciesCard from '../lib/features/CurrenciesCard.svelte';
   import PricesCard from '../lib/features/PricesCard.svelte';
   import BackupCard from '../lib/features/BackupCard.svelte';
+  import RemindersCard from '../lib/features/RemindersCard.svelte';
   import { api, unwrap } from '../lib/api/client.ts';
   import type { ServerInfo, Settings } from '../lib/api/types.ts';
   import { app } from '../lib/stores/app.svelte.ts';
@@ -71,13 +72,15 @@
 
 <section class="page">
   <h1>{m.settings_title()}</h1>
-  <div class="grid">
-    {#if settings}<CurrenciesCard {settings} onchanged={(s) => (settings = s)} />{:else}<Skeleton
-        h={220}
-        r={12}
-      />{/if}
-    <PricesCard />
-  </div>
+  {#if app.isOwner}
+    <div class="grid">
+      {#if settings}<CurrenciesCard {settings} onchanged={(s) => (settings = s)} />{:else}<Skeleton
+          h={220}
+          r={12}
+        />{/if}
+      <PricesCard />
+    </div>
+  {/if}
 
   <Card class="row-card">
     <div>
@@ -145,6 +148,7 @@
       </dl>
     </Card>
   </div>
+  <RemindersCard />
   {#if app.isOwner}<BackupCard />{/if}
   <Slot name="settings.sections" />
 </section>

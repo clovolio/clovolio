@@ -212,7 +212,7 @@ describe('viewers', () => {
         target: '100',
         shortBy: '16.7',
       },
-      plan: { option: 'save', details: {} },
+      plan: { option: 'save', details: { unit: '%', months: 2 } },
       lesson: null,
     });
     const summary = (await viewer('GET', '/summary')).json();

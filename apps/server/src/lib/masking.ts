@@ -22,9 +22,22 @@ interface GoalLike {
   pace: { perMonthNeeded: string; behindBy: string | null } | null;
 }
 
+const PLAN_AMOUNTS = ['amount', 'perMonth', 'newAmount', 'oldAmount', 'shortBy', 'from', 'to'];
+
+function maskDetails(d: Record<string, unknown>, ref: string): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...d, unit: P };
+  for (const [k, v] of Object.entries(d)) {
+    if (k === 'unit' || k === 'months' || k === 'backBy') continue;
+    // Every other value is dropped unless it is a known amount, which becomes a percent.
+    if (PLAN_AMOUNTS.includes(k) && typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v))
+      out[k] = percentOf(v, ref);
+    else delete out[k];
+  }
+  return out;
+}
+
 export function maskGoal<G extends GoalLike>(g: G, vis: { amounts: boolean; notes: boolean }): G {
-  let out = g;
-  if (!vis.notes) out = { ...out, lesson: null, plan: out.plan && { ...out.plan, details: {} } };
+  const out = vis.notes ? g : { ...g, lesson: null };
   if (vis.amounts) return out;
   const ref = g.evaluation.target;
   const e = g.evaluation;
@@ -32,8 +45,8 @@ export function maskGoal<G extends GoalLike>(g: G, vis: { amounts: boolean; note
     ...out,
     currency: P,
     amount: '100',
-    // Plan details carry amounts (move, save per month, new floor).
-    plan: out.plan && { ...out.plan, details: {} },
+    // Plan details carry amounts (move, save per month, new floor): percents of the target.
+    plan: out.plan && { ...out.plan, details: maskDetails(out.plan.details, ref) },
     evaluation: {
       ...e,
       unit: P,

@@ -179,6 +179,37 @@ test('back up, then restore the file by merging', async ({ page }, info) => {
   await expect(page.getByText(/Restored and merged/)).toBeVisible();
 });
 
+test('invite a viewer who sees percentages only', async ({ page, browser }, info) => {
+  test.skip(info.project.name !== 'desktop', 'writes data once');
+  await login(page);
+  await page.getByRole('link', { name: 'Household' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Household' })).toBeVisible();
+  await page.getByLabel(/Invite by email/).fill('e2e-viewer@example.com');
+  await page.getByRole('button', { name: 'Send invite' }).click();
+  await expect(page.getByText(/Share this link with e2e-viewer@example.com/)).toBeVisible();
+  const link = (await page.locator('code').textContent())!.trim();
+  await expect(page.getByText('Invited', { exact: true })).toBeVisible();
+  await page.getByLabel(/Show amounts and totals/).uncheck();
+  await expect(page.getByText('Saved.')).toBeVisible();
+
+  const ctx = await browser.newContext();
+  const v = await ctx.newPage();
+  await v.goto(new URL(link).pathname);
+  await expect(v.getByRole('heading', { name: 'Join E2E home' })).toBeVisible();
+  await v.getByLabel('Your name').fill('E2E Viewer');
+  await v.getByLabel('Password').fill('viewer-password-1');
+  await v.getByRole('button', { name: 'Create my account' }).click();
+  await expect(v.getByRole('heading', { name: 'Cash floor' })).toBeVisible();
+  await expect(v.getByText('The owner shares percentages and status only.').first()).toBeVisible();
+  await expect(v.locator('main')).not.toContainText('Rp');
+  await expect(v.getByRole('link', { name: 'Accounts' })).toHaveCount(0);
+  await expect(v.getByRole('link', { name: 'Check-in' })).toHaveCount(0);
+  await v.goto('/timeline');
+  await expect(v.getByRole('heading', { name: 'Timeline' })).toBeVisible();
+  await expect(v.locator('main')).not.toContainText('Rp');
+  await ctx.close();
+});
+
 test('log out and back in, see goals on this screen size', async ({ page }) => {
   await login(page);
   await expect(page.getByText('Below floor')).toBeVisible();
@@ -193,6 +224,7 @@ test('log out and back in, see goals on this screen size', async ({ page }) => {
     ['/timeline', 'Timeline'],
     ['/import', 'Import from a spreadsheet'],
     ['/buy', 'Check before buying'],
+    ['/household', 'Household'],
   ] as const) {
     await page.goto(path);
     await expect(page.getByRole('heading', { name: heading }).first()).toBeVisible();
