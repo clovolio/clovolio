@@ -168,6 +168,9 @@
     height: 100dvh;
     overflow-y: auto;
   }
+  .side > :global(*) {
+    flex-shrink: 0;
+  }
   .brand {
     padding: 0 8px 10px;
   }
