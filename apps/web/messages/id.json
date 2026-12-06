@@ -448,7 +448,7 @@
   "backup_passphrase_help": "Minimal 8 karakter. Clovolio tidak bisa memulihkannya untukmu.",
   "backup_download": "Unduh cadangan",
   "backup_saved": "Tersimpan {file}.",
-  "restore_step1": "Pilih berkas cadangan Clovolio (.json atau .json.enc).",
+  "restore_step1": "Pilih berkas cadangan Clovolio (.json atau .json.enc), atau tempel isinya.",
   "restore_step2": "Clovolio memeriksa versi format dan tiap tautan antartabel.",
   "restore_step3": "Tidak ada yang berubah sampai kamu menekan Pulihkan.",
   "restore_file": "Berkas cadangan",
@@ -581,5 +581,6 @@
   "upgrade_notice": "Clovolio diperbarui dari {from} ke {to}. Unduh cadangan sekarang supaya bisa kembali kalau ada yang terasa salah.",
   "upgrade_snapshot": "Salinan database sebelum pembaruan ada di {file}.",
   "upgrade_backup": "Cadangkan sekarang",
-  "upgrade_dismiss": "Tutup"
+  "upgrade_dismiss": "Tutup",
+  "restore_paste": "Atau tempel isi cadangan"
 }

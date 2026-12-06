@@ -56,7 +56,9 @@
 
   // Restore
   type Preview = Awaited<ReturnType<typeof validate>>;
-  let content = $state<string | null>(null);
+  // One source: pasted text, or the text of a chosen file (shown in the same box).
+  let text = $state('');
+  const content = $derived(text.trim() || null);
   let restorePass = $state('');
   let preview = $state<Preview | null>(null);
   let restoreError = $state<string | null>(null);
@@ -83,12 +85,16 @@
     );
   }
 
-  async function pick(e: Event) {
-    const f = (e.currentTarget as HTMLInputElement).files?.[0];
+  function reset() {
     preview = null;
     restoreError = null;
     restoreMsg = null;
-    content = f ? await f.text() : null;
+  }
+
+  async function pick(e: Event) {
+    const f = (e.currentTarget as HTMLInputElement).files?.[0];
+    reset();
+    text = f ? await f.text() : '';
   }
 
   async function check() {
@@ -120,7 +126,7 @@
       );
       restoreMsg = m2 === 'replace' ? m.restore_done_replace() : m.restore_done_merge();
       preview = null;
-      content = null;
+      text = '';
       restorePass = '';
       replaceOk = false;
       await app.refreshSummary();
@@ -133,7 +139,7 @@
 
   function cancel() {
     preview = null;
-    content = null;
+    text = '';
     restoreError = null;
     replaceOk = false;
   }
@@ -195,6 +201,18 @@
         accept=".json,.enc,application/json"
         onchange={pick}
       />
+    </div>
+    <div class="fld">
+      <label for="restore-text">{m.restore_paste()}</label>
+      <textarea
+        id="restore-text"
+        class="inp mono"
+        rows="4"
+        spellcheck="false"
+        autocomplete="off"
+        placeholder={'{"format": "clovolio-backup", "version": 1, ...}'}
+        bind:value={text}
+        oninput={reset}></textarea>
     </div>
     <TextField
       label={m.restore_passphrase()}
@@ -331,6 +349,12 @@
     padding: 9px 10px;
     min-height: 44px;
     background: var(--surface);
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    resize: vertical;
+    min-height: 96px;
   }
   .valid {
     background: var(--warn-bg);

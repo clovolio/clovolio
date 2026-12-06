@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { OWNER, expect, login, test } from './fixtures.ts';
 
 test.describe.configure({ mode: 'serial' });
@@ -177,6 +178,14 @@ test('back up, then restore the file by merging', async ({ page }, info) => {
   await expect(page.getByText(/0 new · 0 updated · 1 already here/).first()).toBeVisible();
   await page.getByRole('button', { name: 'Restore', exact: true }).click();
   await expect(page.getByText(/Restored and merged/)).toBeVisible();
+
+  // The same backup, pasted instead of uploaded.
+  await page.getByLabel('Or paste the backup').fill(readFileSync(file, 'utf8'));
+  await page.getByLabel(/Passphrase, if the file/).fill('a long test passphrase');
+  await page.getByRole('button', { name: 'Check file' }).click();
+  await expect(page.getByText(/Valid backup/)).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByLabel('Or paste the backup')).toHaveValue('');
 });
 
 test('invite a viewer who sees percentages only', async ({ page, browser }, info) => {
