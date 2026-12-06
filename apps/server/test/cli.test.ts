@@ -41,6 +41,20 @@ describe('clovolio CLI', () => {
     ).toBe(1);
   });
 
+  it('turns off two-step login for a user who lost their codes', async () => {
+    await setupOwner(t.app);
+    await t.db.db.updateTable('users').set({ totp_secret_enc: 'v1.x.y.z' }).execute();
+    const c = capture();
+    expect(await run(['reset-totp', OWNER.email], { DATABASE_URL: t.db.url }, c.out)).toBe(0);
+    const u = await t.db.db.selectFrom('users').select('totp_secret_enc').executeTakeFirstOrThrow();
+    expect(u.totp_secret_enc).toBeNull();
+    const login = await client(t.app)('POST', '/auth/login', {
+      email: OWNER.email,
+      password: OWNER.password,
+    });
+    expect(login.json().user.email).toBe(OWNER.email);
+  });
+
   it('creates a viewer and seeds demo data once', async () => {
     const { api } = await setupOwner(t.app);
     const c = capture();

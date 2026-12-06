@@ -18,6 +18,7 @@ const HELP = `Usage: clovolio <command>
 Commands:
   migrate                         Run database migrations
   reset-password <email>          Set a new random password and print it once
+  reset-totp <email>              Turn off two-step login for a user who lost their codes
   create-user <email> --name <n> [--role viewer|owner]
                                   Add a member and print a one-time password
   seed-demo                       Fill an empty household with generic demo data
@@ -95,6 +96,35 @@ export async function run(argv: string[], env = process.env, out = console): Pro
         out.log(
           `New password for ${arg}: ${pw}\nShare it privately; they can change it in Settings.`,
         );
+        return 0;
+      }
+      case 'reset-totp': {
+        if (!arg) throw new Error('Usage: clovolio reset-totp <email>');
+        const user = await db
+          .selectFrom('users')
+          .select(['id', 'household_id'])
+          .where('email', '=', arg.trim().toLowerCase())
+          .executeTakeFirst();
+        if (!user) throw new Error(`No user with email ${arg}`);
+        await db
+          .updateTable('users')
+          .set({ totp_secret_enc: null, updated_at: nowIso() })
+          .where('id', '=', user.id)
+          .execute();
+        await db.deleteFrom('recovery_codes').where('user_id', '=', user.id).execute();
+        await db.deleteFrom('sessions').where('user_id', '=', user.id).execute();
+        await db
+          .insertInto('audit_log')
+          .values({
+            id: newId(),
+            household_id: user.household_id,
+            user_id: user.id,
+            action: 'totp.reset_cli',
+            meta: null,
+            created_at: nowIso(),
+          })
+          .execute();
+        out.log(`Two-step login is off for ${arg}. They can turn it on again in Settings.`);
         return 0;
       }
       case 'create-user': {

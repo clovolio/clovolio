@@ -85,6 +85,11 @@ To use Postgres instead of SQLite: `docker/docker-compose.postgres.yml` (also se
 
 Forgot a password? `docker compose -f docker/docker-compose.yml exec clovolio clovolio reset-password you@example.com`
 
+Lost the phone and the recovery codes for two-step login?
+`docker compose -f docker/docker-compose.yml exec clovolio clovolio reset-totp you@example.com`.
+Two-step secrets are encrypted with a key from `SESSION_SECRET`: changing it turns two-step login
+off in practice (codes no longer verify), so reset it for each user with this command.
+
 Back up from the command line (encrypted with `CLOVOLIO_BACKUP_PASSPHRASE`, or `--plain`):
 
 ```sh
