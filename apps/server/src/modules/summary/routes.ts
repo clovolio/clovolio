@@ -12,6 +12,7 @@ import {
   snapshotTotals,
 } from '@clovolio/core';
 import { displayCurrencies } from '../settings/repo.ts';
+import { lifeTotals } from '../timeline/service.ts';
 import { Decimal } from '../../lib/schemas.ts';
 import { requireAuth, userOf } from '../../plugins/guards.ts';
 import { findHousehold } from '../auth/repo.ts';
@@ -60,6 +61,7 @@ export async function summaryRoutes(app: FastifyInstance): Promise<void> {
         app.clovolio.prices.cachedRates(),
       ]);
       const base = house.base_currency;
+      const life = await lifeTotals(db, app.clovolio.prices, hh, base);
       const now = currentMonth(clock.now(), config.tz);
       const placed = holdings.map((h) => ({
         id: h.id,
@@ -99,8 +101,8 @@ export async function summaryRoutes(app: FastifyInstance): Promise<void> {
         total: cur?.total ?? null,
         change: chg,
         allocation: cur ? allocation(cur.byClass) : [],
-        lifeEventsTotal: '0',
-        lifeEventsCount: 0,
+        lifeEventsTotal: life.total,
+        lifeEventsCount: life.count,
         rates: saved[0]?.rates ?? {},
         inCurrencies: [base, ...display].map((code) => ({
           code,

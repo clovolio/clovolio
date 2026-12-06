@@ -4,12 +4,15 @@ import {
   type GoalKind,
   type GoalMeasure,
   MissingRateError,
+  cmp,
   coachState,
+  currentMonth,
   dec,
   evaluateGoal,
   fiatUnits,
   goalUnit,
   isDecimalString,
+  targetPace,
 } from '@clovolio/core';
 import { newId, nowIso } from '@clovolio/db';
 import { badRequest, conflict, notFound } from '../../lib/errors.ts';
@@ -52,7 +55,7 @@ function normalize(input: GoalInput) {
 }
 
 export function goalService(app: FastifyInstance) {
-  const { db } = app.clovolio;
+  const { db, clock, config } = app.clovolio;
 
   return {
     /** Goals with their state in the latest saved check-in, plus the coach line state. */
@@ -60,7 +63,7 @@ export function goalService(app: FastifyInstance) {
       const [goals, holdings, latest, plans, lessons] = await Promise.all([
         repo.listGoals(db, householdId),
         listHoldings(db, householdId),
-        latestSaved(db, householdId, 1),
+        latestSaved(db, householdId, 2),
         repo.openPlans(db, householdId),
         latestLessons(db, householdId),
       ]);
@@ -89,6 +92,30 @@ export function goalService(app: FastifyInstance) {
           if (!(e instanceof MissingRateError)) throw e;
           evaluation = evaluateGoal(spec, refs, null);
         }
+        // Dated targets: monthly amount needed and whether last month kept pace.
+        let pace = null;
+        if (g.kind === 'target' && g.target_month && snap && evaluation.status !== 'no_data') {
+          let previousCurrent: string | null = null;
+          const prev = latest[1];
+          if (prev) {
+            try {
+              previousCurrent = evaluateGoal(spec, refs, {
+                values: prev.values,
+                rates: prev.rates,
+              }).current;
+            } catch (e) {
+              if (!(e instanceof MissingRateError)) throw e;
+            }
+          }
+          pace = targetPace({
+            amount: g.amount,
+            current: evaluation.current,
+            previousCurrent,
+            month: snap.month,
+            targetMonth: g.target_month,
+            unit: evaluation.unit,
+          });
+        }
         return {
           id: g.id,
           name: g.name,
@@ -112,6 +139,7 @@ export function goalService(app: FastifyInstance) {
               })()
             : null,
           lesson: lessons.get(g.id) ?? null,
+          pace,
         };
       });
       return {
@@ -147,7 +175,11 @@ export function goalService(app: FastifyInstance) {
       return id;
     },
 
-    async update(householdId: string, id: string, input: Partial<GoalInput> & { version: number }) {
+    async update(
+      householdId: string,
+      id: string,
+      input: Partial<GoalInput> & { version: number; reason?: string | null | undefined },
+    ) {
       const g = await repo.findGoal(db, householdId, id);
       if (!g) throw notFound('Goal');
       const existingClasses = (await repo.listGoals(db, householdId)).find((x) => x.id === id)!
@@ -175,7 +207,67 @@ export function goalService(app: FastifyInstance) {
         });
         if (!ok) throw conflict();
         await repo.replaceClasses(trx, householdId, id, classes, now);
+        // Goal history (doc 01 §7.5): every change to amount, date or classes, with month and reason.
+        const month = currentMonth(clock.now(), config.tz);
+        const reason = input.reason?.trim() || null;
+        const changes: {
+          field: 'amount' | 'target_month' | 'classes';
+          old: string | null;
+          next: string | null;
+        }[] = [];
+        const newTarget = merged.kind === 'target' ? (merged.targetMonth ?? null) : null;
+        if (cmp(merged.amount, g.amount) !== 0 || currency !== g.currency)
+          changes.push({ field: 'amount', old: g.amount, next: merged.amount });
+        if (newTarget !== g.target_month)
+          changes.push({ field: 'target_month', old: g.target_month, next: newTarget });
+        const oldClasses = [...existingClasses].sort().join(',');
+        if (classes.slice().sort().join(',') !== oldClasses)
+          changes.push({
+            field: 'classes',
+            old: oldClasses || null,
+            next: classes.slice().sort().join(',') || null,
+          });
+        for (const ch of changes) {
+          await trx
+            .insertInto('goal_history')
+            .values({
+              id: newId(),
+              goal_id: id,
+              household_id: householdId,
+              month,
+              field: ch.field,
+              old_value: ch.old,
+              new_value: ch.next,
+              reason,
+              created_at: now,
+              updated_at: now,
+            })
+            .execute();
+        }
       });
+    },
+
+    async history(householdId: string, id: string) {
+      if (!(await repo.findGoal(db, householdId, id))) throw notFound('Goal');
+      const rows = await db
+        .selectFrom('goal_history')
+        .selectAll()
+        .where('household_id', '=', householdId)
+        .where('goal_id', '=', id)
+        .orderBy('month', 'desc')
+        .orderBy('created_at', 'desc')
+        .execute();
+      return {
+        items: rows.map((r) => ({
+          id: r.id,
+          month: r.month,
+          field: r.field,
+          oldValue: r.old_value,
+          newValue: r.new_value,
+          reason: r.reason,
+          createdAt: r.created_at,
+        })),
+      };
     },
 
     /** Goals are archived, not deleted, so notes and history keep their reference. */

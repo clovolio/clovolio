@@ -56,6 +56,16 @@ const Goal = Type.Object({
     Type.Null(),
   ]),
   lesson: Type.Union([Type.Object({ month: Type.String(), text: Type.String() }), Type.Null()]),
+  pace: Type.Union([
+    Type.Object({
+      monthsLeft: Type.Integer(),
+      perMonthNeeded: Decimal,
+      reached: Type.Boolean(),
+      onPace: Type.Union([Type.Boolean(), Type.Null()]),
+      behindBy: Type.Union([Decimal, Type.Null()]),
+    }),
+    Type.Null(),
+  ]),
 });
 
 const Coach = Type.Object({
@@ -124,6 +134,7 @@ export async function goalRoutes(app: FastifyInstance): Promise<void> {
           currency: GoalFields.currency,
           amount: Type.Optional(GoalFields.amount),
           targetMonth: GoalFields.targetMonth,
+          reason: Type.Optional(Type.Union([Type.String({ maxLength: 500 }), Type.Null()])),
         }),
         response: {
           200: Type.Object({ ok: Type.Literal(true) }),
@@ -138,6 +149,34 @@ export async function goalRoutes(app: FastifyInstance): Promise<void> {
       await svc.update(userOf(req).householdId, req.params.id, req.body);
       return { ok: true as const };
     },
+  );
+
+  r.get(
+    '/goals/:id/history',
+    {
+      schema: {
+        tags: ['goals'],
+        params: IdParams,
+        response: {
+          200: Type.Object({
+            items: Type.Array(
+              Type.Object({
+                id: Type.String(),
+                month: Type.String(),
+                field: Type.Enum(['amount', 'target_month', 'classes']),
+                oldValue: Type.Union([Type.String(), Type.Null()]),
+                newValue: Type.Union([Type.String(), Type.Null()]),
+                reason: Type.Union([Type.String(), Type.Null()]),
+                createdAt: Type.String(),
+              }),
+            ),
+          }),
+          404: ErrorBody,
+        },
+      },
+      preHandler: requireAuth,
+    },
+    async (req) => svc.history(userOf(req).householdId, req.params.id),
   );
 
   r.delete(
