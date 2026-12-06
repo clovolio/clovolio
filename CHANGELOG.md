@@ -6,6 +6,22 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-06
+
+### Added
+
+- Check before buying: pick what pays for a buy and see, against the latest check-in, whether a
+  floor breaks, by how much, and what is free to invest; your last lesson for that goal is shown.
+  Buys can be logged, or held in a 48-hour cooling-off that you confirm or cancel afterwards; the
+  Goals page shows a banner while a buy is cooling off.
+- Backups: one JSON file (format version 1) with every table, encrypted by default with
+  AES-256-GCM and an Argon2id key from your passphrase. Restore checks the format, every value and
+  every link first and shows, per table, what is new, updated or kept; then merge (newer
+  `updated_at` wins, matching by id or natural key) or replace everything. Secrets, sessions and
+  push endpoints are never in a backup.
+- One-way .xlsx export with a sheet per table.
+- CLI: `clovolio backup [--out file] [--plain]` and `clovolio restore <file> [--mode merge|replace]`.
+
 ## [0.3.0] - 2026-12-06
 
 ### Added

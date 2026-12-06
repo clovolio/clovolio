@@ -41,7 +41,15 @@ Since 0.3:
 - Timeline with life events and lowered-floor markers
 - Goal history and target dates with the monthly amount needed
 
-Planned next: buy check and backups (0.4), household viewers, reminders and PWA (0.5).
+Since 0.4:
+
+- Check before buying: see whether a buy breaks a floor, with your own lesson, and an optional
+  48-hour cooling-off
+- Backups that hold everything, encrypted with a passphrase by default; restore by merging or
+  replacing, with a preview first
+- One-way .xlsx export with a sheet per table
+
+Planned next: household viewers, reminders and PWA (0.5).
 
 ## Privacy
 
@@ -67,6 +75,13 @@ To use Postgres instead of SQLite: `docker/docker-compose.postgres.yml` (also se
 `POSTGRES_PASSWORD`).
 
 Forgot a password? `docker compose -f docker/docker-compose.yml exec clovolio clovolio reset-password you@example.com`
+
+Back up from the command line (encrypted with `CLOVOLIO_BACKUP_PASSPHRASE`, or `--plain`):
+
+```sh
+docker compose -f docker/docker-compose.yml exec -e CLOVOLIO_BACKUP_PASSPHRASE=... clovolio   clovolio backup --out /data/backup.json.enc
+docker compose -f docker/docker-compose.yml exec -e CLOVOLIO_BACKUP_PASSPHRASE=... clovolio   clovolio restore /data/backup.json.enc --mode merge
+```
 
 ### Configuration
 
