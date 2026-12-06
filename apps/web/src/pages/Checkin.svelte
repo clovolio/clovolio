@@ -250,6 +250,7 @@
     <Skeleton h={28} w="40%" /><Skeleton h={180} r={12} /><Skeleton h={180} r={12} />
   {:else if saved}
     <EmptyState
+      level={1}
       title={m.checkin_saved_title({ month: fmt.month(month, true) })}
       text={m.checkin_saved_text()}
     >

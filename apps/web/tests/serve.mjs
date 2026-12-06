@@ -23,6 +23,8 @@ const child = spawn(process.execPath, [main], {
     SESSION_SECRET: 'e2e-only-session-secret-0123456789abcdef',
     LOG_LEVEL: 'warn',
     FIAT_RATES_PROVIDER: 'none',
+    // The suite loads many pages a minute from one IP.
+    RATE_LIMIT_PER_MINUTE: '5000',
     NODE_ENV: 'production',
   },
 });

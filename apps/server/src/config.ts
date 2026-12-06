@@ -16,6 +16,8 @@ export interface Config {
   port: number;
   sessionSecret: string;
   trustProxy: boolean;
+  /** Per-IP ceiling for /api requests per minute (login has its own stricter limit). */
+  rateLimitPerMinute: number;
   tz: string;
   coingeckoApiKey: string | null;
   fiatRatesProvider: string;
@@ -87,6 +89,10 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     problems.push(`TZ is not a valid time zone: ${tz}`);
   }
 
+  const rateRaw = str('RATE_LIMIT_PER_MINUTE') ?? '600';
+  const rateLimitPerMinute = Number.parseInt(rateRaw, 10); // not money
+  if (!/^\d+$/.test(rateRaw) || rateLimitPerMinute < 60)
+    problems.push('RATE_LIMIT_PER_MINUTE must be a whole number of at least 60');
   const logLevel = (str('LOG_LEVEL') ?? 'info') as LogLevel;
   if (!LEVELS.includes(logLevel)) problems.push(`LOG_LEVEL must be one of ${LEVELS.join(', ')}`);
 
@@ -101,6 +107,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     port,
     sessionSecret,
     trustProxy: bool('TRUST_PROXY'),
+    rateLimitPerMinute,
     tz,
     coingeckoApiKey: str('COINGECKO_API_KEY'),
     fiatRatesProvider: str('FIAT_RATES_PROVIDER') ?? 'exchangerate-api-open',

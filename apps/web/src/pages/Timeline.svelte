@@ -159,8 +159,10 @@
             </div>
             <div class="row">
               <div class="grow2">
+                <label class="sr-only" for="ev-amount">{m.amount()}</label>
                 <MoneyInput
                   id="ev-amount"
+                  currencyLabel={m.currency_label()}
                   bind:value={amount}
                   bind:currency
                   currencies={[base, ...fiatUnits().filter((c) => c !== base)]}
@@ -285,6 +287,7 @@
   }
   .grow2 {
     flex: 2 1 180px;
+    min-width: 0;
   }
   p {
     margin: 0;

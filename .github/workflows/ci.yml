@@ -1,5 +1,6 @@
-# Staged CI (doc 06 §14, 0.1): lint, typecheck, unit + integration on SQLite, build,
-# one Playwright smoke test and a single-arch Docker build. Actions are pinned to commit SHAs.
+# Staged CI (doc 06 §14): lint, typecheck, unit + integration on SQLite, build, the full
+# Playwright suite on desktop and phone with axe WCAG checks (0.5), and a single-arch Docker
+# build. Actions are pinned to commit SHAs.
 name: CI
 on:
   pull_request:
@@ -30,7 +31,7 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm --filter @clovolio/example-downstream-hello build
-      - name: Playwright smoke test
+      - name: Playwright (desktop + phone, axe)
         run: |
           pnpm --filter @clovolio/web exec playwright install --with-deps chromium
           pnpm --filter @clovolio/web exec playwright test

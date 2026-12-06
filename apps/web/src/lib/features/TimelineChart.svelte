@@ -46,25 +46,28 @@
     {/each}
   </div>
 </div>
-<table class="sr-only">
-  <caption>{m.timeline_title()}</caption>
-  <thead>
-    <tr><th>{m.life_month()}</th><th>{m.legend_liquid()}</th><th>{m.legend_life()}</th></tr>
-  </thead>
-  <tbody>
-    {#each data.bars as b (b.month)}
-      <tr>
-        <td>{fmt.month(b.month, true)}</td>
-        <td>{b.liquid ? fmt.full(b.liquid, base) : '—'}</td>
-        <td>
-          {fmt.full(b.lifeCumulative, base)}{#each b.events as e (e.id)}
-            · {e.name}{/each}{#each b.lowered as l (l.goalName)}
-            · {m.floor_lowered_marker({ goal: l.goalName })}{/each}
-        </td>
-      </tr>
-    {/each}
-  </tbody>
-</table>
+<!-- A table cannot shrink to 1 px, so the wrapper is the hidden box. -->
+<div class="sr-only">
+  <table>
+    <caption>{m.timeline_title()}</caption>
+    <thead>
+      <tr><th>{m.life_month()}</th><th>{m.legend_liquid()}</th><th>{m.legend_life()}</th></tr>
+    </thead>
+    <tbody>
+      {#each data.bars as b (b.month)}
+        <tr>
+          <td>{fmt.month(b.month, true)}</td>
+          <td>{b.liquid ? fmt.full(b.liquid, base) : '—'}</td>
+          <td>
+            {fmt.full(b.lifeCumulative, base)}{#each b.events as e (e.id)}
+              · {e.name}{/each}{#each b.lowered as l (l.goalName)}
+              · {m.floor_lowered_marker({ goal: l.goalName })}{/each}
+          </td>
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+</div>
 
 <style>
   .legend {

@@ -540,5 +540,6 @@
   "err_email_taken": "Someone with this email is already a member.",
   "err_last_owner": "Keep at least one owner.",
   "err_cannot_remove_self": "You cannot remove yourself.",
-  "err_invalid_invite": "This invite link is not valid any more."
+  "err_invalid_invite": "This invite link is not valid any more.",
+  "currency_label": "Currency"
 }

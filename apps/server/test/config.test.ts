@@ -14,6 +14,7 @@ describe('loadConfig', () => {
       tz: 'Asia/Jakarta',
       logLevel: 'info',
       trustProxy: false,
+      rateLimitPerMinute: 600,
     });
   });
   it('fails fast and lists every problem', () => {
@@ -25,11 +26,12 @@ describe('loadConfig', () => {
         ROOT_URL: 'ftp://x',
         TZ: 'Mars/Base',
         LOG_LEVEL: 'loud',
+        RATE_LIMIT_PER_MINUTE: '5',
       });
       expect.unreachable();
     } catch (e) {
       expect(e).toBeInstanceOf(ConfigError);
-      expect((e as ConfigError).problems).toHaveLength(6);
+      expect((e as ConfigError).problems).toHaveLength(7);
     }
     expect(() => loadConfig({})).toThrow(/SESSION_SECRET is required/);
   });

@@ -540,5 +540,6 @@
   "err_email_taken": "Sudah ada anggota dengan email ini.",
   "err_last_owner": "Harus ada minimal satu pemilik.",
   "err_cannot_remove_self": "Kamu tidak bisa menghapus dirimu sendiri.",
-  "err_invalid_invite": "Tautan undangan ini sudah tidak berlaku."
+  "err_invalid_invite": "Tautan undangan ini sudah tidak berlaku.",
+  "currency_label": "Mata uang"
 }

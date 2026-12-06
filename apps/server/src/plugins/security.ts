@@ -34,7 +34,7 @@ export async function securityPlugin(app: FastifyInstance): Promise<void> {
   // Broad per-IP ceiling for the API; login has its own stricter limiter (see auth).
   await app.register(rateLimit, {
     global: true,
-    max: 600,
+    max: app.clovolio.config.rateLimitPerMinute,
     timeWindow: '1 minute',
     allowList: (req) => !req.url.startsWith('/api/'),
     errorResponseBuilder: (_req, ctx) =>

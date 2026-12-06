@@ -98,6 +98,7 @@ docker compose -f docker/docker-compose.yml exec -e CLOVOLIO_BACKUP_PASSPHRASE=.
 | `SMTP_URL` / `SMTP_FROM`                  | none                     | Email, used from 0.5                                               |
 | `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` | none                     | Optional AI summary, from 0.9                                      |
 | `ENABLE_FEATURE_API_DOCS`                 | `false`                  | Serve OpenAPI docs at `/api/docs`                                  |
+| `RATE_LIMIT_PER_MINUTE`                   | `600`                    | Per-IP API requests per minute; login has its own stricter limit   |
 | `LOG_LEVEL`                               | `info`                   | `fatal`, `error`, `warn`, `info`, `debug`, `trace`, `silent`       |
 
 Upgrading: pull the new image and restart; migrations run on start. Back up the `/data` volume

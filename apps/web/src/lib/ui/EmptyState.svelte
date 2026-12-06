@@ -1,12 +1,17 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import Kawung from './Kawung.svelte';
-  let { title, text, children }: { title: string; text: string; children?: Snippet } = $props();
+  let {
+    title,
+    text,
+    level = 2,
+    children,
+  }: { title: string; text: string; level?: 1 | 2; children?: Snippet } = $props();
 </script>
 
 <div class="empty">
   <Kawung size={220} class="motif-bg" />
-  <h2>{title}</h2>
+  <svelte:element this={`h${level}`} class="title">{title}</svelte:element>
   <p class="help">{text}</p>
   {#if children}<div class="acts">{@render children()}</div>{/if}
 </div>
@@ -31,7 +36,7 @@
     top: -60px;
     opacity: 0.1;
   }
-  h2,
+  .title,
   p {
     position: relative;
     margin: 0;
