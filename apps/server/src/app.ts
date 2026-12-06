@@ -26,6 +26,8 @@ import { registerJobs } from './jobs/index.ts';
 import { type Fetch, coinGeckoProvider, fiatProvider } from './modules/prices/providers.ts';
 import { PriceService } from './modules/prices/service.ts';
 import { priceRoutes } from './modules/prices/routes.ts';
+import { noteRoutes } from './modules/notes/routes.ts';
+import { settingsRoutes } from './modules/settings/routes.ts';
 import { registerErrorHandling, registerNotFound } from './plugins/errors.ts';
 import { securityPlugin } from './plugins/security.ts';
 import { sessionPlugin } from './plugins/session.ts';
@@ -163,6 +165,8 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await goalRoutes(api);
       await summaryRoutes(api);
       await priceRoutes(api);
+      await noteRoutes(api);
+      await settingsRoutes(api);
       for (const p of ctx.ext.authProviders)
         if (p.register)
           await api.register(async (a) => p.register!(a), { prefix: `/auth/${p.id}` });

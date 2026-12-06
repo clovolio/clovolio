@@ -47,6 +47,15 @@ const Goal = Type.Object({
   sort: Type.Integer(),
   version: Type.Integer(),
   evaluation: Evaluation,
+  plan: Type.Union([
+    Type.Object({
+      month: Type.String(),
+      option: Type.Enum(['move', 'save', 'lower']),
+      details: Type.Record(Type.String(), Type.Unknown()),
+    }),
+    Type.Null(),
+  ]),
+  lesson: Type.Union([Type.Object({ month: Type.String(), text: Type.String() }), Type.Null()]),
 });
 
 const Coach = Type.Object({

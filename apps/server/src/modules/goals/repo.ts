@@ -89,3 +89,17 @@ export async function updateGoal(
     .executeTakeFirst();
   return Number(r.numUpdatedRows) === 1;
 }
+
+/** Open (unresolved) realign plans, latest per goal. */
+export async function openPlans(db: Db, householdId: string) {
+  const rows = await db
+    .selectFrom('goal_plans')
+    .select(['goal_id', 'month', 'option', 'months', 'text'])
+    .where('household_id', '=', householdId)
+    .where('resolved_at', 'is', null)
+    .orderBy('month', 'desc')
+    .execute();
+  const out = new Map<string, (typeof rows)[number]>();
+  for (const r of rows) if (!out.has(r.goal_id)) out.set(r.goal_id, r);
+  return out;
+}

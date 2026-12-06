@@ -2052,7 +2052,11 @@
                     "checkin",
                     "previous",
                     "platforms",
-                    "cachedRates"
+                    "cachedRates",
+                    "origin",
+                    "historyRates",
+                    "historySources",
+                    "availableMonths"
                   ],
                   "properties": {
                     "month": {
@@ -2343,6 +2347,49 @@
                         "maxLength": 64,
                         "description": "Decimal string"
                       }
+                    },
+                    "origin": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "live"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "backfilled"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "imported"
+                          ]
+                        }
+                      ]
+                    },
+                    "historyRates": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string",
+                        "pattern": "^-?\\d+(\\.\\d+)?$",
+                        "maxLength": 64,
+                        "description": "Decimal string"
+                      }
+                    },
+                    "historySources": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "availableMonths": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   }
                 }
@@ -2534,6 +2581,48 @@
                   "version": {
                     "type": "integer",
                     "minimum": 1
+                  },
+                  "moves": {
+                    "type": "object",
+                    "maxProperties": 500,
+                    "additionalProperties": {
+                      "type": "string",
+                      "maxLength": 64
+                    }
+                  },
+                  "plans": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "goalId",
+                        "option",
+                        "note"
+                      ],
+                      "properties": {
+                        "goalId": {
+                          "type": "string",
+                          "maxLength": 64
+                        },
+                        "option": {
+                          "enum": [
+                            "move",
+                            "save",
+                            "lower"
+                          ]
+                        },
+                        "months": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 12
+                        },
+                        "note": {
+                          "type": "string",
+                          "maxLength": 1000
+                        }
+                      }
+                    },
+                    "maxItems": 50
                   }
                 }
               }
@@ -2586,6 +2675,537 @@
                     },
                     "version": {
                       "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/checkins/{month}/review": {
+      "post": {
+        "tags": [
+          "checkins"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "version"
+                ],
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "in": "path",
+            "name": "month",
+            "required": true,
+            "description": "YYYY-MM"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "month",
+                    "origin",
+                    "baseCurrency",
+                    "total",
+                    "previousMonth",
+                    "change",
+                    "goals",
+                    "newHoldings",
+                    "moveSources"
+                  ],
+                  "properties": {
+                    "month": {
+                      "type": "string"
+                    },
+                    "origin": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "live"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "backfilled"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "imported"
+                          ]
+                        }
+                      ]
+                    },
+                    "baseCurrency": {
+                      "type": "string"
+                    },
+                    "total": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d+)?$",
+                      "maxLength": 64,
+                      "description": "Decimal string",
+                      "nullable": true
+                    },
+                    "previousMonth": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "change": {
+                      "type": "object",
+                      "required": [
+                        "abs",
+                        "pct"
+                      ],
+                      "properties": {
+                        "abs": {
+                          "type": "string",
+                          "pattern": "^-?\\d+(\\.\\d+)?$",
+                          "maxLength": 64,
+                          "description": "Decimal string"
+                        },
+                        "pct": {
+                          "type": "string",
+                          "pattern": "^-?\\d+(\\.\\d+)?$",
+                          "maxLength": 64,
+                          "description": "Decimal string",
+                          "nullable": true
+                        }
+                      },
+                      "nullable": true
+                    },
+                    "goals": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "name",
+                          "kind",
+                          "measure",
+                          "classes",
+                          "currency",
+                          "amount",
+                          "evaluation",
+                          "realign",
+                          "lesson"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "enum": [
+                              "floor",
+                              "target"
+                            ]
+                          },
+                          "measure": {
+                            "enum": [
+                              "classes",
+                              "btc",
+                              "stable_usdt"
+                            ]
+                          },
+                          "classes": {
+                            "type": "array",
+                            "items": {
+                              "enum": [
+                                "cash",
+                                "bonds",
+                                "stocks",
+                                "gold",
+                                "stable",
+                                "crypto",
+                                "receivables"
+                              ]
+                            }
+                          },
+                          "currency": {
+                            "type": "string"
+                          },
+                          "amount": {
+                            "type": "string",
+                            "pattern": "^-?\\d+(\\.\\d+)?$",
+                            "maxLength": 64,
+                            "description": "Decimal string"
+                          },
+                          "evaluation": {
+                            "type": "object",
+                            "required": [
+                              "status",
+                              "unit",
+                              "current",
+                              "target",
+                              "pct",
+                              "ok",
+                              "broken",
+                              "freeAboveFloor",
+                              "shortBy",
+                              "toGo"
+                            ],
+                            "properties": {
+                              "status": {
+                                "enum": [
+                                  "safe",
+                                  "below_floor",
+                                  "reached",
+                                  "in_progress",
+                                  "no_data"
+                                ]
+                              },
+                              "unit": {
+                                "type": "string"
+                              },
+                              "current": {
+                                "type": "string",
+                                "pattern": "^-?\\d+(\\.\\d+)?$",
+                                "maxLength": 64,
+                                "description": "Decimal string"
+                              },
+                              "target": {
+                                "type": "string",
+                                "pattern": "^-?\\d+(\\.\\d+)?$",
+                                "maxLength": 64,
+                                "description": "Decimal string"
+                              },
+                              "pct": {
+                                "type": "integer"
+                              },
+                              "ok": {
+                                "type": "boolean"
+                              },
+                              "broken": {
+                                "type": "boolean"
+                              },
+                              "freeAboveFloor": {
+                                "type": "string",
+                                "pattern": "^-?\\d+(\\.\\d+)?$",
+                                "maxLength": 64,
+                                "description": "Decimal string",
+                                "nullable": true
+                              },
+                              "shortBy": {
+                                "type": "string",
+                                "pattern": "^-?\\d+(\\.\\d+)?$",
+                                "maxLength": 64,
+                                "description": "Decimal string",
+                                "nullable": true
+                              },
+                              "toGo": {
+                                "type": "string",
+                                "pattern": "^-?\\d+(\\.\\d+)?$",
+                                "maxLength": 64,
+                                "description": "Decimal string",
+                                "nullable": true
+                              }
+                            }
+                          },
+                          "realign": {
+                            "type": "object",
+                            "required": [
+                              "gap",
+                              "move",
+                              "save",
+                              "lower"
+                            ],
+                            "properties": {
+                              "gap": {
+                                "type": "string",
+                                "pattern": "^-?\\d+(\\.\\d+)?$",
+                                "maxLength": 64,
+                                "description": "Decimal string"
+                              },
+                              "move": {
+                                "type": "object",
+                                "required": [
+                                  "amount",
+                                  "holdingId",
+                                  "holdingBaseValue"
+                                ],
+                                "properties": {
+                                  "amount": {
+                                    "type": "string",
+                                    "pattern": "^-?\\d+(\\.\\d+)?$",
+                                    "maxLength": 64,
+                                    "description": "Decimal string"
+                                  },
+                                  "holdingId": {
+                                    "type": "string",
+                                    "nullable": true
+                                  },
+                                  "holdingBaseValue": {
+                                    "type": "string",
+                                    "pattern": "^-?\\d+(\\.\\d+)?$",
+                                    "maxLength": 64,
+                                    "description": "Decimal string",
+                                    "nullable": true
+                                  }
+                                }
+                              },
+                              "save": {
+                                "type": "object",
+                                "required": [
+                                  "months",
+                                  "perMonth",
+                                  "backBy"
+                                ],
+                                "properties": {
+                                  "months": {
+                                    "type": "integer"
+                                  },
+                                  "perMonth": {
+                                    "type": "string",
+                                    "pattern": "^-?\\d+(\\.\\d+)?$",
+                                    "maxLength": 64,
+                                    "description": "Decimal string"
+                                  },
+                                  "backBy": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "lower": {
+                                "type": "object",
+                                "required": [
+                                  "newAmount"
+                                ],
+                                "properties": {
+                                  "newAmount": {
+                                    "type": "string",
+                                    "pattern": "^-?\\d+(\\.\\d+)?$",
+                                    "maxLength": 64,
+                                    "description": "Decimal string"
+                                  }
+                                }
+                              }
+                            },
+                            "nullable": true
+                          },
+                          "lesson": {
+                            "type": "object",
+                            "required": [
+                              "month",
+                              "text"
+                            ],
+                            "properties": {
+                              "month": {
+                                "type": "string"
+                              },
+                              "text": {
+                                "type": "string"
+                              }
+                            },
+                            "nullable": true
+                          }
+                        }
+                      }
+                    },
+                    "newHoldings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "name",
+                          "assetClass",
+                          "unit",
+                          "amount",
+                          "baseValue"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "assetClass": {
+                            "enum": [
+                              "cash",
+                              "bonds",
+                              "stocks",
+                              "gold",
+                              "stable",
+                              "crypto",
+                              "receivables"
+                            ]
+                          },
+                          "unit": {
+                            "type": "string"
+                          },
+                          "amount": {
+                            "type": "string",
+                            "pattern": "^-?\\d+(\\.\\d+)?$",
+                            "maxLength": 64,
+                            "description": "Decimal string"
+                          },
+                          "baseValue": {
+                            "type": "string",
+                            "pattern": "^-?\\d+(\\.\\d+)?$",
+                            "maxLength": 64,
+                            "description": "Decimal string",
+                            "nullable": true
+                          }
+                        }
+                      }
+                    },
+                    "moveSources": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "name",
+                          "assetClass",
+                          "platformId"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "assetClass": {
+                            "enum": [
+                              "cash",
+                              "bonds",
+                              "stocks",
+                              "gold",
+                              "stable",
+                              "crypto",
+                              "receivables"
+                            ]
+                          },
+                          "platformId": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -2744,7 +3364,9 @@
                           "targetMonth",
                           "sort",
                           "version",
-                          "evaluation"
+                          "evaluation",
+                          "plan",
+                          "lesson"
                         ],
                         "properties": {
                           "id": {
@@ -2894,6 +3516,47 @@
                                 "nullable": true
                               }
                             }
+                          },
+                          "plan": {
+                            "type": "object",
+                            "required": [
+                              "month",
+                              "option",
+                              "details"
+                            ],
+                            "properties": {
+                              "month": {
+                                "type": "string"
+                              },
+                              "option": {
+                                "enum": [
+                                  "move",
+                                  "save",
+                                  "lower"
+                                ]
+                              },
+                              "details": {
+                                "type": "object",
+                                "additionalProperties": {}
+                              }
+                            },
+                            "nullable": true
+                          },
+                          "lesson": {
+                            "type": "object",
+                            "required": [
+                              "month",
+                              "text"
+                            ],
+                            "properties": {
+                              "month": {
+                                "type": "string"
+                              },
+                              "text": {
+                                "type": "string"
+                              }
+                            },
+                            "nullable": true
                           }
                         }
                       }
@@ -3445,7 +4108,8 @@
                     "allocation",
                     "lifeEventsTotal",
                     "lifeEventsCount",
-                    "rates"
+                    "rates",
+                    "inCurrencies"
                   ],
                   "properties": {
                     "baseCurrency": {
@@ -3533,6 +4197,980 @@
                         "maxLength": 64,
                         "description": "Decimal string"
                       }
+                    },
+                    "inCurrencies": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "code",
+                          "total",
+                          "changeAbs"
+                        ],
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "total": {
+                            "type": "string",
+                            "pattern": "^-?\\d+(\\.\\d+)?$",
+                            "maxLength": 64,
+                            "description": "Decimal string",
+                            "nullable": true
+                          },
+                          "changeAbs": {
+                            "type": "string",
+                            "pattern": "^-?\\d+(\\.\\d+)?$",
+                            "maxLength": 64,
+                            "description": "Decimal string",
+                            "nullable": true
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prices": {
+      "get": {
+        "tags": [
+          "prices"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "baseCurrency",
+                    "units",
+                    "rates",
+                    "crypto",
+                    "fiat"
+                  ],
+                  "properties": {
+                    "baseCurrency": {
+                      "type": "string"
+                    },
+                    "units": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "rates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "unit",
+                          "usdPerUnit",
+                          "basePerUnit",
+                          "source",
+                          "fetchedAt",
+                          "ageMinutes",
+                          "manual"
+                        ],
+                        "properties": {
+                          "unit": {
+                            "type": "string"
+                          },
+                          "usdPerUnit": {
+                            "type": "string",
+                            "pattern": "^-?\\d+(\\.\\d+)?$",
+                            "maxLength": 64,
+                            "description": "Decimal string"
+                          },
+                          "basePerUnit": {
+                            "type": "string",
+                            "pattern": "^-?\\d+(\\.\\d+)?$",
+                            "maxLength": 64,
+                            "description": "Decimal string",
+                            "nullable": true
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "fetchedAt": {
+                            "type": "string"
+                          },
+                          "ageMinutes": {
+                            "type": "integer"
+                          },
+                          "manual": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "crypto": {
+                      "type": "object",
+                      "required": [
+                        "enabled",
+                        "lastRefresh",
+                        "nextAllowedAt",
+                        "callsThisMonth",
+                        "monthlyLimit"
+                      ],
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "lastRefresh": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "nextAllowedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "callsThisMonth": {
+                          "type": "integer"
+                        },
+                        "monthlyLimit": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "fiat": {
+                      "type": "object",
+                      "required": [
+                        "lastRefresh"
+                      ],
+                      "properties": {
+                        "lastRefresh": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prices/refresh": {
+      "post": {
+        "tags": [
+          "prices"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "crypto",
+                    "fiat"
+                  ],
+                  "properties": {
+                    "crypto": {
+                      "enum": [
+                        "refreshed",
+                        "too_soon",
+                        "inactive",
+                        "disabled",
+                        "failed",
+                        "nothing"
+                      ]
+                    },
+                    "fiat": {
+                      "enum": [
+                        "refreshed",
+                        "too_soon",
+                        "inactive",
+                        "disabled",
+                        "failed",
+                        "nothing"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prices/{unit}/manual": {
+      "put": {
+        "tags": [
+          "prices"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "basePerUnit"
+                ],
+                "properties": {
+                  "basePerUnit": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d+)?$",
+                    "maxLength": 64
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "enum": [
+                "IDR",
+                "USD",
+                "SGD",
+                "EUR",
+                "JPY",
+                "MYR",
+                "AUD",
+                "SAR",
+                "GBP",
+                "CNY",
+                "USDT",
+                "USDC",
+                "BTC",
+                "ETH",
+                "SOL",
+                "PAXG",
+                "GOLDG"
+              ]
+            },
+            "in": "path",
+            "name": "unit",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "prices"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "enum": [
+                "IDR",
+                "USD",
+                "SGD",
+                "EUR",
+                "JPY",
+                "MYR",
+                "AUD",
+                "SAR",
+                "GBP",
+                "CNY",
+                "USDT",
+                "USDC",
+                "BTC",
+                "ETH",
+                "SOL",
+                "PAXG",
+                "GOLDG"
+              ]
+            },
+            "in": "path",
+            "name": "unit",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/rates/history": {
+      "get": {
+        "tags": [
+          "prices"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "description": "YYYY-MM"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "month",
+                    "rates",
+                    "sources"
+                  ],
+                  "properties": {
+                    "month": {
+                      "type": "string"
+                    },
+                    "rates": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string",
+                        "pattern": "^-?\\d+(\\.\\d+)?$",
+                        "maxLength": 64,
+                        "description": "Decimal string"
+                      }
+                    },
+                    "sources": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notes": {
+      "get": {
+        "tags": [
+          "notes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "cursor",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "nextCursor"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "goalId",
+                          "goalName",
+                          "month",
+                          "kind",
+                          "text",
+                          "createdAt"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "goalId": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "goalName": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "month": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "enum": [
+                              "lesson",
+                              "note"
+                            ]
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "notes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "month",
+                  "text"
+                ],
+                "properties": {
+                  "month": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                    "description": "YYYY-MM"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "goalId": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "serverName",
+                    "baseCurrency",
+                    "displayCurrencies",
+                    "version"
+                  ],
+                  "properties": {
+                    "serverName": {
+                      "type": "string"
+                    },
+                    "baseCurrency": {
+                      "type": "string"
+                    },
+                    "displayCurrencies": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "settings"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "version"
+                ],
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "serverName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "baseCurrency": {
+                    "enum": [
+                      "IDR",
+                      "USD",
+                      "SGD",
+                      "EUR",
+                      "JPY",
+                      "MYR",
+                      "AUD",
+                      "SAR",
+                      "GBP",
+                      "CNY"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "serverName",
+                    "baseCurrency",
+                    "displayCurrencies",
+                    "version"
+                  ],
+                  "properties": {
+                    "serverName": {
+                      "type": "string"
+                    },
+                    "baseCurrency": {
+                      "type": "string"
+                    },
+                    "displayCurrencies": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/display-currencies": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "codes"
+                  ],
+                  "properties": {
+                    "codes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "codes"
+                ],
+                "properties": {
+                  "codes": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "IDR",
+                        "USD",
+                        "SGD",
+                        "EUR",
+                        "JPY",
+                        "MYR",
+                        "AUD",
+                        "SAR",
+                        "GBP",
+                        "CNY",
+                        "USDT",
+                        "USDC",
+                        "BTC",
+                        "ETH",
+                        "SOL",
+                        "PAXG",
+                        "GOLDG"
+                      ]
+                    },
+                    "maxItems": 4,
+                    "uniqueItems": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "codes"
+                  ],
+                  "properties": {
+                    "codes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/server-info": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "version",
+                    "latestRelease",
+                    "database",
+                    "users",
+                    "smtp",
+                    "coingeckoKey",
+                    "fiatRates",
+                    "aiKey",
+                    "timeZone"
+                  ],
+                  "properties": {
+                    "version": {
+                      "type": "string"
+                    },
+                    "latestRelease": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "database": {
+                      "enum": [
+                        "sqlite",
+                        "postgres"
+                      ]
+                    },
+                    "users": {
+                      "type": "integer"
+                    },
+                    "smtp": {
+                      "type": "boolean"
+                    },
+                    "coingeckoKey": {
+                      "type": "boolean"
+                    },
+                    "fiatRates": {
+                      "type": "boolean"
+                    },
+                    "aiKey": {
+                      "type": "boolean"
+                    },
+                    "timeZone": {
+                      "type": "string"
                     }
                   }
                 }

@@ -101,3 +101,39 @@ export async function cachedRates(db: Db): Promise<Record<string, string>> {
   const rows = await db.selectFrom('price_cache').select(['unit', 'usd_per_unit']).execute();
   return Object.fromEntries(rows.map((r) => [r.unit, r.usd_per_unit]));
 }
+
+/** The latest saved check-in before `month`. */
+export async function previousSaved(
+  db: Db,
+  householdId: string,
+  month: string,
+): Promise<Snapshot | null> {
+  const row = await db
+    .selectFrom('checkins')
+    .selectAll()
+    .where('household_id', '=', householdId)
+    .where('status', '=', 'saved')
+    .where('month', '<', month)
+    .orderBy('month', 'desc')
+    .limit(1)
+    .executeTakeFirst();
+  return row ? getSnapshot(db, householdId, row.month) : null;
+}
+
+export async function savedMonths(db: Db, householdId: string): Promise<string[]> {
+  const rows = await db
+    .selectFrom('checkins')
+    .select('month')
+    .where('household_id', '=', householdId)
+    .where('status', '=', 'saved')
+    .execute();
+  return rows.map((r) => r.month);
+}
+
+export async function movesOf(db: Db, checkinId: string) {
+  return db
+    .selectFrom('checkin_moves')
+    .select(['holding_id', 'source', 'amount'])
+    .where('checkin_id', '=', checkinId)
+    .execute();
+}

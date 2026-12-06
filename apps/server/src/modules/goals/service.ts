@@ -15,6 +15,7 @@ import { newId, nowIso } from '@clovolio/db';
 import { badRequest, conflict, notFound } from '../../lib/errors.ts';
 import { latestSaved } from '../checkins/repo.ts';
 import { listHoldings } from '../platforms/repo.ts';
+import { latestLessons } from '../notes/repo.ts';
 import * as repo from './repo.ts';
 
 export interface GoalInput {
@@ -56,10 +57,12 @@ export function goalService(app: FastifyInstance) {
   return {
     /** Goals with their state in the latest saved check-in, plus the coach line state. */
     async list(householdId: string) {
-      const [goals, holdings, latest] = await Promise.all([
+      const [goals, holdings, latest, plans, lessons] = await Promise.all([
         repo.listGoals(db, householdId),
         listHoldings(db, householdId),
         latestSaved(db, householdId, 1),
+        repo.openPlans(db, householdId),
+        latestLessons(db, householdId),
       ]);
       const snap = latest[0] ?? null;
       const refs = holdings.map((h) => ({
@@ -98,6 +101,17 @@ export function goalService(app: FastifyInstance) {
           sort: g.sort,
           version: g.version,
           evaluation,
+          plan: plans.has(g.id)
+            ? (() => {
+                const p = plans.get(g.id)!;
+                return {
+                  month: p.month,
+                  option: p.option,
+                  details: JSON.parse(p.text) as Record<string, unknown>,
+                };
+              })()
+            : null,
+          lesson: lessons.get(g.id) ?? null,
         };
       });
       return {

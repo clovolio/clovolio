@@ -1,49 +1,80 @@
 import type { FastifyInstance } from 'fastify';
 import {
+  type AssetClass,
+  type GoalSpec,
   MissingRateError,
+  addMonths,
+  change,
+  classifyMoves,
   compareMonths,
+  convert,
   currentMonth,
   dec,
+  evaluateGoal,
   getUnit,
   isDecimalString,
   isUnitCode,
+  mergeRates,
+  realignOptions,
   requiredRateUnits,
   snapshotTotals,
 } from '@clovolio/core';
 import { newId, nowIso } from '@clovolio/db';
 import { AppError, badRequest, conflict, notFound } from '../../lib/errors.ts';
 import { findHousehold } from '../auth/repo.ts';
+import { listGoals } from '../goals/repo.ts';
+import { insertNote, latestLessons } from '../notes/repo.ts';
 import { listHoldings, listPlatforms } from '../platforms/repo.ts';
 import { platformService } from '../platforms/service.ts';
+import { displayCurrencies } from '../settings/repo.ts';
 import * as repo from './repo.ts';
+
+export type RateSource = 'provider' | 'history' | 'manual';
 
 export interface DraftInput {
   version?: number | undefined;
   note?: string | null | undefined;
   values: Record<string, string>;
   rates: Record<string, string>;
+  rateSources?: Record<string, RateSource> | undefined;
 }
+
+export interface PlanInput {
+  goalId: string;
+  option: 'move' | 'save' | 'lower';
+  months?: number | undefined;
+  note: string;
+}
+
+export interface SaveInput {
+  version: number;
+  moves?: Record<string, string> | undefined;
+  plans?: PlanInput[] | undefined;
+}
+
+/** How many months back the "add a past month" picker offers. */
+export const PAST_MONTHS = 36;
 
 function decimals(s: string): number {
   return s.includes('.') ? s.split('.')[1]!.length : 0;
 }
 
 export function checkinService(app: FastifyInstance) {
-  const { db, clock, config } = app.clovolio;
+  const { db, clock, config, prices } = app.clovolio;
   const platforms = platformService(app);
+  const thisMonth = () => currentMonth(clock.now(), config.tz);
 
-  async function totalOf(
-    householdId: string,
-    snap: repo.Snapshot,
+  function safeTotal(
+    holdings: Awaited<ReturnType<typeof listHoldings>>,
+    snap: { values: Record<string, string>; rates: Record<string, string> },
     base: string,
-  ): Promise<string | null> {
-    const holdings = await listHoldings(db, householdId);
+  ) {
     try {
       return snapshotTotals(
         holdings.map((h) => ({
           id: h.id,
           platformId: h.platform_id,
-          assetClass: h.asset_class as never,
+          assetClass: h.asset_class as AssetClass,
           unit: h.unit,
         })),
         snap.values,
@@ -56,13 +87,10 @@ export function checkinService(app: FastifyInstance) {
     }
   }
 
-  /** 0.1: only the current month can be checked in (past months arrive in 0.2). */
+  /** Any month up to the current one; earlier months are "backfilled" (doc 01 §7.6). */
   function assertMonthAllowed(month: string) {
-    const now = currentMonth(clock.now(), config.tz);
-    if (compareMonths(month, now) > 0)
+    if (compareMonths(month, thisMonth()) > 0)
       throw badRequest('future_month', 'You cannot check in a future month.');
-    if (month !== now)
-      throw badRequest('month_not_allowed', 'Only the current month can be checked in for now.');
   }
 
   async function validateDraft(householdId: string, input: DraftInput) {
@@ -75,67 +103,185 @@ export function checkinService(app: FastifyInstance) {
     const problems: { field: string; code: string }[] = [];
     for (const [id, amount] of Object.entries(input.values)) {
       const h = byId.get(id);
-      if (!h || h.status !== 'open' || !openPlatforms.has(h.platform_id)) {
+      if (!h || h.status !== 'open' || !openPlatforms.has(h.platform_id))
         problems.push({ field: `values.${id}`, code: 'unknown_holding' });
-      } else if (!isDecimalString(amount) || dec(amount).isNegative()) {
+      else if (!isDecimalString(amount) || dec(amount).isNegative())
         problems.push({ field: `values.${id}`, code: 'invalid_amount' });
-      } else if (decimals(amount) > getUnit(h.unit).decimals) {
+      else if (decimals(amount) > getUnit(h.unit).decimals)
         problems.push({ field: `values.${id}`, code: 'too_many_decimals' });
-      }
     }
     for (const [unit, rate] of Object.entries(input.rates)) {
       if (!isUnitCode(unit)) problems.push({ field: `rates.${unit}`, code: 'unknown_unit' });
-      else if (!isDecimalString(rate) || !dec(rate).isPositive() || dec(rate).isZero()) {
+      else if (!isDecimalString(rate) || !dec(rate).isPositive() || dec(rate).isZero())
         problems.push({ field: `rates.${unit}`, code: 'invalid_rate' });
-      }
     }
     if (problems.length)
       throw badRequest('validation', 'Some amounts or rates are not valid.', problems);
-    return byId;
+  }
+
+  /** Draft + goals + previous month, evaluated in core. Shared by review and save. */
+  async function evaluateDraft(householdId: string, month: string, version: number) {
+    const snap = await repo.getSnapshot(db, householdId, month);
+    if (!snap) throw notFound('Check-in draft');
+    if (snap.status === 'saved') throw conflict('already_saved', 'This month is already saved.');
+    if (snap.version !== version) throw conflict();
+    const [hh, holdings, goals, prev, lessons] = await Promise.all([
+      findHousehold(db, householdId),
+      listHoldings(db, householdId),
+      listGoals(db, householdId),
+      repo.previousSaved(db, householdId, month),
+      latestLessons(db, householdId),
+    ]);
+    const base = hh.base_currency;
+    const unitOf = new Map(holdings.map((h) => [h.id, h.unit]));
+    const inUse = Object.entries(snap.values)
+      .filter(([, a]) => !dec(a).isZero())
+      .map(([id]) => unitOf.get(id)!);
+    const missing = requiredRateUnits(inUse, base).filter((u) => !snap.rates[u]);
+    if (missing.length)
+      throw new AppError(
+        400,
+        'missing_rates',
+        'Add a rate for every currency or coin in this check-in.',
+        { units: missing },
+      );
+
+    const refs = holdings.map((h) => ({
+      id: h.id,
+      assetClass: h.asset_class as AssetClass,
+      unit: h.unit,
+    }));
+    const total = safeTotal(holdings, snap, base);
+    const prevTotal = prev ? safeTotal(holdings, prev, base) : null;
+    const evaluated = goals.map((g) => {
+      const spec: GoalSpec = {
+        kind: g.kind,
+        measure: g.measure,
+        classes: g.classes as AssetClass[],
+        currency: g.currency,
+        amount: g.amount,
+      };
+      const evaluation = evaluateGoal(spec, refs, { values: snap.values, rates: snap.rates });
+      return {
+        goal: g,
+        spec,
+        evaluation,
+        lesson: lessons.get(g.id) ?? null,
+        realign: evaluation.broken
+          ? realignOptions({
+              goal: spec,
+              current: evaluation.current,
+              holdings: refs,
+              values: snap.values,
+              rates: snap.rates,
+              base,
+              month,
+              targetMonth: g.target_month,
+            })
+          : null,
+      };
+    });
+    const newHoldings = prev
+      ? holdings
+          .filter((h) => {
+            const now = snap.values[h.id];
+            const before = prev.values[h.id];
+            return (
+              now !== undefined &&
+              !dec(now).isZero() &&
+              (before === undefined || dec(before).isZero())
+            );
+          })
+          .map((h) => {
+            let baseValue: string | null = null;
+            try {
+              baseValue = convert(snap.values[h.id]!, h.unit, base, snap.rates);
+            } catch (e) {
+              if (!(e instanceof MissingRateError)) throw e;
+            }
+            return {
+              id: h.id,
+              name: h.name,
+              assetClass: h.asset_class as AssetClass,
+              unit: h.unit,
+              amount: snap.values[h.id]!,
+              baseValue,
+            };
+          })
+      : [];
+    return { snap, base, holdings, refs, prev, total, prevTotal, evaluated, newHoldings };
   }
 
   return {
     async list(householdId: string, cursor: string | undefined, limit: number) {
       const hh = await findHousehold(db, householdId);
+      const holdings = await listHoldings(db, householdId);
       const page = await repo.listCheckins(db, householdId, { cursor, limit });
-      const items = [];
-      for (const s of page.items) {
-        items.push({
+      return {
+        items: page.items.map((s) => ({
           month: s.month,
           status: s.status,
           origin: s.origin,
           savedAt: s.savedAt,
           version: s.version,
-          total: await totalOf(householdId, s, hh.base_currency),
-        });
-      }
-      return { items, nextCursor: page.nextCursor };
+          total: safeTotal(holdings, s, hh.base_currency),
+        })),
+        nextCursor: page.nextCursor,
+      };
     },
 
     async get(householdId: string, month: string) {
       const snap = await repo.getSnapshot(db, householdId, month);
       if (!snap) throw notFound('Check-in');
-      const hh = await findHousehold(db, householdId);
-      return { ...snap, total: await totalOf(householdId, snap, hh.base_currency) };
+      const [hh, holdings] = await Promise.all([
+        findHousehold(db, householdId),
+        listHoldings(db, householdId),
+      ]);
+      return { ...snap, total: safeTotal(holdings, snap, hh.base_currency) };
     },
 
-    /** Everything the check-in screen needs: draft (if any), last saved month, platforms, cached rates. */
+    /** Everything the check-in screen needs, for the current or a past month. */
     async form(householdId: string, month: string) {
-      const [snap, saved, list, cached] = await Promise.all([
+      assertMonthAllowed(month);
+      const now = thisMonth();
+      const isPast = compareMonths(month, now) < 0;
+      if (!isPast)
+        await Promise.race([
+          prices.refreshCrypto().catch(() => 'failed'),
+          new Promise((r) => setTimeout(r, 4000)),
+        ]);
+      const [snap, prev, list, cached, saved] = await Promise.all([
         repo.getSnapshot(db, householdId, month),
-        repo.latestSaved(db, householdId, 13),
+        repo.previousSaved(db, householdId, month),
         platforms.list(householdId),
-        repo.cachedRates(db),
+        prices.cachedRates(),
+        repo.savedMonths(db, householdId),
       ]);
-      const prev = saved.find((s) => compareMonths(s.month, month) < 0) ?? null;
+      const units = [
+        ...new Set([
+          list.baseCurrency,
+          ...list.items.flatMap((p) => p.holdings.map((h) => h.unit)),
+        ]),
+      ];
+      const history = isPast ? await prices.history(month, units) : { rates: {}, sources: {} };
+      const savedSet = new Set(saved);
+      const availableMonths: string[] = [];
+      for (let i = 0; i <= PAST_MONTHS; i++) {
+        const m = addMonths(now, -i);
+        if (!savedSet.has(m)) availableMonths.push(m);
+      }
       return {
         month,
-        currentMonth: currentMonth(clock.now(), config.tz),
+        currentMonth: now,
+        origin: isPast ? ('backfilled' as const) : ('live' as const),
         baseCurrency: list.baseCurrency,
         checkin: snap,
         previous: prev ? { month: prev.month, values: prev.values, rates: prev.rates } : null,
         platforms: list.items,
-        cachedRates: cached,
+        cachedRates: isPast ? {} : cached,
+        historyRates: history.rates,
+        historySources: history.sources,
+        availableMonths,
       };
     },
 
@@ -147,6 +293,8 @@ export function checkinService(app: FastifyInstance) {
         throw conflict('already_saved', 'This month is already saved.');
       if (existing && input.version !== existing.version) throw conflict();
       const now = nowIso();
+      const origin =
+        compareMonths(month, thisMonth()) < 0 ? ('backfilled' as const) : ('live' as const);
       return db.transaction().execute(async (trx) => {
         let id: string;
         let version: number;
@@ -173,42 +321,35 @@ export function checkinService(app: FastifyInstance) {
               month,
               note: input.note ?? null,
               status: 'draft',
-              origin: 'live',
+              origin,
               saved_at: null,
               created_at: now,
               updated_at: now,
             })
             .execute();
         }
+        const common = {
+          checkin_id: id,
+          household_id: householdId,
+          created_at: now,
+          updated_at: now,
+        };
         const values = Object.entries(input.values);
-        if (values.length) {
+        if (values.length)
           await trx
             .insertInto('checkin_values')
-            .values(
-              values.map(([holding_id, amount]) => ({
-                checkin_id: id,
-                holding_id,
-                amount,
-                household_id: householdId,
-                created_at: now,
-                updated_at: now,
-              })),
-            )
+            .values(values.map(([holding_id, amount]) => ({ ...common, holding_id, amount })))
             .execute();
-        }
         const rates = Object.entries(input.rates);
         if (rates.length) {
           await trx
             .insertInto('checkin_rates')
             .values(
               rates.map(([unit, usd_per_unit]) => ({
-                checkin_id: id,
+                ...common,
                 unit,
                 usd_per_unit,
-                source: 'manual' as const,
-                household_id: householdId,
-                created_at: now,
-                updated_at: now,
+                source: input.rateSources?.[unit] ?? ('manual' as const),
               })),
             )
             .execute();
@@ -217,37 +358,223 @@ export function checkinService(app: FastifyInstance) {
       });
     },
 
-    /** Freeze the draft: every unit in use needs a rate (doc 01 §6: rates are frozen). */
-    async save(householdId: string, month: string, version: number) {
-      assertMonthAllowed(month);
-      const snap = await repo.getSnapshot(db, householdId, month);
-      if (!snap) throw notFound('Check-in draft');
-      if (snap.status === 'saved') throw conflict('already_saved', 'This month is already saved.');
-      if (snap.version !== version) throw conflict();
-      const hh = await findHousehold(db, householdId);
-      const holdings = await listHoldings(db, householdId);
-      const unitOf = new Map(holdings.map((h) => [h.id, h.unit]));
-      const inUse = Object.entries(snap.values)
-        .filter(([, a]) => !dec(a).isZero())
-        .map(([id]) => unitOf.get(id)!);
-      const missing = requiredRateUnits(inUse, hh.base_currency).filter((u) => !snap.rates[u]);
-      if (missing.length) {
-        throw new AppError(
-          400,
-          'missing_rates',
-          'Add a rate for every currency or coin in this check-in.',
-          { units: missing },
+    /** Review step: totals, change, every goal's state, realign options and new holdings (doc 01 §7.6). */
+    async review(householdId: string, month: string, version: number) {
+      const e = await evaluateDraft(householdId, month, version);
+      return {
+        month,
+        origin: e.snap.origin,
+        baseCurrency: e.base,
+        total: e.total,
+        previousMonth: e.prev?.month ?? null,
+        change: e.total !== null ? change(e.total, e.prevTotal) : null,
+        goals: e.evaluated.map((x) => ({
+          id: x.goal.id,
+          name: x.goal.name,
+          kind: x.goal.kind,
+          measure: x.goal.measure,
+          classes: x.goal.classes as AssetClass[],
+          currency: x.goal.currency,
+          amount: x.goal.amount,
+          evaluation: x.evaluation,
+          realign: x.realign,
+          lesson: x.lesson,
+        })),
+        newHoldings: e.newHoldings,
+        moveSources: e.holdings
+          .filter((h) => e.prev?.values[h.id] !== undefined && !dec(e.prev.values[h.id]!).isZero())
+          .map((h) => ({
+            id: h.id,
+            name: h.name,
+            assetClass: h.asset_class as AssetClass,
+            platformId: h.platform_id,
+          })),
+      };
+    },
+
+    /**
+     * Freeze the month. Every broken floor needs a realign plan with a note (doc 01 §7.7);
+     * moves record where new holdings' money came from. One transaction.
+     */
+    async save(householdId: string, month: string, input: SaveInput) {
+      const e = await evaluateDraft(householdId, month, input.version);
+      const newIds = new Set(e.newHoldings.map((h) => h.id));
+      const moves = Object.entries(input.moves ?? {});
+      for (const [holdingId] of moves)
+        if (!newIds.has(holdingId))
+          throw badRequest('invalid_move', 'Only new holdings can have a money source.', {
+            holdingId,
+          });
+      try {
+        classifyMoves(
+          moves.map(([holdingId, source]) => ({
+            holdingId,
+            source,
+            baseValue: e.newHoldings.find((h) => h.id === holdingId)!.baseValue ?? '0',
+          })),
+          e.refs,
         );
+      } catch (err) {
+        throw badRequest('invalid_move', (err as Error).message);
+      }
+
+      const broken = e.evaluated.filter((x) => x.evaluation.broken);
+      const plans = new Map((input.plans ?? []).map((p) => [p.goalId, p]));
+      const missingPlans = broken.filter((x) => !plans.has(x.goal.id)).map((x) => x.goal.id);
+      if (missingPlans.length)
+        throw new AppError(400, 'realign_required', 'A floor broke: choose a realign plan first.', {
+          goalIds: missingPlans,
+        });
+      for (const p of plans.values()) {
+        const x = broken.find((b) => b.goal.id === p.goalId);
+        if (!x)
+          throw badRequest('plan_not_needed', 'This goal is not below its floor.', {
+            goalId: p.goalId,
+          });
+        if (p.note.trim().length < 3)
+          throw badRequest('note_required', 'Write a short note about what happened.', {
+            goalId: p.goalId,
+          });
       }
       const now = nowIso();
-      const r = await db
-        .updateTable('checkins')
-        .set({ status: 'saved', saved_at: now, updated_at: now, version: version + 1 })
-        .where('id', '=', snap.id)
-        .where('version', '=', version)
-        .executeTakeFirst();
-      if (Number(r.numUpdatedRows) !== 1) throw conflict();
-      return { month, status: 'saved' as const, version: version + 1 };
+      const display = await displayCurrencies(db, householdId);
+      const cached = await prices.cachedRates();
+      // Also freeze display currencies (when known) so old months show the same in every currency.
+      const extra: Record<string, string> = {};
+      for (const u of [e.base, ...display])
+        if (u !== 'USD' && !e.snap.rates[u] && cached[u]) extra[u] = cached[u]!;
+
+      await db.transaction().execute(async (trx) => {
+        const r = await trx
+          .updateTable('checkins')
+          .set({ status: 'saved', saved_at: now, updated_at: now, version: input.version + 1 })
+          .where('id', '=', e.snap.id)
+          .where('version', '=', input.version)
+          .executeTakeFirst();
+        if (Number(r.numUpdatedRows) !== 1) throw conflict();
+        const common = {
+          checkin_id: e.snap.id,
+          household_id: householdId,
+          created_at: now,
+          updated_at: now,
+        };
+        const extras = Object.entries(mergeRates(extra));
+        if (extras.length)
+          await trx
+            .insertInto('checkin_rates')
+            .values(
+              extras.map(([unit, usd_per_unit]) => ({
+                ...common,
+                unit,
+                usd_per_unit,
+                source: 'provider' as const,
+              })),
+            )
+            .execute();
+        if (moves.length) {
+          await trx
+            .insertInto('checkin_moves')
+            .values(
+              moves.map(([holding_id, source]) => ({
+                ...common,
+                id: newId(),
+                holding_id,
+                source,
+                amount: e.snap.values[holding_id]!,
+              })),
+            )
+            .execute();
+        }
+        for (const x of broken) {
+          const p = plans.get(x.goal.id)!;
+          const ro =
+            p.months && p.months !== x.realign!.save.months
+              ? realignOptions({
+                  goal: x.spec,
+                  current: x.evaluation.current,
+                  holdings: e.refs,
+                  values: e.snap.values,
+                  rates: e.snap.rates,
+                  base: e.base,
+                  month,
+                  months: p.months,
+                })
+              : x.realign!;
+          const details =
+            p.option === 'move'
+              ? { amount: ro.move.amount, unit: x.evaluation.unit, holdingId: ro.move.holdingId }
+              : p.option === 'save'
+                ? {
+                    perMonth: ro.save.perMonth,
+                    unit: x.evaluation.unit,
+                    months: ro.save.months,
+                    backBy: ro.save.backBy,
+                  }
+                : { newAmount: ro.lower.newAmount, unit: x.evaluation.unit };
+          await trx
+            .insertInto('goal_plans')
+            .values({
+              id: newId(),
+              goal_id: x.goal.id,
+              household_id: householdId,
+              month,
+              option: p.option,
+              months: p.option === 'save' ? ro.save.months : null,
+              text: JSON.stringify(details),
+              resolved_at: null,
+              created_at: now,
+              updated_at: now,
+            })
+            .execute();
+          await insertNote(trx, householdId, {
+            goalId: x.goal.id,
+            month,
+            kind: 'lesson',
+            text: p.note.trim(),
+          });
+          if (p.option === 'lower') {
+            await trx
+              .updateTable('goals')
+              .set({ amount: ro.lower.newAmount, updated_at: now, version: x.goal.version + 1 })
+              .where('id', '=', x.goal.id)
+              .execute();
+            await trx
+              .insertInto('goal_history')
+              .values({
+                id: newId(),
+                goal_id: x.goal.id,
+                household_id: householdId,
+                month,
+                field: 'amount',
+                old_value: x.goal.amount,
+                new_value: ro.lower.newAmount,
+                reason: p.note.trim(),
+                created_at: now,
+                updated_at: now,
+              })
+              .execute();
+          }
+        }
+        // Plans end once their goal is no longer broken (only for the latest month).
+        const later = await trx
+          .selectFrom('checkins')
+          .select('id')
+          .where('household_id', '=', householdId)
+          .where('status', '=', 'saved')
+          .where('month', '>', month)
+          .executeTakeFirst();
+        if (!later) {
+          const kept = e.evaluated.filter((x) => !x.evaluation.broken).map((x) => x.goal.id);
+          if (kept.length)
+            await trx
+              .updateTable('goal_plans')
+              .set({ resolved_at: now, updated_at: now })
+              .where('goal_id', 'in', kept)
+              .where('resolved_at', 'is', null)
+              .execute();
+        }
+      });
+      return { month, status: 'saved' as const, version: input.version + 1 };
     },
   };
 }

@@ -1087,6 +1087,14 @@ export interface paths {
                             cachedRates: {
                                 [key: string]: string;
                             };
+                            origin: "live" | "backfilled" | "imported";
+                            historyRates: {
+                                [key: string]: string;
+                            };
+                            historySources: {
+                                [key: string]: string;
+                            };
+                            availableMonths: string[];
                         };
                     };
                 };
@@ -1208,6 +1216,16 @@ export interface paths {
                 content: {
                     "application/json": {
                         version: number;
+                        moves?: {
+                            [key: string]: string;
+                        };
+                        plans?: {
+                            goalId: string;
+                            /** @enum {unknown} */
+                            option: "move" | "save" | "lower";
+                            months?: number;
+                            note: string;
+                        }[];
                     };
                 };
             };
@@ -1222,6 +1240,181 @@ export interface paths {
                             month: string;
                             status: "draft" | "saved";
                             version: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/checkins/{month}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description YYYY-MM */
+                    month: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            month: string;
+                            origin: "live" | "backfilled" | "imported";
+                            baseCurrency: string;
+                            /** @description Decimal string */
+                            total: string | null;
+                            previousMonth: string | null;
+                            change: {
+                                /** @description Decimal string */
+                                abs: string;
+                                /** @description Decimal string */
+                                pct: string | null;
+                            } | null;
+                            goals: {
+                                id: string;
+                                name: string;
+                                /** @enum {unknown} */
+                                kind: "floor" | "target";
+                                /** @enum {unknown} */
+                                measure: "classes" | "btc" | "stable_usdt";
+                                classes: ("cash" | "bonds" | "stocks" | "gold" | "stable" | "crypto" | "receivables")[];
+                                currency: string;
+                                /** @description Decimal string */
+                                amount: string;
+                                evaluation: {
+                                    /** @enum {unknown} */
+                                    status: "safe" | "below_floor" | "reached" | "in_progress" | "no_data";
+                                    unit: string;
+                                    /** @description Decimal string */
+                                    current: string;
+                                    /** @description Decimal string */
+                                    target: string;
+                                    pct: number;
+                                    ok: boolean;
+                                    broken: boolean;
+                                    /** @description Decimal string */
+                                    freeAboveFloor: string | null;
+                                    /** @description Decimal string */
+                                    shortBy: string | null;
+                                    /** @description Decimal string */
+                                    toGo: string | null;
+                                };
+                                realign: {
+                                    /** @description Decimal string */
+                                    gap: string;
+                                    move: {
+                                        /** @description Decimal string */
+                                        amount: string;
+                                        holdingId: string | null;
+                                        /** @description Decimal string */
+                                        holdingBaseValue: string | null;
+                                    };
+                                    save: {
+                                        months: number;
+                                        /** @description Decimal string */
+                                        perMonth: string;
+                                        backBy: string;
+                                    };
+                                    lower: {
+                                        /** @description Decimal string */
+                                        newAmount: string;
+                                    };
+                                } | null;
+                                lesson: {
+                                    month: string;
+                                    text: string;
+                                } | null;
+                            }[];
+                            newHoldings: {
+                                id: string;
+                                name: string;
+                                /** @enum {unknown} */
+                                assetClass: "cash" | "bonds" | "stocks" | "gold" | "stable" | "crypto" | "receivables";
+                                unit: string;
+                                /** @description Decimal string */
+                                amount: string;
+                                /** @description Decimal string */
+                                baseValue: string | null;
+                            }[];
+                            moveSources: {
+                                id: string;
+                                name: string;
+                                /** @enum {unknown} */
+                                assetClass: "cash" | "bonds" | "stocks" | "gold" | "stable" | "crypto" | "receivables";
+                                platformId: string;
+                            }[];
                         };
                     };
                 };
@@ -1337,6 +1530,18 @@ export interface paths {
                                     /** @description Decimal string */
                                     toGo: string | null;
                                 };
+                                plan: {
+                                    month: string;
+                                    /** @enum {unknown} */
+                                    option: "move" | "save" | "lower";
+                                    details: {
+                                        [key: string]: unknown;
+                                    };
+                                } | null;
+                                lesson: {
+                                    month: string;
+                                    text: string;
+                                } | null;
                             }[];
                         };
                     };
@@ -1604,6 +1809,566 @@ export interface paths {
                             rates: {
                                 [key: string]: string;
                             };
+                            inCurrencies: {
+                                code: string;
+                                /** @description Decimal string */
+                                total: string | null;
+                                /** @description Decimal string */
+                                changeAbs: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            baseCurrency: string;
+                            units: string[];
+                            rates: {
+                                unit: string;
+                                /** @description Decimal string */
+                                usdPerUnit: string;
+                                /** @description Decimal string */
+                                basePerUnit: string | null;
+                                source: string;
+                                fetchedAt: string;
+                                ageMinutes: number;
+                                manual: boolean;
+                            }[];
+                            crypto: {
+                                enabled: boolean;
+                                lastRefresh: string | null;
+                                nextAllowedAt: string | null;
+                                callsThisMonth: number;
+                                monthlyLimit: number;
+                            };
+                            fiat: {
+                                lastRefresh: string | null;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prices/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {unknown} */
+                            crypto: "refreshed" | "too_soon" | "inactive" | "disabled" | "failed" | "nothing";
+                            /** @enum {unknown} */
+                            fiat: "refreshed" | "too_soon" | "inactive" | "disabled" | "failed" | "nothing";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prices/{unit}/manual": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit: "IDR" | "USD" | "SGD" | "EUR" | "JPY" | "MYR" | "AUD" | "SAR" | "GBP" | "CNY" | "USDT" | "USDC" | "BTC" | "ETH" | "SOL" | "PAXG" | "GOLDG";
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        basePerUnit: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit: "IDR" | "USD" | "SGD" | "EUR" | "JPY" | "MYR" | "AUD" | "SAR" | "GBP" | "CNY" | "USDT" | "USDC" | "BTC" | "ETH" | "SOL" | "PAXG" | "GOLDG";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rates/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    /** @description YYYY-MM */
+                    month: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            month: string;
+                            rates: {
+                                [key: string]: string;
+                            };
+                            sources: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                goalId: string | null;
+                                goalName: string | null;
+                                month: string;
+                                /** @enum {unknown} */
+                                kind: "lesson" | "note";
+                                text: string;
+                                createdAt: string;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description YYYY-MM */
+                        month: string;
+                        text: string;
+                        goalId?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            serverName: string;
+                            baseCurrency: string;
+                            displayCurrencies: string[];
+                            version: number;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        version: number;
+                        serverName?: string;
+                        /** @enum {unknown} */
+                        baseCurrency?: "IDR" | "USD" | "SGD" | "EUR" | "JPY" | "MYR" | "AUD" | "SAR" | "GBP" | "CNY";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            serverName: string;
+                            baseCurrency: string;
+                            displayCurrencies: string[];
+                            version: number;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/display-currencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            codes: string[];
+                        };
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        codes: ("IDR" | "USD" | "SGD" | "EUR" | "JPY" | "MYR" | "AUD" | "SAR" | "GBP" | "CNY" | "USDT" | "USDC" | "BTC" | "ETH" | "SOL" | "PAXG" | "GOLDG")[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            codes: string[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/server-info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            version: string;
+                            latestRelease: string | null;
+                            /** @enum {unknown} */
+                            database: "sqlite" | "postgres";
+                            users: number;
+                            smtp: boolean;
+                            coingeckoKey: boolean;
+                            fiatRates: boolean;
+                            aiKey: boolean;
+                            timeZone: string;
                         };
                     };
                 };

@@ -130,13 +130,14 @@ describe('check-in, goals and summary', () => {
   // 1 USD = 16,500 IDR; 1 USDT = 1 USD; 1 BTC = 90,000 USD
   const rates = { IDR: '0.0000606060606060606060606060606', USDT: '1', BTC: '90000' };
 
-  it('only allows the current month in 0.1', async () => {
+  it('allows past months (backfilled) but not future ones', async () => {
     expect(
       (await api('PUT', '/checkins/2027-01/draft', { values: {}, rates: {} })).json().error.code,
     ).toBe('future_month');
-    expect(
-      (await api('PUT', '/checkins/2026-11/draft', { values: {}, rates: {} })).json().error.code,
-    ).toBe('month_not_allowed');
+    expect((await api('PUT', '/checkins/2026-11/draft', { values: {}, rates: {} })).json()).toEqual(
+      { month: '2026-11', status: 'draft', version: 1 },
+    );
+    expect((await api('GET', '/checkins/2026-11')).json().origin).toBe('backfilled');
     expect(
       (await api('PUT', '/checkins/2026-13/draft', { values: {}, rates: {} })).statusCode,
     ).toBe(400);
@@ -282,9 +283,24 @@ describe('check-in, goals and summary', () => {
       },
       rates,
     });
-    await api('POST', '/checkins/2026-12/save', { version: 1 });
+    const blocked = await api('POST', '/checkins/2026-12/save', { version: 1 });
+    expect(blocked.json().error).toMatchObject({
+      code: 'realign_required',
+      details: { goalIds: [goals.items[0].id] },
+    });
+    const saved = await api('POST', '/checkins/2026-12/save', {
+      version: 1,
+      plans: [{ goalId: goals.items[0].id, option: 'save', note: 'Paid the roof from cash.' }],
+    });
+    expect(saved.statusCode).toBe(200);
 
     goals = (await api('GET', '/goals')).json();
+    expect(goals.items[0].plan).toMatchObject({
+      month: '2026-12',
+      option: 'save',
+      details: { perMonth: '3000000', months: 3, backBy: '2027-03' },
+    });
+    expect(goals.items[0].lesson).toEqual({ month: '2026-12', text: 'Paid the roof from cash.' });
     expect(goals.latestMonth).toBe('2026-12');
     expect(goals.coach).toEqual({ kind: 'floor_broken', goalName: 'Cash floor' });
     const [cash, btc, emergency] = goals.items;

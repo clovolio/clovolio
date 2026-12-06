@@ -5,10 +5,13 @@ import {
   MissingRateError,
   allocation,
   change,
+  convert,
   currentMonth,
   isDue,
+  mergeRates,
   snapshotTotals,
 } from '@clovolio/core';
+import { displayCurrencies } from '../settings/repo.ts';
 import { Decimal } from '../../lib/schemas.ts';
 import { requireAuth, userOf } from '../../plugins/guards.ts';
 import { findHousehold } from '../auth/repo.ts';
@@ -38,6 +41,9 @@ export async function summaryRoutes(app: FastifyInstance): Promise<void> {
             lifeEventsTotal: Decimal,
             lifeEventsCount: Type.Integer(),
             rates: Type.Record(Type.String(), Decimal),
+            inCurrencies: Type.Array(
+              Type.Object({ code: Type.String(), total: NullDecimal, changeAbs: NullDecimal }),
+            ),
           }),
         },
       },
@@ -46,10 +52,12 @@ export async function summaryRoutes(app: FastifyInstance): Promise<void> {
     async (req) => {
       const { db, clock, config } = app.clovolio;
       const hh = userOf(req).householdId;
-      const [house, holdings, saved] = await Promise.all([
+      const [house, holdings, saved, display, cached] = await Promise.all([
         findHousehold(db, hh),
         listHoldings(db, hh),
         latestSaved(db, hh, 2),
+        displayCurrencies(db, hh),
+        app.clovolio.prices.cachedRates(),
       ]);
       const base = house.base_currency;
       const now = currentMonth(clock.now(), config.tz);
@@ -71,17 +79,34 @@ export async function summaryRoutes(app: FastifyInstance): Promise<void> {
       };
       const cur = totals(0);
       const prev = totals(1);
+      const chg = cur && prev ? change(cur.total, prev.total) : null;
+      // Frozen month rates first; the price cache fills display currencies the month did not freeze.
+      const rates = mergeRates(cached, saved[0]?.rates);
+      const inCode = (v: string | null | undefined, code: string) => {
+        if (v === null || v === undefined) return null;
+        try {
+          return convert(v, base, code, rates);
+        } catch (e) {
+          if (e instanceof MissingRateError) return null;
+          throw e;
+        }
+      };
       return {
         baseCurrency: base,
         currentMonth: now,
         latestMonth: saved[0]?.month ?? null,
         due: isDue(saved[0]?.month ?? null, now),
         total: cur?.total ?? null,
-        change: cur && prev ? change(cur.total, prev.total) : null,
+        change: chg,
         allocation: cur ? allocation(cur.byClass) : [],
         lifeEventsTotal: '0',
         lifeEventsCount: 0,
         rates: saved[0]?.rates ?? {},
+        inCurrencies: [base, ...display].map((code) => ({
+          code,
+          total: inCode(cur?.total, code),
+          changeAbs: inCode(chg?.abs, code),
+        })),
       };
     },
   );
