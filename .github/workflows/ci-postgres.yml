@@ -1,6 +1,9 @@
-# Postgres integration tests: weekly and on demand until 0.9 (doc 06 §14, 07 ARCH-2).
+# Postgres integration tests on every pull request from 0.9 (doc 06 §14, 07 ARCH-2), plus weekly.
 name: CI Postgres
 on:
+  pull_request:
+  push:
+    branches: [main, phase-1]
   schedule:
     - cron: '0 2 * * 1'
   workflow_dispatch:

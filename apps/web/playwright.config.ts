@@ -1,7 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // Locally you can reuse an installed browser: PW_CHANNEL=msedge (or chrome) pnpm test:e2e.
+// The nightly workflow also runs WebKit: PW_BROWSER=webkit.
 const channel = process.env.PW_CHANNEL;
+const webkit = process.env.PW_BROWSER === 'webkit';
 
 export default defineConfig({
   testDir: './tests',
@@ -18,7 +20,7 @@ export default defineConfig({
     {
       name: 'desktop',
       use: {
-        ...devices['Desktop Chrome'],
+        ...(webkit ? devices['Desktop Safari'] : devices['Desktop Chrome']),
         viewport: { width: 1280, height: 900 },
         ...(channel ? { channel } : {}),
       },
@@ -26,7 +28,7 @@ export default defineConfig({
     {
       name: 'phone',
       use: {
-        ...devices['Pixel 7'],
+        ...(webkit ? devices['iPhone 14'] : devices['Pixel 7']),
         viewport: { width: 390, height: 844 },
         ...(channel ? { channel } : {}),
       },

@@ -22,9 +22,12 @@
     "gen:api": "pnpm --filter @clovolio/server run gen:openapi && pnpm --filter @clovolio/web run gen:api && prettier --write apps/server/openapi.json apps/web/src/lib/api/schema.d.ts",
     "db:migrate": "pnpm --filter @clovolio/server run cli migrate",
     "db:migration:new": "node scripts/new-migration.mjs",
-    "prepare": "husky || true"
+    "prepare": "husky || true",
+    "changeset": "changeset",
+    "release:version": "changeset version"
   },
   "devDependencies": {
+    "@changesets/cli": "3.1.0",
     "@clovolio/config": "workspace:*",
     "@types/node": "^24.19.4",
     "eslint": "^10.16.0",
