@@ -4,13 +4,14 @@ import qrcode from 'qrcode-generator';
 import { newId, nowIso } from '@clovolio/db';
 import { AppError, badRequest, unauthorized } from '../../lib/errors.ts';
 import { verifyPassword } from '../../lib/password.ts';
+import { sql } from 'kysely';
 import { hashToken, newToken } from '../../lib/tokens.ts';
 import {
   decryptSecret,
   encryptSecret,
+  hashRecoveryCode,
   newRecoveryCodes,
   newTotpSecret,
-  normalizeRecoveryCode,
   otpauthUri,
   verifyTotp,
 } from '../../lib/totp.ts';
@@ -42,14 +43,37 @@ export function totpService(app: FastifyInstance) {
   }
   const kvDel = (key: string) => db.deleteFrom('kv').where('key', '=', key).execute();
 
-  /** A code is good once: the same time step cannot be replayed. */
+  /** A code is good once: the same time step cannot be replayed, even by parallel requests. */
   async function useTotp(userId: string, secretEnc: string, code: string) {
     const step = verifyTotp(decryptSecret(secretEnc, secretKey), code, clock.now());
     if (step === null) return false;
-    const last = await kvGet<number>(`totp.step.${userId}`);
-    if (last !== null && step <= last) return false;
-    await kvPut(`totp.step.${userId}`, step);
-    return true;
+    const key = `totp.step.${userId}`;
+    const now = nowIso();
+    const ins = await db
+      .insertInto('kv')
+      .values({ key, value: String(step), updated_at: now })
+      .onConflict((oc) => oc.column('key').doNothing())
+      .executeTakeFirst();
+    if (Number(ins.numInsertedOrUpdatedRows ?? 0) > 0) return true; // not money
+    // One conditional write: only a later step than the last one used wins.
+    const upd = await db
+      .updateTable('kv')
+      .set({ value: String(step), updated_at: now })
+      .where('key', '=', key)
+      .where(sql<boolean>`cast(value as integer) < ${step}`)
+      .executeTakeFirst();
+    return Number(upd.numUpdatedRows) > 0; // not money
+  }
+
+  /** Count an attempt on a ticket atomically; false once the budget is used. */
+  async function spendTry(ticketHash: string) {
+    const r = await db
+      .updateTable('kv')
+      .set({ value: sql`cast(cast(value as integer) + 1 as text)`, updated_at: nowIso() })
+      .where('key', '=', `totp.tries.${ticketHash}`)
+      .where(sql<boolean>`cast(value as integer) < ${TICKET_TRIES}`)
+      .executeTakeFirst();
+    return Number(r.numUpdatedRows) > 0; // not money
   }
 
   async function useRecoveryCode(userId: string, code: string) {
@@ -57,7 +81,7 @@ export function totpService(app: FastifyInstance) {
       .updateTable('recovery_codes')
       .set({ used_at: nowIso() })
       .where('user_id', '=', userId)
-      .where('code_hash', '=', hashToken(normalizeRecoveryCode(code)))
+      .where('code_hash', '=', hashRecoveryCode(code, secretKey))
       .where('used_at', 'is', null)
       .executeTakeFirst();
     return Number(r.numUpdatedRows) > 0; // not money
@@ -122,7 +146,7 @@ export function totpService(app: FastifyInstance) {
             codes.map((c) => ({
               id: newId(),
               user_id: userId,
-              code_hash: hashToken(c),
+              code_hash: hashRecoveryCode(c, secretKey),
               used_at: null,
               created_at: now,
             })),
@@ -161,19 +185,24 @@ export function totpService(app: FastifyInstance) {
         userId,
         remember,
         expires: clock.now().getTime() + TICKET_MS,
-        tries: 0,
       });
+      await kvPut(`totp.tries.${hashToken(t)}`, 0);
       return t;
     },
 
     /** Second step: a TOTP code or a recovery code. Returns the user id and "remember". */
     async secondStep(ticket: string, code: string) {
-      const key = `totp.ticket.${hashToken(ticket)}`;
-      const t = await kvGet<{ userId: string; remember: boolean; expires: number; tries: number }>(
-        key,
-      );
-      if (!t || t.expires < clock.now().getTime() || t.tries >= TICKET_TRIES) {
-        if (t) await kvDel(key);
+      const h = hashToken(ticket);
+      const key = `totp.ticket.${h}`;
+      const t = await kvGet<{ userId: string; remember: boolean; expires: number }>(key);
+      const forget = () => Promise.all([kvDel(key), kvDel(`totp.tries.${h}`)]);
+      if (!t || t.expires < clock.now().getTime()) {
+        if (t) await forget();
+        throw new AppError(401, 'login_expired', 'Log in again: this step expired.');
+      }
+      // Every attempt is counted before the code is checked (at most 5 per ticket).
+      if (!(await spendTry(h))) {
+        await forget();
         throw new AppError(401, 'login_expired', 'Log in again: this step expired.');
       }
       const u = await repo.findUserById(db, t.userId);
@@ -183,11 +212,10 @@ export function totpService(app: FastifyInstance) {
         ? await useTotp(u.id, u.totp_secret_enc, code)
         : await useRecoveryCode(u.id, code);
       if (!ok) {
-        await kvPut(key, { ...t, tries: t.tries + 1 });
         await audit({ householdId: u.household_id, userId: u.id, action: 'login.totp_failed' });
         throw badCode();
       }
-      await kvDel(key);
+      await forget();
       if (!/^\s*[\d\s]+$/.test(code))
         await audit({ householdId: u.household_id, userId: u.id, action: 'login.recovery_code' });
       return { userId: u.id, remember: t.remember };

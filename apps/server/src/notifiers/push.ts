@@ -43,6 +43,25 @@ export async function vapidKeys(db: Kysely<Database>) {
   return JSON.parse(stored.value) as { publicKey: string; privateKey: string };
 }
 
+/** Push services of Chrome/Edge/Android, Firefox, Windows and Safari. */
+const PUSH_HOSTS = [
+  /^fcm\.googleapis\.com$/,
+  /^android\.googleapis\.com$/,
+  /(^|\.)push\.services\.mozilla\.com$/,
+  /\.notify\.windows\.com$/,
+  /(^|\.)push\.apple\.com$/,
+];
+
+export function isPushEndpoint(endpoint: string): boolean {
+  let u: URL;
+  try {
+    u = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  return u.protocol === 'https:' && !u.port && PUSH_HOSTS.some((r) => r.test(u.hostname));
+}
+
 export async function saveSubscription(
   db: Kysely<Database>,
   userId: string,
@@ -83,6 +102,7 @@ export function pushNotifier(
       };
       const payload = JSON.stringify({ title: n.subject, body: n.text.split('\n')[0], url: n.url });
       for (const s of subs) {
+        if (!isPushEndpoint(s.endpoint)) continue;
         try {
           await send({ endpoint: s.endpoint, keys: JSON.parse(s.keys) }, payload, vapid);
         } catch (e) {

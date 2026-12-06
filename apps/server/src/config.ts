@@ -15,7 +15,8 @@ export interface Config {
   host: string;
   port: number;
   sessionSecret: string;
-  trustProxy: boolean;
+  /** false, a hop count, or trusted proxy addresses/CIDRs; never 'trust every hop'. */
+  trustProxy: false | number | string;
   /** Per-IP ceiling for /api requests per minute (login has its own stricter limit). */
   rateLimitPerMinute: number;
   tz: string;
@@ -53,6 +54,17 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   };
   const bool = (k: string) => TRUE.has((env[k] ?? '').trim().toLowerCase());
 
+  // "true" means one proxy in front (Caddy, Nginx, Traefik): the client address is the last
+  // X-Forwarded-For entry that proxy added. Trusting every hop would let clients pick their IP.
+  const tpRaw = (str('TRUST_PROXY') ?? 'false').trim();
+  let trustProxy: false | number | string = false;
+  if (TRUE.has(tpRaw.toLowerCase())) trustProxy = 1;
+  else if (/^\d+$/.test(tpRaw))
+    trustProxy = Number.parseInt(tpRaw, 10); // not money
+  else if (!['false', '0', 'no', 'off', ''].includes(tpRaw.toLowerCase())) {
+    if (/^[\w.:/,\s-]+$/.test(tpRaw)) trustProxy = tpRaw;
+    else problems.push('TRUST_PROXY must be true, false, a hop count, or proxy addresses');
+  }
   const databaseUrl = str('DATABASE_URL') ?? 'file:/data/clovolio.db';
   try {
     parseDatabaseUrl(databaseUrl);
@@ -106,7 +118,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     host: str('HOST') ?? '0.0.0.0',
     port,
     sessionSecret,
-    trustProxy: bool('TRUST_PROXY'),
+    trustProxy,
     rateLimitPerMinute,
     tz,
     coingeckoApiKey: str('COINGECKO_API_KEY'),

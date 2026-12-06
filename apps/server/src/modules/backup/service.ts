@@ -22,6 +22,7 @@ import {
 import type { Database } from '@clovolio/db';
 import { AppError, badRequest } from '../../lib/errors.ts';
 import {
+  BadEnvelopeError,
   WrongPassphraseError,
   decryptBackup,
   encryptBackup,
@@ -118,6 +119,8 @@ export function backupService(app: FastifyInstance) {
       try {
         parsed = JSON.parse(await decryptBackup(parsed, passphrase));
       } catch (e) {
+        if (e instanceof BadEnvelopeError)
+          throw badRequest('not_a_backup', 'This is not a Clovolio backup file.');
         if (e instanceof WrongPassphraseError)
           throw badRequest(
             'wrong_passphrase',

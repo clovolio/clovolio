@@ -147,6 +147,8 @@ describe('validateBackup', () => {
     expect(errs(null)).toEqual(['not_a_backup']);
     expect(errs({ ...file(sample()), format: 'other' })).toEqual(['not_a_backup']);
     expect(errs({ ...file(sample()), version: 2 })).toEqual(['unsupported_version']);
+    expect(errs({ ...file(sample()), baseCurrency: 'ZZZ' })).toEqual(['bad_value']);
+    expect(errs({ ...file(sample()), baseCurrency: undefined })).toEqual(['bad_value']);
     const missing = sample() as Record<string, unknown>;
     delete missing.holdings;
     expect(errs(file(missing as BackupData))).toEqual(['missing_table']);

@@ -3,7 +3,8 @@ import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import { Type } from 'typebox';
 import { Ok } from '../../lib/schemas.ts';
 import { requireAuth, requireOwner, userOf } from '../../plugins/guards.ts';
-import { saveSubscription, vapidKeys } from '../../notifiers/push.ts';
+import { isPushEndpoint, saveSubscription, vapidKeys } from '../../notifiers/push.ts';
+import { badRequest } from '../../lib/errors.ts';
 import { getSetting, putSetting } from '../settings/repo.ts';
 import { REMINDER_DEFAULTS } from './service.ts';
 
@@ -60,6 +61,8 @@ export async function reminderRoutes(app: FastifyInstance): Promise<void> {
       config: { rateLimit: { max: 20, timeWindow: '1 hour' } },
     },
     async (req) => {
+      if (!isPushEndpoint(req.body.endpoint))
+        throw badRequest('invalid_push_endpoint', 'This is not a browser push service address.');
       await saveSubscription(db, userOf(req).id, req.body);
       return { ok: true as const };
     },

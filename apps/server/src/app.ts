@@ -106,14 +106,36 @@ export const REDACT_PATHS = [
   'config.*',
 ];
 
+/** Request log serializer: invite tokens in paths are replaced (they grant an account). */
+export const redactUrl = (url: unknown) =>
+  typeof url === 'string' ? url.replace(/(\/invites?\/)[^/?#]+/g, '$1[redacted]') : url;
+export const LOG_SERIALIZERS = {
+  req(req: { method?: string; url?: unknown; ip?: string; hostname?: string }) {
+    return {
+      method: req.method,
+      url: redactUrl(req.url),
+      hostname: req.hostname,
+      remoteAddress: req.ip,
+    };
+  },
+};
+
 export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> {
   const { config } = opts;
   const app = Fastify({
     logger: opts.logger ?? {
       level: config.logLevel,
       redact: { paths: REDACT_PATHS, censor: '[redacted]' },
+      serializers: LOG_SERIALIZERS,
     },
-    trustProxy: config.trustProxy,
+    // A hop count trusts only that many proxies nearest the server (proxy-addr hop index).
+    trustProxy:
+      typeof config.trustProxy === 'number'
+        ? (
+            (n: number) => (_addr: string, hop: number) =>
+              hop < n
+          )(config.trustProxy)
+        : config.trustProxy,
     bodyLimit: 1024 * 1024,
   })
     .withTypeProvider<TypeBoxTypeProvider>()

@@ -50,6 +50,7 @@ export async function makeApp(
       level: 'info',
       stream,
       redact: { paths: (await import('../src/app.ts')).REDACT_PATHS, censor: '[redacted]' },
+      serializers: (await import('../src/app.ts')).LOG_SERIALIZERS,
     },
   });
   await app.ready();

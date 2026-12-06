@@ -109,4 +109,13 @@ export function newRecoveryCodes(): string[] {
   return [...set];
 }
 
+/** Recovery codes are short, so they are hashed with a key from SESSION_SECRET (not plain SHA-256). */
+export const hashRecoveryCode = (code: string, sessionSecret: string): string =>
+  createHmac(
+    'sha256',
+    Buffer.from(hkdfSync('sha256', sessionSecret, 'clovolio', 'recovery-code-v1', 32)),
+  )
+    .update(normalizeRecoveryCode(code))
+    .digest('hex');
+
 export const normalizeRecoveryCode = (c: string) => c.trim().toLowerCase().replace(/\s/g, '');

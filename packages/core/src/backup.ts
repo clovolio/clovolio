@@ -5,6 +5,7 @@
  */
 import { isDecimalString } from './money.ts';
 import { isMonth } from './months.ts';
+import { fiatUnits } from './units.ts';
 
 export const BACKUP_FORMAT = 'clovolio-backup';
 export const BACKUP_VERSION = 1;
@@ -192,6 +193,8 @@ export function validateBackup(
     return { ok: false, errors: [{ code: 'not_a_backup' }] };
   const f = input as Row;
   if (f.version !== BACKUP_VERSION) return { ok: false, errors: [{ code: 'unsupported_version' }] };
+  if (typeof f.baseCurrency !== 'string' || !fiatUnits().includes(f.baseCurrency))
+    return { ok: false, errors: [{ code: 'bad_value', field: 'baseCurrency' }] };
   const data = (f.data ?? {}) as Record<string, unknown>;
   const errors: BackupError[] = [];
   for (const t of BACKUP_TABLES)

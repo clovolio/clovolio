@@ -116,7 +116,10 @@ describe('reminders', () => {
     const key = (await api('GET', '/push/key')).json().publicKey;
     expect(key).toMatch(/^[\w-]{80,}$/);
     expect((await api('GET', '/push/key')).json().publicKey).toBe(key);
-    const sub = { endpoint: 'https://push.example.com/abc', keys: { p256dh: 'p', auth: 'a' } };
+    const sub = {
+      endpoint: 'https://fcm.googleapis.com/fcm/send/abc',
+      keys: { p256dh: 'p', auth: 'a' },
+    };
     expect(
       (await api('POST', '/push/subscriptions', { ...sub, endpoint: 'http://insecure' }))
         .statusCode,

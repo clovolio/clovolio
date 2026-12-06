@@ -48,7 +48,36 @@ export async function encryptBackup(plain: string, passphrase: string): Promise<
 
 export class WrongPassphraseError extends Error {}
 
+/** A file whose header does not match what Clovolio writes (edited or not a backup). */
+export class BadEnvelopeError extends Error {}
+
+const b64len = (s: unknown) => (typeof s === 'string' ? Buffer.from(s, 'base64').length : -1);
+
+/** Refuse edited headers before deriving a key: huge Argon2 costs would exhaust the server. */
+function checkEnvelope(env: Envelope) {
+  const k = env.kdf as Partial<Envelope['kdf']> | undefined;
+  const c = env.cipher as Partial<Envelope['cipher']> | undefined;
+  const ok =
+    k?.alg === 'argon2id' &&
+    Number.isInteger(k.m) &&
+    k.m! >= 8 * (k.p ?? 1) &&
+    k.m! <= 65536 &&
+    Number.isInteger(k.t) &&
+    k.t! >= 1 &&
+    k.t! <= 4 &&
+    Number.isInteger(k.p) &&
+    k.p! >= 1 &&
+    k.p! <= 4 &&
+    b64len(k.salt) === 16 &&
+    c?.alg === 'aes-256-gcm' &&
+    b64len(c.iv) === 12 &&
+    b64len(c.tag) === 16 &&
+    typeof env.data === 'string';
+  if (!ok) throw new BadEnvelopeError('Unexpected backup header');
+}
+
 export async function decryptBackup(env: Envelope, passphrase: string): Promise<string> {
+  checkEnvelope(env);
   const k = await key(passphrase, Buffer.from(env.kdf.salt, 'base64'), env.kdf);
   const d = createDecipheriv('aes-256-gcm', k, Buffer.from(env.cipher.iv, 'base64'));
   d.setAuthTag(Buffer.from(env.cipher.tag, 'base64'));

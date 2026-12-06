@@ -39,7 +39,7 @@ Set these in `.env`, then restart:
 
 ```sh
 ROOT_URL=https://money.example.com   # the address people type; used in emails and links
-TRUST_PROXY=true                     # the proxy below sets X-Forwarded-For
+TRUST_PROXY=true                     # one proxy in front; use a number for a chain of proxies
 ```
 
 With an `https://` `ROOT_URL`, cookies are marked `Secure` and HSTS is sent.

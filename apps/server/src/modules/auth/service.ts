@@ -13,15 +13,19 @@ import * as repo from './repo.ts';
 
 export const INVALID_LOGIN = 'Email or password is not right.';
 
+/** Per account across all addresses: 20 failures in 15 minutes pause logins for that email. */
+const perEmail = new LoginLimiter(20);
+
 export function authService(app: FastifyInstance, limiter = new LoginLimiter()) {
   const { db, clock, audit } = app.clovolio;
 
   return {
     /** Same error for unknown email and wrong password; failed tries are rate limited. */
     async login(email: string, password: string, ip: string) {
-      const key = `${ip}|${email.trim().toLowerCase()}`;
+      const mail = email.trim().toLowerCase();
+      const key = `${ip}|${mail}`;
       const now = clock.now().getTime();
-      if (limiter.blocked(key, now)) {
+      if (limiter.blocked(key, now) || perEmail.blocked(mail, now)) {
         throw new AppError(
           429,
           'too_many_attempts',
@@ -34,6 +38,7 @@ export function authService(app: FastifyInstance, limiter = new LoginLimiter()) 
         : (await verifyPassword(await dummyHash(), password), false);
       if (!user || !ok) {
         limiter.fail(key, now);
+        perEmail.fail(mail, now);
         await audit({
           householdId: user?.household_id ?? null,
           userId: user?.id ?? null,
@@ -43,6 +48,7 @@ export function authService(app: FastifyInstance, limiter = new LoginLimiter()) 
         throw new AppError(401, 'invalid_credentials', INVALID_LOGIN);
       }
       limiter.clear(key);
+      perEmail.clear(mail);
       if (needsRehash(user.password_params)) {
         const h = await hashPassword(password);
         await repo.updatePassword(db, user.id, h.hash, h.params, nowIso());
