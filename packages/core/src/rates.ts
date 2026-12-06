@@ -67,3 +67,25 @@ export function requiredRateUnits(unitsInUse: readonly string[], base: string): 
   units.delete('USD');
   return [...units].sort();
 }
+
+/** Grams in one troy ounce (PAXG is 1 troy oz of gold). */
+export const GRAMS_PER_TROY_OUNCE = '31.1034768';
+
+/** usd_per_unit of GOLDG (1 g of gold) from the PAXG price (doc 01 §7.4). */
+export function goldGramFromPaxg(usdPerPaxg: DecimalString): DecimalString {
+  return toDecimalString(
+    dec(usdPerPaxg).dividedBy(dec(GRAMS_PER_TROY_OUNCE)).toDecimalPlaces(CONVERT_PLACES),
+  );
+}
+
+/** Merge rate layers (e.g. cache, then history, then manual); later layers win; blanks are skipped. */
+export function mergeRates(
+  ...layers: (Readonly<Record<string, DecimalString>> | undefined)[]
+): Record<string, DecimalString> {
+  const out: Record<string, DecimalString> = {};
+  for (const layer of layers) {
+    if (!layer) continue;
+    for (const [k, v] of Object.entries(layer)) if (v) out[k] = v;
+  }
+  return out;
+}

@@ -85,3 +85,18 @@ describe('pivot precision', () => {
     expect(convert('0.12345678', 'BTC', 'IDR', { ...r, BTC: '90000' })).toBe('183333318.3');
   });
 });
+
+describe('gold and rate layers', () => {
+  it('derives gold per gram from PAXG (1 troy oz)', async () => {
+    const { goldGramFromPaxg } = await import('../src/rates.ts');
+    expect(goldGramFromPaxg('3110.34768')).toBe('100');
+  });
+  it('merges rate layers, later layers win, empty values ignored', async () => {
+    const { mergeRates } = await import('../src/rates.ts');
+    expect(mergeRates({ A: '1', B: '2' }, { B: '3', C: '' }, undefined, { D: '4' })).toEqual({
+      A: '1',
+      B: '3',
+      D: '4',
+    });
+  });
+});
