@@ -216,6 +216,12 @@ export interface AuditLogTable {
   created_at: string;
 }
 
+export interface AiSummariesTable extends Domain {
+  month: string;
+  language: string;
+  text: string;
+}
+
 export interface KvTable {
   key: string;
   value: string;
@@ -247,5 +253,6 @@ export interface Database {
   price_cache: PriceCacheTable;
   push_subscriptions: PushSubscriptionsTable;
   audit_log: AuditLogTable;
+  ai_summaries: AiSummariesTable;
   kv: KvTable;
 }

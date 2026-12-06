@@ -190,6 +190,8 @@ export function backupService(app: FastifyInstance) {
         const t = trx as unknown as Kysely<any>;
         const withHh = (r: Row) => ({ ...r, household_id: householdId });
         if (mode === 'replace') {
+          // Summaries describe the old data; they are not in backups.
+          await t.deleteFrom('ai_summaries').where('household_id', '=', householdId).execute();
           for (const table of [...INSERT_ORDER].reverse())
             await t.deleteFrom(table).where('household_id', '=', householdId).execute();
           for (const table of INSERT_ORDER) {

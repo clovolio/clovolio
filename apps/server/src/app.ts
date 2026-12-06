@@ -38,6 +38,7 @@ import { buyRoutes } from './modules/buys/routes.ts';
 import { backupRoutes } from './modules/backup/routes.ts';
 import { userRoutes } from './modules/users/routes.ts';
 import { reminderRoutes } from './modules/reminders/routes.ts';
+import { aiRoutes } from './modules/ai/routes.ts';
 import { registerErrorHandling, registerNotFound } from './plugins/errors.ts';
 import { securityPlugin } from './plugins/security.ts';
 import { sessionPlugin } from './plugins/session.ts';
@@ -155,6 +156,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     clock: opts.clock ?? systemClock,
     ext,
     audit: makeAudit(db.db),
+    fetch: opts.fetch ?? globalThis.fetch,
     mailer,
     async notify(n) {
       for (const nf of ext.notifiers) {
@@ -213,6 +215,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await backupRoutes(api);
       await userRoutes(api);
       await reminderRoutes(api);
+      await aiRoutes(api);
       for (const p of ctx.ext.authProviders)
         if (p.register)
           await api.register(async (a) => p.register!(a), { prefix: `/auth/${p.id}` });

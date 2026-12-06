@@ -12,6 +12,7 @@
   import BackupCard from '../lib/features/BackupCard.svelte';
   import RemindersCard from '../lib/features/RemindersCard.svelte';
   import TwoStepCard from '../lib/features/TwoStepCard.svelte';
+  import AiCard from '../lib/features/AiCard.svelte';
   import { api, unwrap } from '../lib/api/client.ts';
   import type { ServerInfo, Settings } from '../lib/api/types.ts';
   import { app } from '../lib/stores/app.svelte.ts';
@@ -151,6 +152,7 @@
     </Card>
   </div>
   <RemindersCard />
+  {#if app.isOwner && app.features.ai}<AiCard />{/if}
   {#if app.isOwner}<BackupCard />{/if}
   <Slot name="settings.sections" />
 </section>

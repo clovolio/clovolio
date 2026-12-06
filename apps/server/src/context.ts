@@ -24,6 +24,8 @@ export interface AppContext {
   clock: Clock;
   ext: Extensions;
   prices: PriceService;
+  /** fetch for outbound calls (AI provider); tests inject a fake. */
+  fetch: typeof fetch;
   /** SMTP mailer when SMTP_URL is set. */
   mailer: Mailer | null;
   /** Send through every enabled notifier (email, push, downstream ones); failures are logged. */

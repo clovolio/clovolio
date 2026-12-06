@@ -564,5 +564,18 @@
   "err_invalid_code": "This code is not right. Try the newest one.",
   "err_login_expired": "This step expired. Log in again.",
   "err_totp_setup_expired": "The setup expired. Start again.",
-  "err_totp_already_on": "Two-step login is already on."
+  "err_totp_already_on": "Two-step login is already on.",
+  "ai_title": "AI monthly summary",
+  "ai_sub": "Uses the AI key set on your server. Only totals by class and goal states are sent, never platform or holding names.",
+  "ai_enable": "Write a summary after each check-in",
+  "ai_include_notes": "Include my month notes and lessons",
+  "ai_preview": "Exactly what is sent for {month}",
+  "ai_preview_none": "Save a check-in to see what would be sent.",
+  "ai_write": "Write summary",
+  "ai_rewrite": "Write again",
+  "ai_card_title": "{month} in a few sentences",
+  "ai_card_empty": "No summary for this month yet.",
+  "err_ai_off": "Turn on AI summaries in Settings first.",
+  "err_ai_failed": "The AI provider did not answer. Try again later.",
+  "err_feature_off": "This is not set up on this server."
 }

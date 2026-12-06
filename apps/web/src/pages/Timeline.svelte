@@ -9,6 +9,7 @@
   import PageError from '../lib/ui/PageError.svelte';
   import Skeleton from '../lib/ui/Skeleton.svelte';
   import TimelineChart from '../lib/features/TimelineChart.svelte';
+  import AiSummary from '../lib/features/AiSummary.svelte';
   import { api, unwrap } from '../lib/api/client.ts';
   import type { UnitCode } from '../lib/api/types.ts';
   import { Loader } from '../lib/loader.svelte.ts';
@@ -103,6 +104,9 @@
   {:else}
     {#if data.data.tl.bars.length}
       <Card class="chart"><TimelineChart data={data.data.tl} /></Card>
+      {#if app.isOwner && app.features.ai && app.summary?.latestMonth}
+        <AiSummary month={app.summary.latestMonth} />
+      {/if}
     {:else}
       <EmptyState title={m.timeline_empty_title()} text={m.timeline_empty_text()} />
     {/if}

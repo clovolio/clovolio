@@ -564,5 +564,18 @@
   "err_invalid_code": "Kode ini salah. Coba kode yang terbaru.",
   "err_login_expired": "Langkah ini sudah kedaluwarsa. Masuk lagi.",
   "err_totp_setup_expired": "Pengaturan sudah kedaluwarsa. Mulai lagi.",
-  "err_totp_already_on": "Login dua langkah sudah aktif."
+  "err_totp_already_on": "Login dua langkah sudah aktif.",
+  "ai_title": "Ringkasan bulanan AI",
+  "ai_sub": "Memakai kunci AI yang dipasang di servermu. Hanya total per kelas dan status tujuan yang dikirim, tidak pernah nama platform atau aset.",
+  "ai_enable": "Tulis ringkasan setelah tiap check-in",
+  "ai_include_notes": "Sertakan catatan bulan dan pelajaranku",
+  "ai_preview": "Persis yang dikirim untuk {month}",
+  "ai_preview_none": "Simpan check-in dulu untuk melihat apa yang akan dikirim.",
+  "ai_write": "Tulis ringkasan",
+  "ai_rewrite": "Tulis ulang",
+  "ai_card_title": "{month} dalam beberapa kalimat",
+  "ai_card_empty": "Belum ada ringkasan untuk bulan ini.",
+  "err_ai_off": "Nyalakan ringkasan AI di Pengaturan dulu.",
+  "err_ai_failed": "Penyedia AI tidak menjawab. Coba lagi nanti.",
+  "err_feature_off": "Ini belum dipasang di server ini."
 }
