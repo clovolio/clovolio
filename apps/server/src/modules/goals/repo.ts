@@ -11,6 +11,7 @@ export async function listGoals(db: Db, householdId: string) {
     .where('archived_at', 'is', null)
     .orderBy('sort')
     .orderBy('created_at')
+    .orderBy('id')
     .execute();
   const classes = await db
     .selectFrom('goal_classes')

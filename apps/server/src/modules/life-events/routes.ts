@@ -60,6 +60,7 @@ export async function lifeEventRoutes(app: FastifyInstance): Promise<void> {
         .where('household_id', '=', userOf(req).householdId)
         .orderBy('month', 'desc')
         .orderBy('created_at', 'desc')
+        .orderBy('id', 'desc')
         .execute();
       return {
         items: rows.map((e) => ({

@@ -160,6 +160,7 @@ export async function buyRoutes(app: FastifyInstance): Promise<void> {
         .selectAll()
         .where('household_id', '=', userOf(req).householdId)
         .orderBy('created_at', 'desc')
+        .orderBy('id', 'desc')
         .limit(50)
         .execute();
       return {

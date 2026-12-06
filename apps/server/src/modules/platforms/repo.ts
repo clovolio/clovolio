@@ -10,6 +10,7 @@ export const listPlatforms = (db: Db, householdId: string) =>
     .where('household_id', '=', householdId)
     .orderBy('sort')
     .orderBy('created_at')
+    .orderBy('id')
     .execute();
 
 export const listHoldings = (db: Db, householdId: string) =>
@@ -18,6 +19,7 @@ export const listHoldings = (db: Db, householdId: string) =>
     .selectAll()
     .where('household_id', '=', householdId)
     .orderBy('created_at')
+    .orderBy('id')
     .execute();
 
 export const findPlatform = (db: Db, householdId: string, id: string) =>

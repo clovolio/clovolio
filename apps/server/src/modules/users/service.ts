@@ -59,6 +59,7 @@ export function userService(app: FastifyInstance) {
           .select(['id', 'name', 'email', 'role', 'last_login_at', 'created_at'])
           .where('household_id', '=', householdId)
           .orderBy('created_at')
+          .orderBy('id')
           .execute(),
         db
           .selectFrom('invites')
@@ -67,6 +68,7 @@ export function userService(app: FastifyInstance) {
           .where('accepted_at', 'is', null)
           .where('expires_at', '>', clock.now().toISOString())
           .orderBy('created_at')
+          .orderBy('id')
           .execute(),
       ]);
       return {

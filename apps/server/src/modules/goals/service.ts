@@ -256,6 +256,7 @@ export function goalService(app: FastifyInstance) {
         .where('goal_id', '=', id)
         .orderBy('month', 'desc')
         .orderBy('created_at', 'desc')
+        .orderBy('id', 'desc')
         .execute();
       return {
         items: rows.map((r) => ({

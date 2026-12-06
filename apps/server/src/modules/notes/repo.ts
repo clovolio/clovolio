@@ -40,6 +40,7 @@ export async function latestLessons(
     .where('goal_id', 'is not', null)
     .orderBy('month', 'desc')
     .orderBy('created_at', 'desc')
+    .orderBy('id', 'desc')
     .execute();
   const out = new Map<string, { month: string; text: string }>();
   for (const r of rows)

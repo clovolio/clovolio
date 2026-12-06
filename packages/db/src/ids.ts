@@ -1,6 +1,8 @@
-import { ulid } from 'ulid';
+import { monotonicFactory } from 'ulid';
 
-/** New ULID id. */
+const ulid = monotonicFactory();
+
+/** New ULID id; ids made in the same millisecond still sort in creation order. */
 export const newId = (): string => ulid();
 
 /** Current time as an ISO-8601 UTC string. */
