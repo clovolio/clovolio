@@ -6,6 +6,38 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-06
+
+### Added
+
+- Two-step login with an authenticator app (TOTP): QR setup, 8 single-use recovery codes, the
+  second login step, and `clovolio reset-totp <email>` for someone who lost both.
+- AI monthly summary (optional): off without `AI_API_KEY` and until an owner turns it on;
+  Settings shows the exact payload (totals by class and goal states, no names); notes only with a
+  separate switch; 3 to 5 sentences stored with the month and shown on the timeline.
+- Upgrades: before migrations change an existing SQLite database, a copy is saved to
+  `/data/backups` (last 3 kept); after a major upgrade owners are asked to download a backup.
+- Release pipeline: multi-arch image (amd64, arm64), SBOM, keyless cosign signing (publishing
+  stays off until enabled), CodeQL, nightly Chromium and WebKit end-to-end runs, Postgres tests on
+  every pull request, Changesets.
+- Self-hosting guide (HTTPS with Caddy, Nginx or Traefik, email, backups, upgrades, recovering
+  access) and user guides.
+- Keyboard and accessibility checks in the end-to-end suite.
+
+### Changed
+
+- `TRUST_PROXY=true` now trusts exactly one proxy; a number trusts that many, or give proxy
+  addresses. Clients can no longer choose their own address through `X-Forwarded-For`.
+
+### Security
+
+- Failed logins are also limited per account (20 in 15 minutes) across addresses.
+- Invite tokens are redacted from request logs.
+- Encrypted backups with edited key-derivation costs are refused before any work is done.
+- Push subscriptions are accepted only for browser push services.
+- Two-step codes cannot be replayed by parallel requests; recovery codes are hashed with a server
+  key.
+
 ## [0.5.0] - 2026-12-06
 
 ### Added

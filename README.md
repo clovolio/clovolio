@@ -58,7 +58,14 @@ Since 0.5:
   floor alerts for viewers
 - Installable app (PWA) that works offline for reading the shell; Bahasa Indonesia throughout
 
-Planned next: two-step login, AI monthly summary, release pipeline and guides (0.9).
+Since 0.9:
+
+- Two-step login (TOTP) with recovery codes
+- Optional AI monthly summary with an exact preview of what is sent
+- A copy of the database before every upgrade that migrates it
+- [Self-hosting guide](docs/self-hosting.md) and [user guide](docs/guide/README.md)
+
+Planned next: 1.0 (Postgres fully supported, migration tests from released versions).
 
 ## Documentation
 
