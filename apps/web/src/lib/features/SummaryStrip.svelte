@@ -42,7 +42,12 @@
     <div class="chip">
       {#if s.change?.pct}
         <Chip tone={s.change.pct.startsWith('-') ? 'bad' : 'ok'}>
-          {fmt.pct(s.change.pct, true)}
+          {s.previousMonth
+            ? m.change_since({
+                pct: fmt.pct(s.change.pct, true),
+                month: fmt.month(s.previousMonth),
+              })
+            : fmt.pct(s.change.pct, true)}
         </Chip>
       {:else}
         <Chip>{m.no_previous_month()}</Chip>

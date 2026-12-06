@@ -103,7 +103,14 @@
               {kindLabel(p.kind as PlatformKind)} · {sourceName(p.source)}
             </Badge>{#if p.status === 'closed'}<Badge>{m.closed()}</Badge>{/if}
           </span>
-          <span class="num ptotal">{fmt.money(total(p), base)}</span>
+          <span class="num ptotal">
+            {data.data?.summary.latestMonth
+              ? m.platform_total_month({
+                  month: fmt.month(data.data.summary.latestMonth),
+                  amount: fmt.money(total(p), base),
+                })
+              : fmt.money(total(p), base)}
+          </span>
           {#if app.isOwner}
             <span class="pacts">
               {#if p.status === 'open'}
@@ -134,7 +141,7 @@
             <span><ClassChip cls={h.assetClass as AssetClass} /></span>
             <span class="hsub">
               {#if h.amount && h.unit !== base}<span class="num">
-                  {fmt.full(h.amount, h.unit)}
+                  {fmt.money(h.amount, h.unit)}
                 </span>{/if}
               {#if app.isOwner && p.status === 'open'}
                 <button

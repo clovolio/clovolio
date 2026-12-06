@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ASSET_CLASSES, type AssetClass } from '@clovolio/core';
+  import { ASSET_CLASSES, type AssetClass, MissingRateError, convert } from '@clovolio/core';
   import Button from '../lib/ui/Button.svelte';
   import Card from '../lib/ui/Card.svelte';
   import InlineError from '../lib/ui/InlineError.svelte';
@@ -62,6 +62,16 @@
   });
 
   const parsed = $derived(fmt.parse(amount));
+  // "≈ $606" next to the available amount, at the latest check-in's rates (prototype).
+  const approx = $derived.by(() => {
+    if (!valid || unit === 'USD' || !app.summary?.rates) return null;
+    try {
+      return fmt.money(convert(parsed!, unit, 'USD', app.summary.rates), 'USD');
+    } catch (e) {
+      if (e instanceof MissingRateError) return null;
+      throw e;
+    }
+  });
   const valid = $derived(parsed !== null && parsed !== '0' && !parsed.startsWith('-'));
   const sourceName = $derived(sources.find((s) => s.value === from)?.label ?? '');
 
@@ -183,7 +193,8 @@
         />
         <span id="buy-help" class="help num">
           {check?.available
-            ? m.buy_available({ source: sourceName, amount: fmt.full(check.available, unit) })
+            ? m.buy_available({ source: sourceName, amount: fmt.money(check.available, unit) }) +
+              (approx ? ` · ${m.buy_approx({ amount: approx })}` : '')
             : ''}
         </span>
       </div>
@@ -206,24 +217,24 @@
         <span class="num">
           {m.buy_breaks_detail({
             source: sourceName,
-            after: fmt.full(broken.after, broken.unit),
-            short: fmt.full(broken.shortBy ?? '0', broken.unit),
-            surplus: fmt.full(broken.surplus, broken.unit),
+            after: fmt.money(broken.after, broken.unit),
+            short: fmt.money(broken.shortBy ?? '0', broken.unit),
+            surplus: fmt.money(broken.surplus, broken.unit),
           })}
         </span>
       {:else if check && floor}
         <strong>{m.buy_safe()}</strong>
         <span class="num">
           {m.buy_safe_detail({
-            after: fmt.full(floor.after, floor.unit),
-            floor: fmt.full(floor.floor, floor.unit),
+            after: fmt.money(floor.after, floor.unit),
+            floor: fmt.money(floor.floor, floor.unit),
           })}
         </span>
       {:else if check?.available}
         <strong>{m.buy_safe()}</strong>
         <span class="num">
           {m.buy_safe_no_floor({
-            after: fmt.full(check.available, unit),
+            after: fmt.money(check.available, unit),
           })}
         </span>
       {/if}
@@ -246,7 +257,7 @@
           <Button loading={busy} onclick={() => log(true)}>{m.buy_start_cooling()}</Button>
           {#if broken.unit === unit && broken.surplus !== '0' && !broken.surplus.startsWith('-')}
             <Button variant="ghost" onclick={() => (amount = fmt.input(broken.surplus, unit))}>
-              {m.buy_use_surplus({ amount: fmt.full(broken.surplus, unit) })}
+              {m.buy_use_surplus({ amount: fmt.money(broken.surplus, unit) })}
             </Button>
           {/if}
         {:else}
@@ -262,7 +273,7 @@
     {#each data.data.buys as b (b.id)}
       <Card class="buy-row">
         <div class="grow">
-          <strong>{m.buy_row({ what: b.what, amount: fmt.full(b.amount, b.unit) })}</strong>
+          <strong>{m.buy_row({ what: b.what, amount: fmt.money(b.amount, b.unit) })}</strong>
           <span class="meta">{subLine(b)}</span>
         </div>
         {#if b.status === 'cooling'}

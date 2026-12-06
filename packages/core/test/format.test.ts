@@ -32,6 +32,9 @@ describe('formatMoney other units', () => {
     expect(formatMoney('1234.5', 'USD', 'id')).toBe('$1.234,50');
     expect(formatMoney('9876.4', 'USD', 'en', { compact: true })).toBe('$9,876');
     expect(formatMoney('98.4', 'SGD', 'en', { compact: true })).toBe('S$98.40');
+    // Whole amounts drop the cents in the short form ($300), others keep them.
+    expect(formatMoney('300', 'USD', 'en', { compact: true })).toBe('$300');
+    expect(formatMoney('300.00', 'USD', 'en')).toBe('$300.00');
     expect(formatMoney('-5', 'EUR', 'en')).toBe('−€5.00');
   });
   it('formats stablecoins, coins and gold', () => {

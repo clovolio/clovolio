@@ -124,7 +124,7 @@ test('a dated target shows the monthly amount needed', async ({ page }, info) =>
   await login(page);
   await page.goto('/goals/new');
   await page.getByLabel('Goal name').fill('House fund');
-  await page.getByText('Build up to this.').click();
+  await page.getByText('Build up to this over time.').click();
   await page.getByLabel('Amount').fill('100,000,000');
   const y = new Date().getUTCFullYear() + 2;
   await page.getByLabel('Target date (optional)').fill(`${y}-12`);

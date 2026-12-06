@@ -12,6 +12,7 @@
   import BackupCard from '../lib/features/BackupCard.svelte';
   import RemindersCard from '../lib/features/RemindersCard.svelte';
   import TwoStepCard from '../lib/features/TwoStepCard.svelte';
+  import Badge from '../lib/ui/Badge.svelte';
   import AiCard from '../lib/features/AiCard.svelte';
   import { api, unwrap } from '../lib/api/client.ts';
   import type { ServerInfo, Settings } from '../lib/api/types.ts';
@@ -101,6 +102,9 @@
     {#if langError}<div class="full"><InlineError message={langError} /></div>{/if}
   </Card>
 
+  <RemindersCard />
+  {#if app.isOwner && app.features.ai}<AiCard />{/if}
+  {#if app.isOwner}<BackupCard />{/if}
   <div class="grid">
     <Card class="col-card">
       <h2>{m.password_title()}</h2>
@@ -127,33 +131,45 @@
     </Card>
 
     <TwoStepCard />
-    <Card class="col-card">
-      <h2>{m.server_title()}</h2>
-      <dl>
-        <dt>{m.server_name_row()}</dt>
-        <dd>{app.config?.serverName ?? ''}</dd>
-        <dt>{m.server_version()}</dt>
-        <dd class="num">{app.config?.version ?? ''}</dd>
-        {#if info}
-          <dt>{m.server_database()}</dt>
-          <dd>{info.database === 'sqlite' ? 'SQLite' : 'Postgres'}</dd>
-          <dt>{m.server_users()}</dt>
-          <dd class="num">{info.users}</dd>
-          <dt>{m.server_smtp()}</dt>
-          <dd>{yes(info.smtp)}</dd>
-          <dt>{m.server_price_key()}</dt>
-          <dd>{yes(info.coingeckoKey)}</dd>
-          <dt>{m.server_ai_key()}</dt>
-          <dd>{yes(info.aiKey)}</dd>
-          <dt>{m.server_tz()}</dt>
-          <dd>{info.timeZone}</dd>
-        {/if}
-      </dl>
-    </Card>
   </div>
-  <RemindersCard />
-  {#if app.isOwner && app.features.ai}<AiCard />{/if}
-  {#if app.isOwner}<BackupCard />{/if}
+  <Card class="col-card">
+    <div class="srv-head">
+      <h2>{m.server_title()}</h2>
+      <Badge>v{app.config?.version ?? ''}</Badge>
+    </div>
+    <dl>
+      <dt>{m.server_name_row()}</dt>
+      <dd>{app.config?.serverName ?? ''}</dd>
+      <dt>{m.server_version()}</dt>
+      <dd class="num">{app.config?.version ?? ''}</dd>
+      {#if info}
+        <dt>{m.server_database()}</dt>
+        <dd>{info.database === 'sqlite' ? 'SQLite' : 'Postgres'}</dd>
+        <dt>{m.server_users()}</dt>
+        <dd class="num">{info.users}</dd>
+        <dt>{m.server_smtp()}</dt>
+        <dd>{yes(info.smtp)}</dd>
+        <dt>{m.server_price_key()}</dt>
+        <dd>{yes(info.coingeckoKey)}</dd>
+        <dt>{m.server_ai_key()}</dt>
+        <dd>{yes(info.aiKey)}</dd>
+        <dt>{m.server_tz()}</dt>
+        <dd>{info.timeZone}</dd>
+      {/if}
+    </dl>
+    {#if app.isOwner}
+      <div class="srv-acts">
+        <Button variant="ghost" href="/household">{m.server_add_user()}</Button>
+        <Button
+          variant="ghost"
+          onclick={() => document.getElementById('data')?.scrollIntoView({ behavior: 'smooth' })}
+        >
+          {m.server_backup_now()}
+        </Button>
+      </div>
+    {/if}
+  </Card>
+
   <Slot name="settings.sections" />
 </section>
 
@@ -185,6 +201,17 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+  .srv-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .srv-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
   }
   dl {
     margin: 0;

@@ -7,7 +7,7 @@
   import SelectField from '../ui/SelectField.svelte';
   import { api, unwrap } from '../api/client.ts';
   import type { FiatCode, Settings, UnitCode } from '../api/types.ts';
-  import { errorText } from '../labels.ts';
+  import { currencyName, errorText } from '../labels.ts';
   import { app } from '../stores/app.svelte.ts';
   import { m } from '../i18n.ts';
 
@@ -61,7 +61,7 @@
       label={m.base_currency_label()}
       value={settings.baseCurrency}
       onchange={setBase}
-      options={fiatUnits().map((c) => ({ value: c, label: c }))}
+      options={fiatUnits().map((c) => ({ value: c, label: `${c} · ${currencyName(c)}` }))}
     />
   {:else}
     <p>{m.base_currency()}: <strong>{settings.baseCurrency}</strong></p>
@@ -72,6 +72,7 @@
       {#each settings.displayCurrencies as c (c)}
         <Chip>
           <strong>{c}</strong>
+          {currencyName(c)}
           {#if canEdit}
             <button
               type="button"
@@ -91,7 +92,7 @@
       <label class="sr-only" for="cur-add">{m.currency_to_add()}</label>
       <select id="cur-add" class="inp" bind:value={toAdd}>
         <option value="" disabled>{m.currency_to_add()}</option>
-        {#each addable as c (c)}<option value={c}>{c}</option>{/each}
+        {#each addable as c (c)}<option value={c}>{c} · {currencyName(c)}</option>{/each}
       </select>
       <Button
         variant="ghost"

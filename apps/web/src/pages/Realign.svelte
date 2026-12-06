@@ -181,7 +181,7 @@
 
 <style>
   .narrow {
-    max-width: 760px;
+    max-width: none;
   }
   .step {
     margin: 0 0 4px;

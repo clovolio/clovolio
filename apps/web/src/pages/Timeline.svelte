@@ -41,6 +41,10 @@
   let year = $state(String(new Date().getFullYear()));
   let amount = $state('');
   let currency = $state('');
+  // Amounts default to the base currency.
+  $effect(() => {
+    if (!currency) currency = base;
+  });
   let category = $state<(typeof LIFE_CATEGORIES)[number]>('house');
   let msg = $state<string | null>(null);
   let error = $state<string | null>(null);
@@ -281,7 +285,6 @@
     flex-wrap: wrap;
   }
   .inp {
-    flex: 1 1 100px;
     padding: 10px 12px;
     border: 1px solid var(--border-strong);
     border-radius: var(--r-input);
@@ -289,7 +292,11 @@
     font-size: 16px;
     background: var(--surface);
   }
-  .grow2 {
+  /* Flex sizes only inside the side-by-side rows (in the column form they would set heights). */
+  .row .inp {
+    flex: 1 1 100px;
+  }
+  .row .grow2 {
     flex: 2 1 180px;
     min-width: 0;
   }

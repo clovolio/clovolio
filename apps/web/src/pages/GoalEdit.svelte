@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ASSET_CLASSES, fiatUnits, type AssetClass } from '@clovolio/core';
+  import { ASSET_CLASSES, convert, fiatUnits, sum, type AssetClass } from '@clovolio/core';
   import Button from '../lib/ui/Button.svelte';
   import Card from '../lib/ui/Card.svelte';
   import TextField from '../lib/ui/TextField.svelte';
@@ -43,6 +43,19 @@
   >([]);
   let error = $state<string | null>(null);
   let amountError = $state<string | null>(null);
+  // For a new goal: what the chosen classes hold now (latest check-in), in the goal currency.
+  const nowNew = $derived.by(() => {
+    const sm = app.summary;
+    if (goal || measure !== 'classes' || !sm?.latestMonth || sm.masked) return null;
+    const inBase = sum(
+      sm.allocation.filter((a) => classes.includes(a.assetClass as AssetClass)).map((a) => a.value),
+    );
+    try {
+      return fmt.money(convert(inBase, sm.baseCurrency, currency, sm.rates), currency);
+    } catch {
+      return null;
+    }
+  });
   let busy = $state(false);
 
   async function load() {
@@ -227,6 +240,9 @@
               id="goal-amount-help"
             >
               {m.now_value({ amount: fmt.full(goal.evaluation.current, goal.evaluation.unit) })}
+            </p>
+          {:else if nowNew}<p class="help num" id="goal-amount-help">
+              {m.now_value({ amount: nowNew })}
             </p>{/if}
         </div>
 

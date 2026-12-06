@@ -89,10 +89,17 @@
   {:else}
     <div>
       <h1 class="t">{m.login_title()}</h1>
-      <p class="s">{m.login_sub()}</p>
+      <p class="s">{m.login_sub_server({ host: location.host })}</p>
     </div>
     <form onsubmit={submit} novalidate>
-      <TextField label={m.email()} type="email" autocomplete="email" bind:value={email} required />
+      <TextField
+        label={m.email()}
+        type="email"
+        autocomplete="email"
+        placeholder="you@example.com"
+        bind:value={email}
+        required
+      />
       <div class="pw">
         <TextField
           label={m.password()}
@@ -120,7 +127,7 @@
     <p class="help foot">{m.login_foot()}</p>
   {/if}
   {#snippet foot()}
-    {app.config?.serverName ?? ''}
+    {m.login_edition({ version: app.config?.version ?? '' })}
     <Slot name="login.footer" />
   {/snippet}
 </AuthFrame>

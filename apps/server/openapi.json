@@ -3981,6 +3981,7 @@
                     "baseCurrency",
                     "currentMonth",
                     "latestMonth",
+                    "previousMonth",
                     "due",
                     "total",
                     "change",
@@ -3999,6 +4000,10 @@
                       "type": "string"
                     },
                     "latestMonth": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "previousMonth": {
                       "type": "string",
                       "nullable": true
                     },
@@ -7056,6 +7061,35 @@
                         },
                         "details": {}
                       }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/backup/info": {
+      "get": {
+        "tags": ["backup"],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["counts", "months"],
+                  "properties": {
+                    "counts": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "integer"
+                      }
+                    },
+                    "months": {
+                      "type": "integer"
                     }
                   }
                 }

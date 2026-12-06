@@ -103,6 +103,8 @@
     gap: 10px;
     min-height: 230px;
     min-width: max-content;
+    /* Months spread across the card (prototype), still scrolling when there are many. */
+    justify-content: space-around;
   }
   .col {
     flex: 1 0 56px;

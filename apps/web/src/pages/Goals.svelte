@@ -36,13 +36,18 @@
 
 <section class="page">
   <div class="head">
-    <div>
+    <div class="title">
       <h1>{m.goals_title()}</h1>
       <p class="sub">{coach}</p>
     </div>
-    {#if app.isOwner && s?.due}
+    {#if app.isOwner}
       <div class="acts">
-        <Button href="/checkin">{m.start_checkin({ month: fmt.monthName(s.currentMonth) })}</Button>
+        <Button variant="ghost" href="/buy">{m.nav_buy()}</Button>
+        {#if s?.due}
+          <Button href="/checkin">
+            {m.start_checkin({ month: fmt.monthName(s.currentMonth) })}
+          </Button>
+        {/if}
       </div>
     {/if}
   </div>
@@ -98,6 +103,11 @@
     gap: 14px;
     align-items: flex-end;
     justify-content: space-between;
+  }
+  /* The coach line wraps; the two buttons stay to the right (prototype). */
+  .title {
+    flex: 1 1 320px;
+    min-width: 0;
   }
   .cooling {
     display: block;

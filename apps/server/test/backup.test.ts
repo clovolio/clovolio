@@ -89,6 +89,20 @@ describe('backup', () => {
     expect(audit).toHaveLength(2);
   });
 
+  it('info: what a backup would hold, owners only', async () => {
+    const info = (await api('GET', '/backup/info')).json();
+    expect(info.months).toBe(1);
+    expect(info.counts).toMatchObject({
+      platforms: 1,
+      holdings: 1,
+      checkins: 1,
+      goals: 1,
+      life_events: 1,
+    });
+    const viewer = await viewerClient(t, householdId);
+    expect((await viewer('GET', '/backup/info')).statusCode).toBe(403);
+  });
+
   it('validates: wrong passphrase, not a backup, and a per-table summary', async () => {
     const enc = (await api('POST', '/backup/export', { encrypt: true, passphrase: PASS })).json()
       .content;

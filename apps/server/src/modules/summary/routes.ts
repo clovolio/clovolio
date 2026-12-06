@@ -35,6 +35,8 @@ export async function summaryRoutes(app: FastifyInstance): Promise<void> {
             baseCurrency: Type.String(),
             currentMonth: Type.String(),
             latestMonth: Type.Union([Type.String(), Type.Null()]),
+            /** The saved month the change is measured against. */
+            previousMonth: Type.Union([Type.String(), Type.Null()]),
             due: Type.Boolean(),
             total: NullDecimal,
             change: Type.Union([Type.Object({ abs: Decimal, pct: NullDecimal }), Type.Null()]),
@@ -101,6 +103,7 @@ export async function summaryRoutes(app: FastifyInstance): Promise<void> {
         baseCurrency: base,
         currentMonth: now,
         latestMonth: saved[0]?.month ?? null,
+        previousMonth: saved[1]?.month ?? null,
         due: isDue(saved[0]?.month ?? null, now),
         total: cur?.total ?? null,
         change: chg,

@@ -58,7 +58,8 @@ export function formatMoney(
   if (unit === 'IDR') {
     body = opts.compact ? idrCompact(abs, locale) : `Rp ${fixed(abs, 0, locale)}`;
   } else if (info.kind === 'fiat') {
-    const places = opts.compact && dec(abs).gte(1000) ? 0 : info.decimals;
+    // Short form: no cents from 1,000 up or for whole amounts ($300); otherwise keep them.
+    const places = opts.compact && (dec(abs).gte(1000) || dec(abs).isInteger()) ? 0 : info.decimals;
     const sym = info.symbol!;
     body = `${sym}${/[A-Z]$/.test(sym) ? ' ' : ''}${fixed(abs, places, locale)}`;
   } else if (info.kind === 'stablecoin') {

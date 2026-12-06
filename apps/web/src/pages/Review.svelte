@@ -128,13 +128,20 @@
       <p class="sub num">
         {#if review.total && review.change && review.previousMonth}
           {m.review_sub({
-            month: fmt.month(month),
+            month: fmt.monthName(month),
             total: fmt.money(review.total, base),
             change: signed(review.change.abs),
-            prev: fmt.month(review.previousMonth),
+            // Month names read better; add the year only when it differs (prototype copy).
+            prev:
+              review.previousMonth.slice(0, 4) === month.slice(0, 4)
+                ? fmt.monthName(review.previousMonth)
+                : fmt.month(review.previousMonth, true),
           })}
         {:else if review.total}
-          {m.review_sub_first({ month: fmt.month(month), total: fmt.money(review.total, base) })}
+          {m.review_sub_first({
+            month: fmt.monthName(month),
+            total: fmt.money(review.total, base),
+          })}
         {/if}
       </p>
     </div>

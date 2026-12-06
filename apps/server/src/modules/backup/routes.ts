@@ -3,7 +3,7 @@ import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import { Type } from 'typebox';
 import { ErrorBody } from '../../lib/schemas.ts';
 import { requireOwner, userOf } from '../../plugins/guards.ts';
-import { backupService } from './service.ts';
+import { backupService, exportData } from './service.ts';
 
 const BIG = 16 * 1024 * 1024;
 const Summary = Type.Record(
@@ -90,6 +90,34 @@ export async function backupRoutes(app: FastifyInstance): Promise<void> {
     async (req) => {
       const u = userOf(req);
       return svc.restore(u.householdId, u.id, req.body.content, req.body.mode, req.body.passphrase);
+    },
+  );
+
+  r.get(
+    '/backup/info',
+    {
+      schema: {
+        tags: ['backup'],
+        response: {
+          200: Type.Object({
+            /** Rows per table that a backup would hold. */
+            counts: Type.Record(Type.String(), Type.Integer()),
+            /** Saved months of history. */
+            months: Type.Integer(),
+          }),
+        },
+      },
+      preValidation: requireOwner,
+    },
+    async (req) => {
+      const data = await exportData(app.clovolio.db, userOf(req).householdId);
+      const counts = Object.fromEntries(
+        Object.entries(data).map(([t, rows]) => [t, (rows as unknown[]).length]),
+      );
+      const months = (data.checkins as { status?: string }[]).filter(
+        (c) => c.status === 'saved',
+      ).length;
+      return { counts, months };
     },
   );
 

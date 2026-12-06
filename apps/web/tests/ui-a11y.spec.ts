@@ -72,9 +72,10 @@ test('two-step login: turn on, log in with a code, turn off', async ({ page }, i
     hotp(base32Decode(secret), Math.floor(Date.now() / 30000) + ahead);
   await login(page);
   await page.goto('/settings');
-  // Wait for the two-step card; the push card further down also has a "Turn on" button.
   await expect(page.getByText(/^Off\. Turn it on so a stolen password/)).toBeVisible();
-  await page.getByRole('button', { name: 'Turn on' }).first().click();
+  // Scope to the two-step card: the reminders card above it has its own "Turn on".
+  const twoStep = page.locator('.ts-card');
+  await twoStep.getByRole('button', { name: 'Turn on' }).click();
   await expect(page.getByRole('img', { name: 'QR code for your authenticator app' })).toBeVisible();
   const secret = (await page.getByText(/Or type this key:/).textContent())!.split(': ')[1]!.trim();
   await page.getByLabel('Code').fill(code(secret));
@@ -98,9 +99,9 @@ test('two-step login: turn on, log in with a code, turn off', async ({ page }, i
 
   await page.goto('/settings');
   await expect(page.getByText(/^On\. \d recovery codes left\./)).toBeVisible();
-  await page.getByRole('button', { name: 'Turn off' }).first().click();
+  await page.locator('.ts-card').getByRole('button', { name: 'Turn off' }).click();
   await page.getByLabel('Your password, to turn it off').fill('e2e-password-123');
-  await page.getByRole('button', { name: 'Turn off' }).first().click();
+  await page.locator('.ts-card').getByRole('button', { name: 'Turn off' }).click();
   await expect(page.getByText('Two-step login is off.')).toBeVisible();
 });
 

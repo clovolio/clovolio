@@ -1,7 +1,7 @@
 /** Translated labels for domain enums and API error codes. */
 import type { AssetClass } from '@clovolio/core';
 import { ApiError } from './api/client.ts';
-import { m } from './i18n.ts';
+import { locale, m } from './i18n.ts';
 
 export function classLabel(c: AssetClass): string {
   return {
@@ -115,4 +115,13 @@ export function categoryLabel(c: string): string {
       } as Record<string, () => string>
     )[c]?.() ?? c
   );
+}
+
+/** "Indonesian Rupiah" / "Rupiah Indonesia": the browser's own currency names, no strings to keep. */
+export function currencyName(code: string): string {
+  try {
+    return new Intl.DisplayNames([locale()], { type: 'currency' }).of(code) ?? code;
+  } catch {
+    return code;
+  }
 }

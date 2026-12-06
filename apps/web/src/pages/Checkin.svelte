@@ -28,7 +28,7 @@
   import { navigate, router } from '../lib/router/router.svelte.ts';
   import { flow } from '../lib/stores/checkin-flow.svelte.ts';
   import SelectField from '../lib/ui/SelectField.svelte';
-  import { errorText } from '../lib/labels.ts';
+  import { errorText, sourceLabel } from '../lib/labels.ts';
   import { fmt, m } from '../lib/i18n.ts';
 
   let form = $state<CheckinForm | null>(null);
@@ -156,6 +156,8 @@
     return base === 'USD' ? req : ['USD', ...req.filter((u) => u !== base)];
   });
 
+  const sourceName = (id: string) =>
+    sourceLabel(id, app.config?.platformSources.find((s) => s.id === id)?.label ?? id);
   const platformTotal = (p: Platform) => {
     const parts = openHoldings(p).map((h) => inBase(amountOf(h.id) ?? '0', h.unit));
     return parts.some((x) => x === null) ? null : sum(parts as string[]);
@@ -292,7 +294,9 @@
           {@const t = platformTotal(p)}
           <Card class="grp">
             <div class="ghead">
-              <strong>{p.name}</strong>
+              <span class="gname">
+                <strong>{p.name}</strong><Badge>{sourceName(p.source)}</Badge>
+              </span>
               <span class="num gtotal">
                 {t === null ? '' : m.platform_total({ amount: fmt.money(t, base) })}
               </span>
@@ -460,6 +464,11 @@
   }
   form :global(.grp) {
     padding: 6px 18px 12px;
+  }
+  .gname {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
   }
   .ghead {
     display: flex;

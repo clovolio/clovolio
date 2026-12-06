@@ -20,6 +20,13 @@
   let exportMsg = $state<string | null>(null);
   let exporting = $state(false);
 
+  // What a backup would hold: file name, months and rows per table (prototype tiles).
+  let info = $state<{ counts: Record<string, number>; months: number } | null>(null);
+  void unwrap(api.GET('/api/v1/backup/info')).then((i) => (info = i));
+  const fileName = $derived(
+    `clovolio-backup-${new Date().toISOString().slice(0, 10)}.json${encrypt ? '.enc' : ''}`,
+  );
+
   async function download() {
     exportError = null;
     exportMsg = null;
@@ -163,6 +170,22 @@
   </div>
 
   {#if tab === 'export'}
+    <div class="file">
+      <span class="ficon" aria-hidden="true">JSON</span>
+      <span class="fmeta">
+        <strong>{fileName}</strong>
+        {#if info}<span class="help num">
+            {m.backup_file_meta({ months: String(info.months) })}
+          </span>{/if}
+      </span>
+    </div>
+    {#if info}
+      <ul class="tiles">
+        {#each ROWS as [key, label] (key)}
+          <li><strong class="num">{info.counts[key] ?? 0}</strong><span>{label()}</span></li>
+        {/each}
+      </ul>
+    {/if}
     <label class="check">
       <input type="checkbox" bind:checked={encrypt} />
       <span>
@@ -303,6 +326,59 @@
   }
   .help {
     margin: 2px 0 0;
+  }
+  .file {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .ficon {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--ink);
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 12px;
+  }
+  .fmeta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .fmeta strong {
+    overflow-wrap: anywhere;
+  }
+  .tiles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+    gap: 8px;
+  }
+  .tiles li {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+  }
+  .tiles strong {
+    font-size: 18px;
+  }
+  .tiles span {
+    font-size: 12px;
+    color: var(--text-2);
   }
   .check {
     display: flex;
