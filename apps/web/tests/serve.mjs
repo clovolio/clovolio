@@ -1,8 +1,14 @@
 // Starts the production server on a fresh SQLite file for e2e tests (web app must be built first).
-import { rmSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+if (!existsSync(fileURLToPath(new URL('../dist/index.html', import.meta.url)))) {
+  console.error(
+    'apps/web/dist is missing: run `pnpm build` (or `pnpm test:e2e`, which builds) first.',
+  );
+  process.exit(1);
+}
 const db = fileURLToPath(new URL('../test-results/e2e.db', import.meta.url));
 for (const f of [db, `${db}-wal`, `${db}-shm`]) rmSync(f, { force: true });
 const main = fileURLToPath(new URL('../../server/src/main.ts', import.meta.url));
