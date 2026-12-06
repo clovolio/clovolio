@@ -21,12 +21,12 @@ test('first run: setup, platform, holdings, check-in with review, goal', async (
   await page.getByRole('button', { name: 'Add platform' }).click();
   await page.getByLabel('Holding name').fill('Savings');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
-  await expect(page.getByText('Savings')).toBeVisible();
+  await expect(page.getByText('Savings', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '+ Add holding to Demo Bank' }).click();
   await page.getByLabel('Holding name').fill('Dollar account');
   await page.getByLabel('Recorded in').selectOption('USD');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
-  await expect(page.getByText('Dollar account')).toBeVisible();
+  await expect(page.getByText('Dollar account', { exact: true })).toBeVisible();
 
   // Check-in: amounts, the USD rate, review, save.
   await page
