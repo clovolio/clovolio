@@ -4,7 +4,7 @@ name: CI Postgres
 on:
   pull_request:
   push:
-    branches: [main, phase-1]
+    branches: [main]
   schedule:
     - cron: '0 2 * * 1'
   workflow_dispatch:
