@@ -37,7 +37,7 @@ function counts(goal: GoalSpec, h: { assetClass: AssetClass; unit: string }): bo
 }
 
 /** Round a monthly amount up: IDR to a 100,000 step, other units to their decimals. */
-function stepUp(v: DecimalString, unit: string): DecimalString {
+export function stepUp(v: DecimalString, unit: string): DecimalString {
   if (unit === 'IDR') return toDecimalString(dec(v).dividedBy(100000).ceil().times(100000));
   return toDecimalString(dec(v).toDecimalPlaces(getUnit(unit).decimals, 2 /* ROUND_CEIL */));
 }
