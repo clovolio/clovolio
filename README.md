@@ -60,6 +60,12 @@ Since 0.5:
 
 Planned next: two-step login, AI monthly summary, release pipeline and guides (0.9).
 
+## Documentation
+
+- [User guide](docs/guide/README.md)
+- [Self-hosting guide](docs/self-hosting.md): HTTPS with Caddy, Nginx or Traefik, email, backups,
+  upgrades and recovering access
+
 ## Privacy
 
 No telemetry. The only outbound calls are for prices: CoinGecko (with your key), ExchangeRate-API
