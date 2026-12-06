@@ -47,6 +47,11 @@ export function authService(app: FastifyInstance, limiter = new LoginLimiter()) 
         const h = await hashPassword(password);
         await repo.updatePassword(db, user.id, h.hash, h.params, nowIso());
       }
+      return user;
+    },
+
+    /** The user is in (password, and the second step when two-step login is on). */
+    async completeLogin(user: { id: string; household_id: string }, ip: string) {
       await repo.touchLogin(db, user.id, nowIso());
       await audit({
         householdId: user.household_id,
@@ -54,7 +59,6 @@ export function authService(app: FastifyInstance, limiter = new LoginLimiter()) 
         action: 'login',
         meta: { ip },
       });
-      return user;
     },
 
     /** Change own password; every other session of the user is dropped (rotation). */

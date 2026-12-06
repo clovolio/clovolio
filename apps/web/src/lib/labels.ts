@@ -71,6 +71,10 @@ const ERRORS: Record<string, () => string> = {
   last_owner: m.err_last_owner,
   cannot_remove_self: m.err_cannot_remove_self,
   invalid_invite: m.err_invalid_invite,
+  invalid_code: m.err_invalid_code,
+  login_expired: m.err_login_expired,
+  totp_setup_expired: m.err_totp_setup_expired,
+  totp_already_on: m.err_totp_already_on,
 };
 
 /** A sentence for the user; known codes are translated, others fall back to a calm generic one. */

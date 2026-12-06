@@ -63,3 +63,40 @@ test('every screen in Indonesian fits at 320, 390 and 1280 px', async ({ page },
     await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
   }
 });
+
+test('two-step login: turn on, log in with a code, turn off', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'writes data once');
+  const { base32Decode, hotp } = await import('../../server/src/lib/totp.ts');
+  // The next 30-second step, so the server sees a fresh code each time.
+  const code = (secret: string, ahead = 0) =>
+    hotp(base32Decode(secret), Math.floor(Date.now() / 30000) + ahead);
+  await login(page);
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Turn on' }).first().click();
+  await expect(page.getByRole('img', { name: 'QR code for your authenticator app' })).toBeVisible();
+  const secret = (await page.getByText(/Or type this key:/).textContent())!.split(': ')[1]!.trim();
+  await page.getByLabel('Code').fill(code(secret));
+  await page.getByRole('button', { name: 'Confirm and turn on' }).click();
+  await expect(
+    page.getByRole('list', { name: 'Save your recovery codes' }).locator('li'),
+  ).toHaveCount(8);
+  await page.getByRole('button', { name: 'I saved them' }).click();
+  await expect(page.getByText('On. 8 recovery codes left.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Log out' }).first().click();
+  await page.goto('/login');
+  await page.getByLabel('Email').fill('e2e-owner@example.com');
+  await page.getByLabel('Password', { exact: true }).fill('e2e-password-123');
+  await page.getByRole('button', { name: 'Log in' }).click();
+  await expect(page.getByRole('heading', { name: 'Two-step login' })).toBeVisible();
+  // A step later than the one used to confirm (codes cannot be replayed).
+  await page.getByLabel('Code').fill(code(secret, 1));
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('heading', { name: 'Your goals' })).toBeVisible();
+
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Turn off' }).first().click();
+  await page.getByLabel('Your password, to turn it off').fill('e2e-password-123');
+  await page.getByRole('button', { name: 'Turn off' }).first().click();
+  await expect(page.getByText('Two-step login is off.')).toBeVisible();
+});

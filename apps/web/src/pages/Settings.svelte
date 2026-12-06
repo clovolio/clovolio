@@ -11,6 +11,7 @@
   import PricesCard from '../lib/features/PricesCard.svelte';
   import BackupCard from '../lib/features/BackupCard.svelte';
   import RemindersCard from '../lib/features/RemindersCard.svelte';
+  import TwoStepCard from '../lib/features/TwoStepCard.svelte';
   import { api, unwrap } from '../lib/api/client.ts';
   import type { ServerInfo, Settings } from '../lib/api/types.ts';
   import { app } from '../lib/stores/app.svelte.ts';
@@ -124,6 +125,7 @@
       </form>
     </Card>
 
+    <TwoStepCard />
     <Card class="col-card">
       <h2>{m.server_title()}</h2>
       <dl>
