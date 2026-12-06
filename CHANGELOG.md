@@ -6,6 +6,22 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
+### Added
+
+- Live prices: CoinGecko Demo key for coins (one batched call, at most every 10 minutes, only while
+  the app is in use), daily fiat rates from ExchangeRate-API, gold per gram derived from PAXG,
+  manual overrides, and a CoinGecko usage counter.
+- Review step after each check-in: totals, change, every goal's state, and where the money for new
+  holdings came from (new money or moved from another holding).
+- Realign step for each broken floor: move money back, save over 1 to 12 months, or lower the
+  floor; a note is required and becomes a lesson shown again later.
+- Check-ins for past months ("backfilled"), with that month's rates where available
+  (Frankfurter / ECB for currencies, CoinGecko within its window).
+- Display currencies and "Show totals in"; the base currency can change without touching history.
+- Notes API, settings, and a fuller "This server" card.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added

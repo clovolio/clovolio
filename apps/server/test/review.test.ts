@@ -249,7 +249,7 @@ describe('notes, settings, server info', () => {
   it('shows server info to owners only, and viewers cannot change settings', async () => {
     const info = (await api('GET', '/server-info')).json();
     expect(info).toMatchObject({
-      version: '0.1.0',
+      version: expect.stringMatching(/^\d+\.\d+\.\d+$/),
       database: expect.stringMatching(/sqlite|postgres/),
       users: 1,
       smtp: false,

@@ -1,6 +1,6 @@
 {
   "name": "@clovolio/example-downstream-hello",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Proves the extension model: a downstream build adds an API route, a page and UI slots using only public exports",
   "license": "AGPL-3.0-only",
