@@ -276,7 +276,9 @@
     </div>
 
     {#if form.platforms.filter((p) => p.status === 'open').length === 0}
-      <EmptyState title={m.checkin_empty_title()} text={m.checkin_empty_text()} />
+      <EmptyState title={m.checkin_empty_title()} text={m.checkin_empty_text()}>
+        <Button variant="ghost" href="/import">{m.import_link()}</Button>
+      </EmptyState>
       <AddPlatformForm
         onadded={(id) => {
           addingTo = id;

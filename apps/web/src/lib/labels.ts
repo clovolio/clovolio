@@ -51,6 +51,10 @@ const ERRORS: Record<string, () => string> = {
   note_required: m.err_note_required,
   already_saved: m.err_already_saved,
   future_month: m.err_future_month,
+  file_too_large: m.err_file_too_large,
+  unreadable_file: m.err_unreadable_file,
+  too_many_rows: m.err_too_many_rows,
+  invalid_mapping: m.err_invalid_mapping,
 };
 
 /** A sentence for the user; known codes are translated, others fall back to a calm generic one. */
@@ -73,4 +77,19 @@ export function rateSourceLabel(source: string): string {
   if (source === 'derived-paxg') return m.src_derived();
   if (source === 'manual') return m.src_manual();
   return source;
+}
+
+export const LIFE_CATEGORIES = ['house', 'vehicle', 'pilgrimage', 'education', 'other'] as const;
+export function categoryLabel(c: string): string {
+  return (
+    (
+      {
+        house: m.cat_house,
+        vehicle: m.cat_vehicle,
+        pilgrimage: m.cat_pilgrimage,
+        education: m.cat_education,
+        other: m.cat_other,
+      } as Record<string, () => string>
+    )[c]?.() ?? c
+  );
 }

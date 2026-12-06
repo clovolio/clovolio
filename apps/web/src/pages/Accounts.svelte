@@ -176,6 +176,7 @@
       {#if showClosed}{#each closed as p (p.id)}{@render platformCard(p)}{/each}{/if}
     {/if}
 
+    {#if app.isOwner}<a class="implink" href="/import">{m.import_link()}</a>{/if}
     {#if app.isOwner}<AddPlatformForm
         onadded={(id) => {
           adding = id;
@@ -278,6 +279,14 @@
     font-size: 12px;
     color: var(--text-3);
     white-space: nowrap;
+  }
+  .implink {
+    align-self: flex-start;
+    color: var(--ink);
+    font-weight: 700;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
   }
   .toggle {
     align-self: flex-start;

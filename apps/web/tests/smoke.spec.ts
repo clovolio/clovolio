@@ -83,6 +83,54 @@ test('backfill a past month that breaks the floor and realign it', async ({ page
   await expect(page.getByText(/you wrote “Paid the house roof from cash.”/)).toBeVisible();
 });
 
+test('import two months from pasted rows, then see them on the timeline', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'desktop', 'writes data once');
+  await login(page);
+  const now = new Date();
+  const ym = (back: number) => {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+  };
+  await page.goto('/import');
+  await page.getByLabel(/Or paste rows/).fill(
+    `Month	Platform	Holding	Amount	Unit
+${ym(4)}	Demo Bank	Savings	18,000,000	IDR
+${ym(3)}	Demo Bank	Savings	19,000,000	IDR
+Total			1	`,
+  );
+  await page.getByRole('button', { name: 'Read the sheet' }).click();
+  await expect(page.getByText('2 months, 2 values read, 1 rows not read')).toBeVisible();
+  await page.getByRole('button', { name: 'Check what will be imported' }).click();
+  await expect(page.getByText(/Row 4: month not recognised/)).toBeVisible();
+  await page.getByRole('button', { name: 'Import 2 months' }).click();
+  await expect(page.getByRole('heading', { name: 'Imported 2 months' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Timeline' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Timeline', exact: true })).toBeVisible();
+  await expect(page.getByText('Rp 18 jt')).toBeVisible();
+  await page.getByLabel('Event name').fill('House roof');
+  await page.getByLabel('Year').selectOption(String(now.getUTCFullYear() - 1));
+  await page.locator('#ev-amount').fill('20,000,000');
+  await page.getByRole('button', { name: 'Add event' }).click();
+  await expect(page.getByText(/before your first check-in/)).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: /^House roof/ })).toBeVisible();
+});
+
+test('a dated target shows the monthly amount needed', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'writes data once');
+  await login(page);
+  await page.goto('/goals/new');
+  await page.getByLabel('Goal name').fill('House fund');
+  await page.getByText('Build up to this.').click();
+  await page.getByLabel('Amount').fill('100,000,000');
+  const y = new Date().getUTCFullYear() + 2;
+  await page.getByLabel('Target date (optional)').fill(`${y}-12`);
+  await page.getByRole('button', { name: 'Save goal' }).click();
+  await expect(page.getByText(new RegExp(`a month to reach it by Dec ${y}`))).toBeVisible();
+});
+
 test('show totals in another currency', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'writes data once');
   await login(page);
@@ -106,6 +154,8 @@ test('log out and back in, see goals on this screen size', async ({ page }) => {
     ['/accounts', 'Accounts and holdings'],
     ['/settings', 'Settings'],
     ['/checkin', /check-in|is saved/],
+    ['/timeline', 'Timeline'],
+    ['/import', 'Import from a spreadsheet'],
   ] as const) {
     await page.goto(path);
     await expect(page.getByRole('heading', { name: heading }).first()).toBeVisible();

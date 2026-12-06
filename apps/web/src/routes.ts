@@ -55,6 +55,18 @@ export const coreRoutes: RouteDef[] = [
     nav: { group: 'money', label: m.nav_accounts, icon: 'accounts', order: 0, tab: true },
   },
   {
+    path: '/timeline',
+    guard: 'auth',
+    load: () => import('./pages/Timeline.svelte'),
+    nav: { group: 'money', label: m.nav_timeline, icon: 'timeline', order: 1 },
+  },
+  {
+    path: '/import',
+    guard: 'owner',
+    activeNav: '/checkin',
+    load: () => import('./pages/Import.svelte'),
+  },
+  {
     path: '/settings',
     guard: 'auth',
     load: () => import('./pages/Settings.svelte'),

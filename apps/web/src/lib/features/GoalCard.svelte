@@ -100,6 +100,19 @@
     <ProgressBar pct={e.pct} tone={barTone} label={m.progress_of({ name: goal.name })} />
   </div>
   <p class="line">{line}</p>
+  {#if goal.pace && goal.targetMonth && !goal.pace.reached}
+    <p class="pace num">
+      {m.pace_line({
+        amount: fmt.money(goal.pace.perMonthNeeded, e.unit),
+        month: fmt.month(goal.targetMonth),
+      })}
+      {#if goal.pace.onPace === true}<Badge tone="ok">
+          {m.pace_on()}
+        </Badge>{:else if goal.pace.onPace === false && goal.pace.behindBy}<Badge>
+          {m.pace_behind({ amount: fmt.money(goal.pace.behindBy, e.unit) })}
+        </Badge>{/if}
+    </p>
+  {/if}
   {#if plan}<p class="box plan"><strong>{m.plan_label()}</strong> {plan}</p>{/if}
   {#if showLesson && goal.lesson}<p class="box lesson">
       <strong>{m.ingat()}</strong>
@@ -178,6 +191,15 @@
     font-size: 14px;
     color: var(--text-2);
     line-height: 1.45;
+  }
+  .pace {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--text-2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
   }
   .box {
     margin: 12px 0 0;

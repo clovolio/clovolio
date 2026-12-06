@@ -29,6 +29,18 @@
   let classes = $state<AssetClass[]>(['cash']);
   let currency = $state(app.me?.household.baseCurrency ?? 'IDR');
   let amount = $state('');
+  let targetMonth = $state('');
+  let reason = $state('');
+  let history = $state<
+    {
+      id: string;
+      month: string;
+      field: string;
+      oldValue: string | null;
+      newValue: string | null;
+      reason: string | null;
+    }[]
+  >([]);
   let error = $state<string | null>(null);
   let amountError = $state<string | null>(null);
   let busy = $state(false);
@@ -47,6 +59,10 @@
       classes = g.classes as AssetClass[];
       currency = g.measure === 'classes' ? g.currency : (app.me?.household.baseCurrency ?? 'IDR');
       amount = fmt.input(g.amount, g.currency);
+      targetMonth = g.targetMonth ?? '';
+      history = (
+        await unwrap(api.GET('/api/v1/goals/{id}/history', { params: { path: { id: g.id } } }))
+      ).items;
     } catch (e) {
       loadError = errorText(e);
     } finally {
@@ -81,6 +97,7 @@
       classes: measure === 'classes' ? classes : [],
       currency: unit as UnitCode,
       amount: parsed,
+      targetMonth: kind === 'target' && targetMonth ? targetMonth : null,
     };
     busy = true;
     try {
@@ -89,7 +106,7 @@
         await unwrap(
           api.PATCH('/api/v1/goals/{id}', {
             params: { path: { id: id! } },
-            body: { ...body, version: goal!.version },
+            body: { ...body, version: goal!.version, reason: reason.trim() || null },
           }),
         );
       navigate('/');
@@ -212,6 +229,56 @@
               {m.now_value({ amount: fmt.full(goal.evaluation.current, goal.evaluation.unit) })}
             </p>{/if}
         </div>
+
+        {#if kind === 'target'}
+          <div class="fld">
+            <label for="goal-target-month">{m.target_date()}</label>
+            <input
+              id="goal-target-month"
+              class="inp"
+              type="month"
+              bind:value={targetMonth}
+              min={app.summary?.currentMonth}
+              aria-describedby="goal-target-help"
+            />
+            <p class="help" id="goal-target-help">{m.target_date_help()}</p>
+          </div>
+        {/if}
+        {#if goal}
+          <div class="fld">
+            <label for="goal-reason">{m.change_reason()}</label>
+            <input
+              id="goal-reason"
+              class="inp"
+              bind:value={reason}
+              maxlength="500"
+              placeholder={m.change_reason_ph()}
+            />
+          </div>
+        {/if}
+        {#if history.length}
+          <div class="fld">
+            <span class="hl">{m.history_title()}</span>
+            <ul class="history">
+              {#each history as h (h.id)}
+                <li>
+                  {#if h.field === 'amount'}{m.history_amount({
+                      month: fmt.month(h.month),
+                      from: h.oldValue ? fmt.money(h.oldValue, goal!.evaluation.unit) : m.none(),
+                      to: h.newValue ? fmt.money(h.newValue, goal!.evaluation.unit) : m.none(),
+                    })}
+                  {:else if h.field === 'target_month'}{m.history_date({
+                      month: fmt.month(h.month),
+                      from: h.oldValue ? fmt.month(h.oldValue) : m.none(),
+                      to: h.newValue ? fmt.month(h.newValue) : m.none(),
+                    })}
+                  {:else}{m.history_classes({ month: fmt.month(h.month) })}{/if}
+                  {#if h.reason}<span class="why">“{h.reason}”</span>{/if}
+                </li>
+              {/each}
+            </ul>
+          </div>
+        {/if}
       </Card>
       <InlineError message={error} />
       <div class="acts">
@@ -326,6 +393,34 @@
   .fld > label {
     font-weight: 600;
     font-size: 14px;
+  }
+  .inp {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-input);
+    min-height: 44px;
+    font-size: 16px;
+    background: var(--surface);
+  }
+  .hl {
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .history {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    color: var(--text-2);
+  }
+  .history li {
+    padding: 4px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .why {
+    display: block;
+    font-size: 13px;
   }
   .err {
     font-size: 13px;
