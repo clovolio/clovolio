@@ -29,3 +29,12 @@ jobs:
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:${{ matrix.language }}
+          # Uploading to code scanning needs Advanced Security on a private repository; until then
+          # the results are kept as an artifact.
+          upload: ${{ github.event.repository.private && 'never' || 'always' }}
+          output: codeql-results
+      - if: github.event.repository.private
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: codeql-${{ matrix.language }}
+          path: codeql-results
