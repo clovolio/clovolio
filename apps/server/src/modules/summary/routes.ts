@@ -18,6 +18,8 @@ import { requireAuth, userOf } from '../../plugins/guards.ts';
 import { findHousehold } from '../auth/repo.ts';
 import { latestSaved } from '../checkins/repo.ts';
 import { listHoldings } from '../platforms/repo.ts';
+import { maskSummary } from '../../lib/masking.ts';
+import { visibility } from '../../lib/visibility.ts';
 
 const NullDecimal = Type.Union([Decimal, Type.Null()]);
 
@@ -45,10 +47,12 @@ export async function summaryRoutes(app: FastifyInstance): Promise<void> {
             inCurrencies: Type.Array(
               Type.Object({ code: Type.String(), total: NullDecimal, changeAbs: NullDecimal }),
             ),
+            /** Viewer with amounts hidden: totals are null, change.abs and allocation are percents. */
+            masked: Type.Boolean(),
           }),
         },
       },
-      preHandler: requireAuth,
+      preValidation: requireAuth,
     },
     async (req) => {
       const { db, clock, config } = app.clovolio;
@@ -93,7 +97,7 @@ export async function summaryRoutes(app: FastifyInstance): Promise<void> {
           throw e;
         }
       };
-      return {
+      const out = {
         baseCurrency: base,
         currentMonth: now,
         latestMonth: saved[0]?.month ?? null,
@@ -110,6 +114,8 @@ export async function summaryRoutes(app: FastifyInstance): Promise<void> {
           changeAbs: inCode(chg?.abs, code),
         })),
       };
+      const vis = await visibility(app, req);
+      return vis.amounts ? { ...out, masked: false } : maskSummary(out);
     },
   );
 }

@@ -77,7 +77,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     '/auth/me',
     {
       schema: { tags: ['auth'], response: { 200: MeBody, 401: ErrorBody } },
-      preHandler: requireAuth,
+      preValidation: requireAuth,
     },
     async (req) => meOf(app, userOf(req).id),
   );
@@ -90,7 +90,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
         body: Type.Object({ name: Type.Optional(Name), language: Type.Optional(Language) }),
         response: { 200: MeBody, 401: ErrorBody },
       },
-      preHandler: requireAuth,
+      preValidation: requireAuth,
     },
     async (req) => {
       const u = userOf(req);
@@ -115,7 +115,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 200: Ok, 400: ErrorBody },
       },
-      preHandler: requireAuth,
+      preValidation: requireAuth,
     },
     async (req, reply) => {
       const body = req.body;

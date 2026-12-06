@@ -34,7 +34,7 @@ export async function backupRoutes(app: FastifyInstance): Promise<void> {
           400: ErrorBody,
         },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => {
       const u = userOf(req);
@@ -64,7 +64,7 @@ export async function backupRoutes(app: FastifyInstance): Promise<void> {
           400: ErrorBody,
         },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => svc.validate(userOf(req).householdId, req.body.content, req.body.passphrase),
   );
@@ -85,7 +85,7 @@ export async function backupRoutes(app: FastifyInstance): Promise<void> {
           400: ErrorBody,
         },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => {
       const u = userOf(req);
@@ -95,7 +95,7 @@ export async function backupRoutes(app: FastifyInstance): Promise<void> {
 
   r.get(
     '/export.xlsx',
-    { schema: { tags: ['backup'] }, preHandler: requireOwner },
+    { schema: { tags: ['backup'] }, preValidation: requireOwner },
     async (req, reply) => {
       const buf = await svc.xlsx(userOf(req).householdId);
       const date = new Date().toISOString().slice(0, 10);

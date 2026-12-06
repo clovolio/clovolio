@@ -36,8 +36,12 @@ export interface Notification {
   userId: string;
   kind: string;
   subject: string;
+  /** One or more lines; newlines separate paragraphs in email. */
   text: string;
+  /** Link to open (absolute, under ROOT_URL). */
   url?: string;
+  /** Label for the email button; the push notification opens `url` on tap. */
+  button?: string;
 }
 
 /** Delivers reminders (built in from 0.5: SMTP email, web push). */

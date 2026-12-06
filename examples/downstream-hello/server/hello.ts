@@ -13,7 +13,7 @@ export const helloPlugin: ServerPlugin = async (app) => {
         tags: ['hello'],
         response: { 200: Type.Object({ message: Type.String(), platforms: Type.Integer() }) },
       },
-      preHandler: requireAuth,
+      preValidation: requireAuth,
     },
     async (req) => {
       const u = userOf(req);

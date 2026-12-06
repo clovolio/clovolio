@@ -3,6 +3,8 @@ import { Type } from 'typebox';
 import { Decimal } from '../../lib/schemas.ts';
 import { requireAuth, userOf } from '../../plugins/guards.ts';
 import { buildTimeline } from './service.ts';
+import { maskTimeline } from '../../lib/masking.ts';
+import { visibility } from '../../lib/visibility.ts';
 
 const NullDecimal = Type.Union([Decimal, Type.Null()]);
 const Event = Type.Object({
@@ -41,11 +43,19 @@ export async function timelineRoutes(app: FastifyInstance): Promise<void> {
             eventsBeforeFirst: Type.Integer(),
             lifeTotal: Decimal,
             unconverted: Type.Array(Type.String()),
+            /** Viewer with amounts hidden: values are percents of the largest month. */
+            masked: Type.Boolean(),
           }),
         },
       },
-      preHandler: requireAuth,
+      preValidation: requireAuth,
     },
-    async (req) => buildTimeline(app.clovolio.db, app.clovolio.prices, userOf(req).householdId),
+    async (req) => {
+      const [t, vis] = await Promise.all([
+        buildTimeline(app.clovolio.db, app.clovolio.prices, userOf(req).householdId),
+        visibility(app, req),
+      ]);
+      return vis.amounts ? { ...t, masked: false } : maskTimeline(t);
+    },
   );
 }

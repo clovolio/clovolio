@@ -2,6 +2,7 @@
 import { type DecimalString, type Locale, dec, toDecimalString } from './money.ts';
 import { type Month } from './months.ts';
 import { getUnit } from './units.ts';
+import { PERCENT_UNIT } from './mask.ts';
 
 const MINUS = '−';
 
@@ -51,6 +52,7 @@ export function formatMoney(
   const d = dec(value);
   const sign = d.isNegative() && !d.isZero() ? MINUS : '';
   const abs = toDecimalString(d.abs());
+  if (unit === PERCENT_UNIT) return `${sign}${trimmed(abs, 1, locale)}%`;
   const info = getUnit(unit);
   let body: string;
   if (unit === 'IDR') {

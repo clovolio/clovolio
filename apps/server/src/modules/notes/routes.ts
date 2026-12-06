@@ -5,6 +5,7 @@ import { compareMonths, currentMonth } from '@clovolio/core';
 import { badRequest, notFound } from '../../lib/errors.ts';
 import { ErrorBody, MonthParam } from '../../lib/schemas.ts';
 import { requireAuth, requireOwner, userOf } from '../../plugins/guards.ts';
+import { visibility } from '../../lib/visibility.ts';
 import { findGoal } from '../goals/repo.ts';
 import { insertNote, listNotes } from './repo.ts';
 
@@ -38,9 +39,11 @@ export async function noteRoutes(app: FastifyInstance): Promise<void> {
           }),
         },
       },
-      preHandler: requireAuth,
+      preValidation: requireAuth,
     },
     async (req) => {
+      // Viewers see notes and lessons only when the owner shares them (doc 01 §7.2).
+      if (!(await visibility(app, req)).notes) return { items: [], nextCursor: null };
       const page = await listNotes(app.clovolio.db, userOf(req).householdId, {
         cursor: req.query.cursor,
         limit: req.query.limit ?? 50,
@@ -72,7 +75,7 @@ export async function noteRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 201: Type.Object({ id: Type.String() }), 400: ErrorBody, 404: ErrorBody },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req, reply) => {
       const { db, clock, config } = app.clovolio;

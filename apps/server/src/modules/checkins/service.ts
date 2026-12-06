@@ -574,6 +574,18 @@ export function checkinService(app: FastifyInstance) {
               .execute();
         }
       });
+      // Floor alerts for viewers, only for the newest month (not when backfilling history).
+      if (broken.length) {
+        const [latest] = await repo.latestSaved(db, householdId, 1);
+        if (latest?.month === month) {
+          const { reminderService } = await import('../reminders/service.ts');
+          await reminderService(app).floorsBroke(
+            householdId,
+            month,
+            broken.map((x) => x.goal.name),
+          );
+        }
+      }
       return { month, status: 'saved' as const, version: input.version + 1 };
     },
   };

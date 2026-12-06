@@ -14,7 +14,7 @@ import {
   UnitT,
   Version,
 } from '../../lib/schemas.ts';
-import { requireAuth, requireOwner, userOf } from '../../plugins/guards.ts';
+import { requireOwner, userOf } from '../../plugins/guards.ts';
 
 export const LIFE_CATEGORIES = ['house', 'vehicle', 'pilgrimage', 'education', 'other'] as const;
 const Category = Type.Enum([...LIFE_CATEGORIES]);
@@ -51,7 +51,7 @@ export async function lifeEventRoutes(app: FastifyInstance): Promise<void> {
         tags: ['life-events'],
         response: { 200: Type.Object({ items: Type.Array(Event) }) },
       },
-      preHandler: requireAuth,
+      preValidation: requireOwner,
     },
     async (req) => {
       const rows = await db
@@ -89,7 +89,7 @@ export async function lifeEventRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 201: Type.Object({ id: Type.String() }), 400: ErrorBody },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req, reply) => {
       const b = req.body;
@@ -130,7 +130,7 @@ export async function lifeEventRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 200: Ok, 400: ErrorBody, 404: ErrorBody, 409: ErrorBody },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => {
       const hh = userOf(req).householdId;
@@ -166,7 +166,7 @@ export async function lifeEventRoutes(app: FastifyInstance): Promise<void> {
     '/life-events/:id',
     {
       schema: { tags: ['life-events'], params: IdParams, response: { 200: Ok, 404: ErrorBody } },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => {
       const res = await db

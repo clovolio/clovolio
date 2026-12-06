@@ -11,7 +11,7 @@ import {
   PositiveDecimal,
   Version,
 } from '../../lib/schemas.ts';
-import { requireAuth, requireOwner, userOf } from '../../plugins/guards.ts';
+import { requireOwner, userOf } from '../../plugins/guards.ts';
 import { PlatformList } from '../platforms/routes.ts';
 import { checkinService } from './service.ts';
 
@@ -76,7 +76,7 @@ export async function checkinRoutes(app: FastifyInstance): Promise<void> {
           }),
         },
       },
-      preHandler: requireAuth,
+      preValidation: requireOwner,
     },
     async (req) => svc.list(userOf(req).householdId, req.query.cursor, req.query.limit ?? 24),
   );
@@ -95,7 +95,7 @@ export async function checkinRoutes(app: FastifyInstance): Promise<void> {
           404: ErrorBody,
         },
       },
-      preHandler: requireAuth,
+      preValidation: requireOwner,
     },
     async (req) => svc.get(userOf(req).householdId, req.params.month),
   );
@@ -125,7 +125,7 @@ export async function checkinRoutes(app: FastifyInstance): Promise<void> {
           }),
         },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => svc.form(userOf(req).householdId, req.params.month),
   );
@@ -148,7 +148,7 @@ export async function checkinRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 200: Result, 400: ErrorBody, 409: ErrorBody },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => svc.saveDraft(userOf(req).householdId, req.params.month, req.body),
   );
@@ -180,7 +180,7 @@ export async function checkinRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 200: Result, 400: ErrorBody, 404: ErrorBody, 409: ErrorBody },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => svc.save(userOf(req).householdId, req.params.month, req.body),
   );
@@ -241,7 +241,7 @@ export async function checkinRoutes(app: FastifyInstance): Promise<void> {
           409: ErrorBody,
         },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => svc.review(userOf(req).householdId, req.params.month, req.body.version),
   );

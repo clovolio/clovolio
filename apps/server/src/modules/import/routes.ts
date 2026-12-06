@@ -61,7 +61,7 @@ export async function importRoutes(app: FastifyInstance): Promise<void> {
           400: ErrorBody,
         },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => parseUpload(req.body),
   );
@@ -109,7 +109,7 @@ export async function importRoutes(app: FastifyInstance): Promise<void> {
           400: ErrorBody,
         },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => svc.preview(userOf(req).householdId, req.body.rows as Rows, req.body.mapping),
   );
@@ -138,7 +138,7 @@ export async function importRoutes(app: FastifyInstance): Promise<void> {
           400: ErrorBody,
         },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) =>
       svc.commit(userOf(req).householdId, req.body.rows as Rows, req.body.mapping, {
@@ -151,7 +151,7 @@ export async function importRoutes(app: FastifyInstance): Promise<void> {
     '/import/profiles',
     {
       schema: { tags: ['import'], response: { 200: Type.Object({ items: Type.Array(Profile) }) } },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => {
       const rows = await db
@@ -180,7 +180,7 @@ export async function importRoutes(app: FastifyInstance): Promise<void> {
         body: Type.Object({ name: Name, mapping: MappingT }),
         response: { 201: Type.Object({ id: Type.String() }) },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req, reply) => {
       const now = nowIso();
@@ -205,7 +205,7 @@ export async function importRoutes(app: FastifyInstance): Promise<void> {
     '/import/profiles/:id',
     {
       schema: { tags: ['import'], params: IdParams, response: { 200: Ok, 404: ErrorBody } },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => {
       const res = await db

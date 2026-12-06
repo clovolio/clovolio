@@ -10,7 +10,7 @@ import {
   UnitT,
   Version,
 } from '../../lib/schemas.ts';
-import { requireAuth, requireOwner, userOf } from '../../plugins/guards.ts';
+import { requireOwner, userOf } from '../../plugins/guards.ts';
 import { platformService } from './service.ts';
 
 const Kind = Type.Enum(['bank', 'broker', 'exchange', 'wallet', 'personal']);
@@ -54,7 +54,10 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
 
   r.get(
     '/platforms',
-    { schema: { tags: ['platforms'], response: { 200: PlatformList } }, preHandler: requireAuth },
+    {
+      schema: { tags: ['platforms'], response: { 200: PlatformList } },
+      preValidation: requireOwner,
+    },
     async (req) => svc.list(userOf(req).householdId),
   );
 
@@ -70,7 +73,7 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 201: Created, 400: ErrorBody },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req, reply) => {
       return reply.status(201).send({ id: await svc.create(userOf(req).householdId, req.body) });
@@ -91,7 +94,7 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 200: Type.Object({ ok: Type.Literal(true) }), 404: ErrorBody, 409: ErrorBody },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => {
       await svc.update(userOf(req).householdId, req.params.id, req.body);
@@ -113,7 +116,7 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 201: Created, 400: ErrorBody, 404: ErrorBody },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req, reply) => {
       const id = await svc.addHolding(userOf(req).householdId, req.params.id, req.body);
@@ -136,7 +139,7 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 200: Type.Object({ ok: Type.Literal(true) }), 404: ErrorBody, 409: ErrorBody },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => {
       await svc.updateHolding(userOf(req).householdId, req.params.id, req.body);

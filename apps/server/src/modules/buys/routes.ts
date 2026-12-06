@@ -14,7 +14,7 @@ import {
 import { newId, nowIso } from '@clovolio/db';
 import { badRequest, conflict, notFound } from '../../lib/errors.ts';
 import { Decimal, ErrorBody, FiatT, IdParams, Name, Version } from '../../lib/schemas.ts';
-import { requireAuth, requireOwner, userOf } from '../../plugins/guards.ts';
+import { requireOwner, userOf } from '../../plugins/guards.ts';
 import { latestSaved } from '../checkins/repo.ts';
 import { listGoals } from '../goals/repo.ts';
 import { latestLessons } from '../notes/repo.ts';
@@ -91,7 +91,7 @@ export async function buyRoutes(app: FastifyInstance): Promise<void> {
           400: ErrorBody,
         },
       },
-      preHandler: requireAuth,
+      preValidation: requireOwner,
     },
     async (req) => {
       checkAmount(req.body.amount);
@@ -151,7 +151,7 @@ export async function buyRoutes(app: FastifyInstance): Promise<void> {
     '/buys',
     {
       schema: { tags: ['buys'], response: { 200: Type.Object({ items: Type.Array(Buy) }) } },
-      preHandler: requireAuth,
+      preValidation: requireOwner,
     },
     async (req) => {
       const now = clock.now().toISOString();
@@ -193,7 +193,7 @@ export async function buyRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 201: Type.Object({ id: Type.String() }), 400: ErrorBody },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req, reply) => {
       checkAmount(req.body.amount);
@@ -235,7 +235,7 @@ export async function buyRoutes(app: FastifyInstance): Promise<void> {
           409: ErrorBody,
         },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => {
       const hh = userOf(req).householdId;

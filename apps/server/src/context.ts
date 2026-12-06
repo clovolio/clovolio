@@ -2,7 +2,8 @@ import type { Kysely } from 'kysely';
 import type { Database, DialectName } from '@clovolio/db';
 import { newId, nowIso } from '@clovolio/db';
 import type { Config, Features } from './config.ts';
-import type { Extensions } from './extensions.ts';
+import type { Extensions, Notification } from './extensions.ts';
+import type { Mailer } from './lib/mail.ts';
 import type { Clock } from './lib/time.ts';
 import type { PriceService } from './modules/prices/service.ts';
 
@@ -23,6 +24,10 @@ export interface AppContext {
   clock: Clock;
   ext: Extensions;
   prices: PriceService;
+  /** SMTP mailer when SMTP_URL is set. */
+  mailer: Mailer | null;
+  /** Send through every enabled notifier (email, push, downstream ones); failures are logged. */
+  notify(n: Notification): Promise<void>;
   audit(entry: {
     householdId: string | null;
     userId: string | null;

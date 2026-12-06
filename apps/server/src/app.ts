@@ -22,6 +22,9 @@ import {
   type ServerPlugin,
 } from './extensions.ts';
 import { type Clock, systemClock } from './lib/time.ts';
+import { type Mailer, smtpMailer } from './lib/mail.ts';
+import { emailNotifier } from './notifiers/email.ts';
+import { type PushSend, pushNotifier } from './notifiers/push.ts';
 import { registerJobs } from './jobs/index.ts';
 import { type Fetch, coinGeckoProvider, fiatProvider } from './modules/prices/providers.ts';
 import { PriceService } from './modules/prices/service.ts';
@@ -33,6 +36,8 @@ import { timelineRoutes } from './modules/timeline/routes.ts';
 import { importRoutes } from './modules/import/routes.ts';
 import { buyRoutes } from './modules/buys/routes.ts';
 import { backupRoutes } from './modules/backup/routes.ts';
+import { userRoutes } from './modules/users/routes.ts';
+import { reminderRoutes } from './modules/reminders/routes.ts';
 import { registerErrorHandling, registerNotFound } from './plugins/errors.ts';
 import { securityPlugin } from './plugins/security.ts';
 import { sessionPlugin } from './plugins/session.ts';
@@ -68,6 +73,10 @@ export interface BuildAppOptions {
   fetch?: Fetch;
   /** Replace the built-in price providers (e.g. [] in tests); `priceProviders` are added after. */
   builtInPriceProviders?: PriceProvider[];
+  /** Replace the SMTP mailer (tests capture mail); null turns email off. */
+  mailer?: Mailer | null;
+  /** Replace the web push sender (tests). */
+  pushSend?: PushSend;
   /** pino logger options override (tests pass { level: 'silent' } or a stream). */
   logger?: boolean | object;
 }
@@ -120,10 +129,21 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       ]),
       ...(opts.priceProviders ?? []),
     ],
-    notifiers: opts.notifiers ?? [],
+    notifiers: [],
     authProviders: [...BUILT_IN_AUTH_PROVIDERS, ...(opts.authProviders ?? [])],
     scheduler: opts.scheduler ?? null,
   };
+  const mailer =
+    opts.mailer !== undefined
+      ? opts.mailer
+      : config.smtpUrl
+        ? smtpMailer(config.smtpUrl, config.smtpFrom ?? 'Clovolio <clovolio@localhost>')
+        : null;
+  ext.notifiers.push(
+    emailNotifier(db.db, mailer),
+    pushNotifier(db.db, config.rootUrl, opts.pushSend),
+    ...(opts.notifiers ?? []),
+  );
   const ctx: AppContext = {
     config,
     db: db.db,
@@ -132,6 +152,17 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     clock: opts.clock ?? systemClock,
     ext,
     audit: makeAudit(db.db),
+    mailer,
+    async notify(n) {
+      for (const nf of ext.notifiers) {
+        if (!nf.enabled()) continue;
+        try {
+          await nf.send(n);
+        } catch (e) {
+          app.log.warn({ err: e, notifier: nf.id, kind: n.kind }, 'notification failed');
+        }
+      }
+    },
     prices: new PriceService({
       db: db.db,
       clock: opts.clock ?? systemClock,
@@ -177,6 +208,8 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await importRoutes(api);
       await buyRoutes(api);
       await backupRoutes(api);
+      await userRoutes(api);
+      await reminderRoutes(api);
       for (const p of ctx.ext.authProviders)
         if (p.register)
           await api.register(async (a) => p.register!(a), { prefix: `/auth/${p.id}` });

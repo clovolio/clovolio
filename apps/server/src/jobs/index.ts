@@ -1,10 +1,15 @@
 /** Background jobs (doc 06 §10). Idempotent; each records its last run in kv. */
 import type { FastifyInstance } from 'fastify';
 import { nowIso } from '@clovolio/db';
+import { reminderService } from '../modules/reminders/service.ts';
 
 export const JOBS = {
   prices: '*/10 * * * *',
   cleanup: '30 3 * * *',
+  // Times are in TZ (default Asia/Jakarta): the 1st at 08:00, Sunday 19:00, every 15 minutes.
+  monthly: '0 8 1 * *',
+  weekly: '0 19 * * 0',
+  cooling: '*/15 * * * *',
 } as const;
 
 async function recordRun(app: FastifyInstance, name: string) {
@@ -43,5 +48,11 @@ export function registerJobs(app: FastifyInstance) {
     await cleanup(app);
     await recordRun(app, 'cleanup');
   });
+  const r = reminderService(app);
+  for (const name of ['monthly', 'weekly', 'cooling'] as const)
+    s.schedule(name, JOBS[name], async () => {
+      await (name === 'cooling' ? r.coolingEnded() : r[name]());
+      await recordRun(app, name);
+    });
   app.addHook('onClose', async () => s.stop());
 }

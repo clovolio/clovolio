@@ -35,7 +35,7 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
 
   r.get(
     '/settings',
-    { schema: { tags: ['settings'], response: { 200: Settings } }, preHandler: requireAuth },
+    { schema: { tags: ['settings'], response: { 200: Settings } }, preValidation: requireAuth },
     async (req) => view(userOf(req).householdId),
   );
 
@@ -51,7 +51,7 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 200: Settings, 409: ErrorBody },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => {
       const hh = userOf(req).householdId;
@@ -84,7 +84,7 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
         tags: ['settings'],
         response: { 200: Type.Object({ codes: Type.Array(Type.String()) }) },
       },
-      preHandler: requireAuth,
+      preValidation: requireAuth,
     },
     async (req) => ({ codes: await displayCurrencies(db, userOf(req).householdId) }),
   );
@@ -99,7 +99,7 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 200: Type.Object({ codes: Type.Array(Type.String()) }), 400: ErrorBody },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => {
       const hh = userOf(req).householdId;
@@ -132,7 +132,7 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
           }),
         },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async () => {
       const { config, dialect, prices } = app.clovolio;

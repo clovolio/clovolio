@@ -13,6 +13,8 @@ import {
 } from '../../lib/schemas.ts';
 import { requireAuth, requireOwner, userOf } from '../../plugins/guards.ts';
 import { goalService } from './service.ts';
+import { maskGoal } from '../../lib/masking.ts';
+import { visibility } from '../../lib/visibility.ts';
 
 const Kind = Type.Union([Type.Literal('floor'), Type.Literal('target')]);
 const Measure = Type.Union([
@@ -97,12 +99,20 @@ export async function goalRoutes(app: FastifyInstance): Promise<void> {
             latestMonth: Type.Union([Type.String(), Type.Null()]),
             coach: Coach,
             items: Type.Array(Goal),
+            /** Amounts are percents of each goal's target (viewer with amounts hidden). */
+            masked: Type.Boolean(),
           }),
         },
       },
-      preHandler: requireAuth,
+      preValidation: requireAuth,
     },
-    async (req) => svc.list(userOf(req).householdId),
+    async (req) => {
+      const [res, vis] = await Promise.all([
+        svc.list(userOf(req).householdId),
+        visibility(app, req),
+      ]);
+      return { ...res, items: res.items.map((g) => maskGoal(g, vis)), masked: !vis.amounts };
+    },
   );
 
   r.post(
@@ -113,7 +123,7 @@ export async function goalRoutes(app: FastifyInstance): Promise<void> {
         body: Type.Object(GoalFields),
         response: { 201: Type.Object({ id: Type.String() }), 400: ErrorBody },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req, reply) =>
       reply.status(201).send({ id: await svc.create(userOf(req).householdId, req.body) }),
@@ -143,7 +153,7 @@ export async function goalRoutes(app: FastifyInstance): Promise<void> {
           409: ErrorBody,
         },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => {
       await svc.update(userOf(req).householdId, req.params.id, req.body);
@@ -174,9 +184,22 @@ export async function goalRoutes(app: FastifyInstance): Promise<void> {
           404: ErrorBody,
         },
       },
-      preHandler: requireAuth,
+      preValidation: requireAuth,
     },
-    async (req) => svc.history(userOf(req).householdId, req.params.id),
+    async (req) => {
+      const [res, vis] = await Promise.all([
+        svc.history(userOf(req).householdId, req.params.id),
+        visibility(app, req),
+      ]);
+      if (vis.amounts && vis.notes) return res;
+      return {
+        items: res.items.map((h) => ({
+          ...h,
+          ...(vis.amounts || h.field !== 'amount' ? {} : { oldValue: null, newValue: null }),
+          ...(vis.notes ? {} : { reason: null }),
+        })),
+      };
+    },
   );
 
   r.delete(
@@ -188,7 +211,7 @@ export async function goalRoutes(app: FastifyInstance): Promise<void> {
         querystring: Type.Object({ version: Version }),
         response: { 200: Type.Object({ ok: Type.Literal(true) }), 404: ErrorBody, 409: ErrorBody },
       },
-      preHandler: requireOwner,
+      preValidation: requireOwner,
     },
     async (req) => {
       await svc.archive(userOf(req).householdId, req.params.id, req.query.version);
