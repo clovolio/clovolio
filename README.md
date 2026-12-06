@@ -93,8 +93,8 @@ docker compose -f docker/docker-compose.yml up -d
 Open http://localhost:3000 and complete the setup. Put Clovolio behind a reverse proxy with HTTPS
 (for example Caddy) before using it over a network.
 
-To use Postgres instead of SQLite: `docker/docker-compose.postgres.yml` (also set
-`POSTGRES_PASSWORD`).
+To use Postgres (17, fully supported from 1.0) instead of SQLite:
+`docker/docker-compose.postgres.yml` (also set `POSTGRES_PASSWORD`).
 
 Forgot a password? `docker compose -f docker/docker-compose.yml exec clovolio clovolio reset-password you@example.com`
 

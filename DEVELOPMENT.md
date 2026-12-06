@@ -43,7 +43,7 @@ pnpm lint         # ESLint + Prettier
 pnpm typecheck    # tsc and svelte-check
 pnpm test         # unit + integration on SQLite
 pnpm build        # web bundle
-pnpm test:e2e     # Playwright smoke test (builds, starts a server on :3100)
+pnpm test:e2e     # Playwright suite with axe checks (builds, starts a server on :3100)
 ```
 
 Postgres tests:
@@ -51,6 +51,8 @@ Postgres tests:
 ```sh
 docker compose -f docker/docker-compose.dev.yml up -d
 TEST_DATABASE_URL=postgres://clovolio:clovolio@localhost:54329/clovolio pnpm test:pg
+# The whole Playwright suite on Postgres (a fresh "e2e" schema each run):
+E2E_DATABASE_URL=postgres://clovolio:clovolio@localhost:54329/clovolio pnpm test:e2e
 ```
 
 Locally, Playwright can reuse an installed browser: `PW_CHANNEL=msedge pnpm test:e2e`
@@ -64,7 +66,10 @@ pnpm db:migrate
 ```
 
 Use portable schema only: TEXT for ids, decimals, JSON and timestamps; INTEGER for booleans.
-Never edit a migration after it has been released.
+Never edit a migration after it has been released: `packages/db/src/migrations/checksums.json`
+holds a hash of each one and the tests fail when a file changes. When you tag a release, add its
+last migration to `released.ts` and its hash to `checksums.json`; the upgrade-path tests then
+migrate a database from that version's schema to the latest one on SQLite and Postgres.
 
 ## API types
 

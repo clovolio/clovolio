@@ -72,6 +72,8 @@ test('two-step login: turn on, log in with a code, turn off', async ({ page }, i
     hotp(base32Decode(secret), Math.floor(Date.now() / 30000) + ahead);
   await login(page);
   await page.goto('/settings');
+  // Wait for the two-step card; the push card further down also has a "Turn on" button.
+  await expect(page.getByText(/^Off\. Turn it on so a stolen password/)).toBeVisible();
   await page.getByRole('button', { name: 'Turn on' }).first().click();
   await expect(page.getByRole('img', { name: 'QR code for your authenticator app' })).toBeVisible();
   const secret = (await page.getByText(/Or type this key:/).textContent())!.split(': ')[1]!.trim();
@@ -95,6 +97,7 @@ test('two-step login: turn on, log in with a code, turn off', async ({ page }, i
   await expect(page.getByRole('heading', { name: 'Your goals' })).toBeVisible();
 
   await page.goto('/settings');
+  await expect(page.getByText(/^On\. \d recovery codes left\./)).toBeVisible();
   await page.getByRole('button', { name: 'Turn off' }).first().click();
   await page.getByLabel('Your password, to turn it off').fill('e2e-password-123');
   await page.getByRole('button', { name: 'Turn off' }).first().click();
@@ -105,6 +108,8 @@ test('keyboard: the skip link comes first and focus is visible', async ({ page }
   test.skip(info.project.name !== 'desktop', 'keyboard on desktop');
   await login(page);
   await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Your goals' })).toBeVisible();
+  await page.waitForLoadState('networkidle');
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: 'Skip to content' });
   await expect(skip).toBeFocused();

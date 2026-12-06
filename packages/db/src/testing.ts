@@ -15,7 +15,12 @@ export interface TestDb extends Db {
   searchPath?: string;
 }
 
-export async function createTestDb(extra: readonly MigrationFolder[] = []): Promise<TestDb> {
+/** `migrate: false` gives an empty database (upgrade-path tests migrate it themselves). */
+export async function createTestDb(
+  extra: readonly MigrationFolder[] = [],
+  opts: { migrate?: boolean } = {},
+): Promise<TestDb> {
+  const migrate = opts.migrate ?? true;
   const pgUrl = process.env.TEST_DATABASE_URL;
   if (pgUrl) {
     const schema = `t_${newId().toLowerCase()}`;
@@ -23,7 +28,7 @@ export async function createTestDb(extra: readonly MigrationFolder[] = []): Prom
     await sql`create schema ${sql.id(schema)}`.execute(admin.db);
     await admin.close();
     const conn = connect(pgUrl, { searchPath: schema });
-    await migrateToLatest(conn.db, extra);
+    if (migrate) await migrateToLatest(conn.db, extra);
     const url = new URL(pgUrl);
     url.searchParams.set('options', `-c search_path=${schema}`);
     return {
@@ -42,7 +47,7 @@ export async function createTestDb(extra: readonly MigrationFolder[] = []): Prom
   const dir = mkdtempSync(join(tmpdir(), 'clovolio-test-'));
   const url = `file:${join(dir, 'test.db')}`;
   const conn = connect(url);
-  await migrateToLatest(conn.db, extra);
+  if (migrate) await migrateToLatest(conn.db, extra);
   return {
     ...conn,
     url,

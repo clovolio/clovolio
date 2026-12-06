@@ -55,6 +55,23 @@ export async function migrateToLatest(
   return out;
 }
 
+/** Core migrations up to and including `name` (tests start from a released schema). */
+export async function migrateCoreTo(db: Kysely<Database>, name: string): Promise<void> {
+  const schema =
+    db.getExecutor().adapter instanceof PostgresAdapter
+      ? (await sql<{ s: string }>`select current_schema() as s`.execute(db)).rows[0]?.s
+      : undefined;
+  const migrator = new Migrator({
+    db,
+    ...(schema ? { migrationTableSchema: schema } : {}),
+    provider: { getMigrations: async () => coreMigrations },
+    migrationTableName: 'kysely_migration',
+    migrationLockTableName: 'kysely_migration_lock',
+  });
+  const { error } = await migrator.migrateTo(name);
+  if (error) throw error instanceof Error ? error : new Error(String(error));
+}
+
 /** Core migrations not yet applied, and whether any were applied before (an existing install). */
 export async function migrationStatus(
   db: Kysely<Database>,
