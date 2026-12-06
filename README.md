@@ -3,7 +3,7 @@
 **A goal-first net worth tracker you host yourself.**
 
 Most trackers start from a dashboard of returns. Clovolio starts from the promises you make to
-yourself: "never let my emergency cash drop below Rp 40 jt", "hold 0.05 BTC by 2028". Once a
+yourself: "never let my emergency cash drop below Rp 40M", "hold 0.05 BTC by 2028". Once a
 month you do a short check-in, and Clovolio tells you whether every goal is still safe.
 
 > Status: **0.1, early development.** Not ready for real use yet. Interfaces and data may change.

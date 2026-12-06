@@ -28,18 +28,26 @@ function trimmed(abs: DecimalString, places: number, locale: Locale): string {
   return group(toDecimalString(dec(abs).toDecimalPlaces(places, 4)), locale);
 }
 
+/** Millions and billions: "jt" / "M" (miliar) in Indonesian, "M" / "B" in English. */
+const IDR_SUFFIX: Record<Locale, { million: string; billion: string }> = {
+  en: { million: 'M', billion: 'B' },
+  id: { million: ' jt', billion: ' M' },
+};
+
 function idrCompact(abs: DecimalString, locale: Locale): string {
   const v = dec(abs);
-  if (v.gte(1e9)) return `Rp ${trimmed(toDecimalString(v.dividedBy(1e9)), 2, locale)} M`;
+  const sfx = IDR_SUFFIX[locale];
+  if (v.gte(1e9))
+    return `Rp ${trimmed(toDecimalString(v.dividedBy(1e9)), 2, locale)}${sfx.billion}`;
   if (v.gte(1e6)) {
-    const jt = toDecimalString(v.dividedBy(1e6));
-    return `Rp ${trimmed(jt, v.gte(1e8) ? 0 : 1, locale)} jt`;
+    const mn = toDecimalString(v.dividedBy(1e6));
+    return `Rp ${trimmed(mn, v.gte(1e8) ? 0 : 1, locale)}${sfx.million}`;
   }
   return `Rp ${fixed(abs, 0, locale)}`;
 }
 
 export interface MoneyFormatOptions {
-  /** Short form for summaries ("Rp 161 jt"); full form for tables and inputs. */
+  /** Short form for summaries ("Rp 161M", id "Rp 161 jt"); full form for tables and inputs. */
   compact?: boolean;
 }
 

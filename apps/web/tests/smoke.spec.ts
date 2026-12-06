@@ -42,7 +42,7 @@ test('first run: setup, platform, holdings, check-in with review, goal', async (
     page.getByText('Add a rate for every currency or coin in this check-in.'),
   ).toBeVisible();
   await page.getByLabel('1 USD in IDR').fill('16,500');
-  await expect(page.getByText('≈ Rp 8.3 jt')).toBeVisible();
+  await expect(page.getByText('≈ Rp 8.3M')).toBeVisible();
   await expect(page.getByText('Typed by you')).toBeVisible();
   await page.getByRole('button', { name: 'Review against goals' }).click();
   await expect(page.getByRole('heading', { name: 'All floors kept' })).toBeVisible();
@@ -56,8 +56,8 @@ test('first run: setup, platform, holdings, check-in with review, goal', async (
   await page.getByRole('button', { name: 'Save goal' }).click();
   await expect(page.getByRole('heading', { name: 'Cash floor' })).toBeVisible();
   await expect(page.getByText('Below floor')).toBeVisible();
-  await expect(page.getByText(/Ingat: Cash floor is below its floor/)).toBeVisible();
-  await expect(page.getByText('Rp 39.3 jt').first()).toBeVisible();
+  await expect(page.getByText(/Remember: Cash floor is below its floor/)).toBeVisible();
+  await expect(page.getByText('Rp 39.3M').first()).toBeVisible();
 });
 
 test('backfill a past month that breaks the floor and realign it', async ({ page }, info) => {
@@ -76,7 +76,7 @@ test('backfill a past month that breaks the floor and realign it', async ({ page
   await page.getByRole('button', { name: 'Save plan and check-in' }).click();
   await expect(page.getByText(/Write a short note first/)).toBeVisible();
   await page.getByLabel('Months', { exact: true }).selectOption('4');
-  await expect(page.getByText('Save Rp 5 jt a month for 4 months')).toBeVisible();
+  await expect(page.getByText('Save Rp 5M a month for 4 months')).toBeVisible();
   await page.getByLabel(/What happened/).fill('Paid the house roof from cash.');
   await page.getByRole('button', { name: 'Save plan and check-in' }).click();
   await expect(page.getByRole('heading', { name: 'Your goals' })).toBeVisible();
@@ -110,7 +110,7 @@ Total			1	`,
 
   await page.getByRole('link', { name: 'Timeline' }).first().click();
   await expect(page.getByRole('heading', { name: 'Timeline', exact: true })).toBeVisible();
-  await expect(page.getByText('Rp 18 jt')).toBeVisible();
+  await expect(page.getByText('Rp 18M')).toBeVisible();
   await page.getByLabel('Event name').fill('House roof');
   await page.getByLabel('Year').selectOption(String(now.getUTCFullYear() - 1));
   await page.locator('#ev-amount').fill('20,000,000');

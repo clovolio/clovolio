@@ -12,4 +12,8 @@ describe('messages', () => {
       expect(String((id as Record<string, string>)[k]).trim(), k).not.toBe('');
     }
   });
+
+  it('keeps Indonesian words out of the English messages', () => {
+    for (const [k, v] of Object.entries(en)) expect(v, k).not.toMatch(/\bIngat\b/i);
+  });
 });

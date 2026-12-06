@@ -62,7 +62,8 @@ browser ──► Fastify: security (helmet CSP, rate limit, CSRF header) ─►
   amounts, no SQL sums; `pnpm check:money` enforces this (`// not money` marks safe conversions).
 - Core is test-first with 100 % line coverage.
 - Goals measure by asset class (in a fiat currency), in BTC units, or in stablecoins (USDT).
-- Formatting (`en`, `id`): compact amounts on summaries ("Rp 161 jt"), full amounts in inputs.
+- Formatting (`en`, `id`): compact amounts on summaries ("Rp 161M" in English, "Rp 161 jt" in Indonesian), full
+  amounts in inputs. English copy is plain English; translations may keep familiar English words.
 
 ## Main flows
 

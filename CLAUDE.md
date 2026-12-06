@@ -1,6 +1,6 @@
 # Clovolio
 
-Clovolio is a goal-first net worth tracker. Users set floors ("never below Rp 40 jt") and
+Clovolio is a goal-first net worth tracker. Users set floors ("never below Rp 40M") and
 targets ("0.05 BTC by 2028"), do a short monthly check-in, and Clovolio says whether every
 goal is still safe. This repo is the open source, self-hosted edition (AGPL-3.0).
 

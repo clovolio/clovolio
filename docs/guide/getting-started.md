@@ -33,8 +33,8 @@ Next month the form starts from last month's numbers; change only what moved.
 
 On **Goals**, add a goal:
 
-- **Floor**: "never below Rp 40 jt in cash". The card shows how much is free above it.
-- **Target**: "0.05 BTC" or "Rp 500 jt in stocks by 2028". With a date, the card shows how much
+- **Floor**: "never below Rp 40M in cash". The card shows how much is free above it.
+- **Target**: "0.05 BTC" or "Rp 500M in stocks by 2028". With a date, the card shows how much
   you need per month and whether last month kept pace.
 
 The line under the title tells you the state of everything at a glance.

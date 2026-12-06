@@ -8,16 +8,18 @@ import {
 } from '../src/format.ts';
 
 describe('formatMoney IDR', () => {
-  it('compacts to jt and M per locale', () => {
-    expect(formatMoney('161000000', 'IDR', 'en', { compact: true })).toBe('Rp 161 jt');
+  it('compacts to M/B in en and jt/M in id', () => {
+    expect(formatMoney('161000000', 'IDR', 'en', { compact: true })).toBe('Rp 161M');
     expect(formatMoney('161400000', 'IDR', 'id', { compact: true })).toBe('Rp 161 jt');
-    expect(formatMoney('7500000', 'IDR', 'en', { compact: true })).toBe('Rp 7.5 jt');
+    expect(formatMoney('7500000', 'IDR', 'en', { compact: true })).toBe('Rp 7.5M');
     expect(formatMoney('7500000', 'IDR', 'id', { compact: true })).toBe('Rp 7,5 jt');
-    expect(formatMoney('1500000000', 'IDR', 'en', { compact: true })).toBe('Rp 1.5 M');
+    expect(formatMoney('1500000000', 'IDR', 'en', { compact: true })).toBe('Rp 1.5B');
     expect(formatMoney('1500000000', 'IDR', 'id', { compact: true })).toBe('Rp 1,5 M');
     expect(formatMoney('1234000000', 'IDR', 'id', { compact: true })).toBe('Rp 1,23 M');
     expect(formatMoney('950000', 'IDR', 'id', { compact: true })).toBe('Rp 950.000');
-    expect(formatMoney('-9000000', 'IDR', 'en', { compact: true })).toBe('−Rp 9 jt');
+    expect(formatMoney('1234000000', 'IDR', 'en', { compact: true })).toBe('Rp 1.23B');
+    expect(formatMoney('950000', 'IDR', 'en', { compact: true })).toBe('Rp 950,000');
+    expect(formatMoney('-9000000', 'IDR', 'en', { compact: true })).toBe('−Rp 9M');
   });
   it('writes full amounts with locale grouping', () => {
     expect(formatMoney('1500000', 'IDR', 'en')).toBe('Rp 1,500,000');
@@ -86,7 +88,7 @@ describe('format edge cases', () => {
   it('handles negatives in inputs and compact zeros', () => {
     expect(formatAmountInput('-1500', 'USD', 'en')).toBe('-1,500');
     expect(formatMoney('0', 'IDR', 'en', { compact: true })).toBe('Rp 0');
-    expect(formatMoney('250000000', 'IDR', 'en', { compact: true })).toBe('Rp 250 jt');
+    expect(formatMoney('250000000', 'IDR', 'en', { compact: true })).toBe('Rp 250M');
     expect(formatMoney('15.25', 'SAR', 'en')).toBe('SAR 15.25');
     expect(formatMoney('-0.5', 'ETH', 'en')).toBe('−0.5 ETH');
   });
