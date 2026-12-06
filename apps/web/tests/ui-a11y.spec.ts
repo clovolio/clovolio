@@ -100,3 +100,23 @@ test('two-step login: turn on, log in with a code, turn off', async ({ page }, i
   await page.getByRole('button', { name: 'Turn off' }).first().click();
   await expect(page.getByText('Two-step login is off.')).toBeVisible();
 });
+
+test('keyboard: the skip link comes first and focus is visible', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'keyboard on desktop');
+  await login(page);
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Skip to content' });
+  await expect(skip).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main')).toBeFocused();
+  // Tab to the first control in the page and check the focus ring (2 px, doc 05 §11).
+  await page.keyboard.press('Tab');
+  const outline = await page.evaluate(() => {
+    const el = document.activeElement as HTMLElement;
+    const s = getComputedStyle(el);
+    return { width: Number.parseFloat(s.outlineWidth), style: s.outlineStyle, tag: el.tagName };
+  });
+  expect(outline.style).not.toBe('none');
+  expect(outline.width).toBeGreaterThanOrEqual(2);
+});
