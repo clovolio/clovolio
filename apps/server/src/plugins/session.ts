@@ -36,6 +36,7 @@ export async function sessionPlugin(app: FastifyInstance): Promise<void> {
       .where('sessions.token_hash', '=', hashToken(unsigned.value))
       .executeTakeFirst();
     if (!row || row.expires_at <= clock.now().toISOString()) return;
+    app.clovolio.prices.markActivity();
     req.sessionId = row.session_id;
     req.user = {
       id: row.id,

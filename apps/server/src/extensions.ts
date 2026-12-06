@@ -13,12 +13,23 @@ export interface PlatformSource {
   label: string;
 }
 
-/** A source of usd_per_unit prices (built in from 0.2: CoinGecko Demo, ExchangeRate-API). */
+export interface PriceQuote {
+  unit: string;
+  usdPerUnit: string;
+  /** Shown in Settings, e.g. 'coingecko'. */
+  source: string;
+}
+
+/** A source of usd_per_unit prices (built in: CoinGecko Demo for coins, ExchangeRate-API for fiat). */
 export interface PriceProvider {
   id: string;
+  kind: 'crypto' | 'fiat';
   /** Units this provider can price. */
   supports(unit: string): boolean;
-  fetch(units: readonly string[]): Promise<{ unit: string; usdPerUnit: string }[]>;
+  /** Current prices, one batched call. */
+  fetch(units: readonly string[]): Promise<PriceQuote[]>;
+  /** Prices on a past date (YYYY-MM-DD), where the provider has history. */
+  history?(units: readonly string[], date: string): Promise<PriceQuote[]>;
 }
 
 export interface Notification {

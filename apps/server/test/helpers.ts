@@ -36,7 +36,11 @@ export async function makeApp(
     LOG_LEVEL: 'info',
     ...env,
   });
+  const offline = (async () => {
+    throw new Error('network is disabled in tests');
+  }) as typeof fetch;
   const app = await buildApp({
+    fetch: offline,
     config,
     db,
     clock,

@@ -22,6 +22,10 @@ import {
   type ServerPlugin,
 } from './extensions.ts';
 import { type Clock, systemClock } from './lib/time.ts';
+import { registerJobs } from './jobs/index.ts';
+import { type Fetch, coinGeckoProvider, fiatProvider } from './modules/prices/providers.ts';
+import { PriceService } from './modules/prices/service.ts';
+import { priceRoutes } from './modules/prices/routes.ts';
 import { registerErrorHandling, registerNotFound } from './plugins/errors.ts';
 import { securityPlugin } from './plugins/security.ts';
 import { sessionPlugin } from './plugins/session.ts';
@@ -53,6 +57,10 @@ export interface BuildAppOptions {
   scheduler?: Scheduler;
   /** Serve the built web app from this directory (default: config.webRoot). */
   webRoot?: string | null;
+  /** fetch used by the built-in price providers (tests inject a fake). */
+  fetch?: Fetch;
+  /** Replace the built-in price providers (e.g. [] in tests); `priceProviders` are added after. */
+  builtInPriceProviders?: PriceProvider[];
   /** pino logger options override (tests pass { level: 'silent' } or a stream). */
   logger?: boolean | object;
 }
@@ -98,7 +106,13 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     features: opts.features ?? {},
     migrationFolders: opts.migrationFolders ?? [],
     platformSources: [...BUILT_IN_PLATFORM_SOURCES, ...(opts.platformSources ?? [])],
-    priceProviders: opts.priceProviders ?? [],
+    priceProviders: [
+      ...(opts.builtInPriceProviders ?? [
+        ...(config.coingeckoApiKey ? [coinGeckoProvider(config.coingeckoApiKey, opts.fetch)] : []),
+        ...(config.fiatRatesProvider === 'none' ? [] : [fiatProvider(opts.fetch)]),
+      ]),
+      ...(opts.priceProviders ?? []),
+    ],
     notifiers: opts.notifiers ?? [],
     authProviders: [...BUILT_IN_AUTH_PROVIDERS, ...(opts.authProviders ?? [])],
     scheduler: opts.scheduler ?? null,
@@ -111,6 +125,13 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     clock: opts.clock ?? systemClock,
     ext,
     audit: makeAudit(db.db),
+    prices: new PriceService({
+      db: db.db,
+      clock: opts.clock ?? systemClock,
+      providers: ext.priceProviders,
+      log: app.log,
+      tz: config.tz,
+    }),
   };
   app.decorate('clovolio', ctx);
   if (ownDb) app.addHook('onClose', async () => db.close());
@@ -141,6 +162,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await checkinRoutes(api);
       await goalRoutes(api);
       await summaryRoutes(api);
+      await priceRoutes(api);
       for (const p of ctx.ext.authProviders)
         if (p.register)
           await api.register(async (a) => p.register!(a), { prefix: `/auth/${p.id}` });
@@ -152,6 +174,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
   const webRoot = opts.webRoot === undefined ? config.webRoot : opts.webRoot;
   const spa = webRoot ? await webPlugin(app, resolve(webRoot)) : false;
   registerNotFound(app, spa);
+  registerJobs(app);
 
   return app;
 }

@@ -4,6 +4,7 @@ import { newId, nowIso } from '@clovolio/db';
 import type { Config, Features } from './config.ts';
 import type { Extensions } from './extensions.ts';
 import type { Clock } from './lib/time.ts';
+import type { PriceService } from './modules/prices/service.ts';
 
 export interface SessionUser {
   id: string;
@@ -21,6 +22,7 @@ export interface AppContext {
   features: Features;
   clock: Clock;
   ext: Extensions;
+  prices: PriceService;
   audit(entry: {
     householdId: string | null;
     userId: string | null;

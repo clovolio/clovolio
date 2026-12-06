@@ -31,6 +31,7 @@
     "@fastify/swagger-ui": "^6.1.5",
     "@fastify/type-provider-typebox": "^6.3.0",
     "@node-rs/argon2": "^2.2.2",
+    "croner": "^11.0.1",
     "fastify": "^5.12.8",
     "fastify-plugin": "^5.0.1",
     "kysely": "^0.29.9",

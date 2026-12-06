@@ -53,7 +53,9 @@ export function usdPerUnitFromBase(
 
 /** usd_per_unit → "1 UNIT = n BASE" for display and editing. */
 export function basePerUnit(usdPerUnit: DecimalString, usdPerBase: DecimalString): DecimalString {
-  return toDecimalString(dec(usdPerUnit).dividedBy(dec(usdPerBase)));
+  return toDecimalString(
+    dec(usdPerUnit).dividedBy(dec(usdPerBase)).toDecimalPlaces(CONVERT_PLACES),
+  );
 }
 
 /**

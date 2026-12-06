@@ -100,3 +100,9 @@ describe('gold and rate layers', () => {
     });
   });
 });
+
+describe('basePerUnit precision', () => {
+  it('drops pivot tails', () => {
+    expect(basePerUnit('90000', usdPerBaseFromUsd('16500'))).toBe('1485000000');
+  });
+});
