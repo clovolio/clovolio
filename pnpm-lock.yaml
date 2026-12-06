@@ -152,40 +152,6 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
 
-  examples/downstream-hello:
-    dependencies:
-      '@clovolio/server':
-        specifier: workspace:*
-        version: link:../../apps/server
-      '@clovolio/web':
-        specifier: workspace:*
-        version: link:../../apps/web
-      svelte:
-        specifier: ^5.60.2
-        version: 5.60.2(@typescript-eslint/types@8.74.0)
-      typebox:
-        specifier: ^1.4.8
-        version: 1.4.8
-    devDependencies:
-      '@clovolio/config':
-        specifier: workspace:*
-        version: link:../../packages/config
-      '@clovolio/db':
-        specifier: workspace:*
-        version: link:../../packages/db
-      '@sveltejs/vite-plugin-svelte':
-        specifier: ^7.3.3
-        version: 7.3.3(svelte@5.60.2(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
-      fastify:
-        specifier: ^5.12.8
-        version: 5.12.8
-      vite:
-        specifier: ^8.4.1
-        version: 8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)
-      vitest:
-        specifier: ^5.1.2
-        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
-
   packages/config:
     dependencies:
       eslint:

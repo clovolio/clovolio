@@ -27,7 +27,6 @@ apps/web        Svelte 5 SPA: lib/router, lib/ui, lib/layout, lib/features, page
 packages/core   Pure domain logic: money, units, rates, goals, totals, formatting
 packages/db     Kysely types, SQLite/Postgres connection, migrations
 packages/config Shared tsconfig and ESLint presets
-examples/       downstream-hello: proves the extension API
 docker/         Dockerfile and compose files
 docs/adr        Architecture decision records
 ```

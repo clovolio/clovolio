@@ -30,7 +30,6 @@ jobs:
         run: pnpm gen:api && git diff --exit-code apps/server/openapi.json apps/web/src/lib/api/schema.d.ts
       - run: pnpm test
       - run: pnpm build
-      - run: pnpm --filter @clovolio/example-downstream-hello build
       - name: Playwright (desktop + phone, axe)
         run: |
           pnpm --filter @clovolio/web exec playwright install --with-deps chromium

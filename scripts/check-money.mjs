@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
-const DIRS = ['apps', 'packages', 'examples'];
+const DIRS = ['apps', 'packages'];
 const SKIP_DIRS = new Set([
   'node_modules',
   'dist',

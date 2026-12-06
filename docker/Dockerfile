@@ -15,7 +15,6 @@ COPY packages/core/package.json packages/core/
 COPY packages/db/package.json packages/db/
 COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
-COPY examples/downstream-hello/package.json examples/downstream-hello/
 
 # Build the web app.
 FROM manifests AS build

@@ -29,7 +29,8 @@ Order of authority when they disagree:
   code-defined router (not SvelteKit), Kysely on SQLite (`better-sqlite3`) and Postgres (`pg`),
   decimal.js, Paraglide i18n (`en` default, `id`), Vitest + Playwright, Docker.
 - Layout: `apps/server`, `apps/web`, `packages/core`, `packages/db`, `packages/config`,
-  `docker/`, `docs/` (public docs only: ADRs and user guides), `examples/`.
+  `docker/`, `docs/` (public docs only: ADRs and user guides). No `examples/` in the public
+  repo: the downstream sample lives in `tmp/examples/downstream-hello` (gitignored).
 - Data: rates use a USD pivot (`usd_per_unit`); every domain table has `household_id`,
   `created_at`, `updated_at`, `version`; amounts and rates are decimal strings.
 - Design: "Emas Terang" tokens as CSS variables in `apps/web/src/styles/tokens.css`;

@@ -20,8 +20,11 @@ notifiers, authProviders, scheduler })`; plugins mount under `/api/v1` and use `
 - Data: every domain table has `household_id`; repo functions take it first.
 
 Packages stay workspace-internal (0.x, not published) until hosted work starts.
-`examples/downstream-hello` uses only these exports and runs in CI.
+A sample downstream build that uses only these exports was kept in the repository until 1.0;
+it now lives outside the public repository, so CI no longer builds it.
 
 ## Consequences
 
 - These exports are treated as public API: changes need a note in the changelog.
+- With the sample build out of CI, a change that breaks an extension point is caught only by the
+  server and web tests, not by a downstream build.

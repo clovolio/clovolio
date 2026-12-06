@@ -6,6 +6,11 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Removed
+
+- The sample downstream build (`examples/downstream-hello`) is no longer in the repository or CI.
+  The extension API it exercised (ADR-0005) is unchanged.
+
 ## [1.0.0] - 2026-12-06
 
 The first stable version of the self-hosted edition: everything in phase 1 of the plan, on SQLite
