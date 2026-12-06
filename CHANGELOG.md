@@ -6,6 +6,31 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-06
+
+### Added
+
+- Household page: members, invites by email (through your SMTP server) or a single-use link that
+  expires in 24 hours, role changes and removal (at least one owner stays).
+- Viewers: read-only access to goals, goal history, timeline and totals. Owners choose whether
+  viewers see amounts or only percentages and status, see notes and lessons, and get floor
+  alerts. Masking happens on the server: hidden amounts are never sent.
+- Reminders: monthly check-in (the 1st, 08:00 in `TZ`), weekly goals (Sunday 19:00), cooling-off
+  end, and floor alerts for viewers; by email (SMTP) and web push. Each is sent once.
+- Installable web app: manifest, icons, and a service worker that caches the app shell only
+  (never API responses). Offline, the app shows a bar and disables inputs.
+- `RATE_LIMIT_PER_MINUTE` sets the per-IP API limit (default 600).
+
+### Changed
+
+- Accounts, check-ins, buys, life events and backups are owner-only; viewers get 403.
+- Route guards run before body validation, so a viewer gets 403 instead of a validation error.
+
+### Fixed
+
+- Accessibility: the saved check-in page has a level-1 heading; the life event amount has a label.
+- Layout: the timeline no longer overflows at 320 px.
+
 ## [0.4.0] - 2026-12-06
 
 ### Added
