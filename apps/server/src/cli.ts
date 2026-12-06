@@ -4,9 +4,11 @@
  * Runs inside the container: `docker compose exec clovolio clovolio reset-password you@example.com`.
  */
 import { randomBytes } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { currentMonth } from '@clovolio/core';
-import { connect, migrateToLatest, newId, nowIso } from '@clovolio/db';
+import { connect, migrateToLatest, newId, nowIso, parseDatabaseUrl } from '@clovolio/db';
+import { backupService } from './modules/backup/service.ts';
 import { ConfigError, loadConfig } from './config.ts';
 import { seedDemo } from './demo.ts';
 import { hashPassword, MIN_PASSWORD_LENGTH } from './lib/password.ts';
@@ -19,6 +21,10 @@ Commands:
   create-user <email> --name <n> [--role viewer|owner]
                                   Add a member and print a one-time password
   seed-demo                       Fill an empty household with generic demo data
+  backup [--out <file>] [--plain] Write a backup; encrypted with CLOVOLIO_BACKUP_PASSPHRASE
+                                  unless --plain
+  restore <file> [--mode merge|replace]
+                                  Restore a backup (CLOVOLIO_BACKUP_PASSPHRASE if encrypted)
 `;
 
 const newPassword = () => randomBytes(12).toString('base64url');
@@ -30,6 +36,9 @@ export async function run(argv: string[], env = process.env, out = console): Pro
     options: {
       name: { type: 'string' },
       role: { type: 'string' },
+      out: { type: 'string' },
+      mode: { type: 'string' },
+      plain: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -136,6 +145,53 @@ export async function run(argv: string[], env = process.env, out = console): Pro
         await seedDemo(db, hh.id, currentMonth(new Date(), config.tz));
         out.log('Demo data added.');
         return 0;
+      }
+      case 'backup':
+      case 'restore': {
+        const hh = await db
+          .selectFrom('households')
+          .select('id')
+          .orderBy('created_at')
+          .executeTakeFirst();
+        if (!hh) throw new Error('Finish first-run setup in the browser first.');
+        const owner = await db
+          .selectFrom('users')
+          .select('id')
+          .where('household_id', '=', hh.id)
+          .where('role', '=', 'owner')
+          .executeTakeFirstOrThrow();
+        const { buildApp } = await import('./app.ts');
+        const app = await buildApp({
+          config,
+          db: { db, dialect: parseDatabaseUrl(config.databaseUrl).dialect, close: async () => {} },
+          webRoot: null,
+          logger: false,
+        });
+        try {
+          const svc = backupService(app);
+          const passphrase = env.CLOVOLIO_BACKUP_PASSPHRASE;
+          if (cmd === 'backup') {
+            if (!values.plain && !passphrase) {
+              throw new Error(
+                'Set CLOVOLIO_BACKUP_PASSPHRASE, or pass --plain for an unencrypted file.',
+              );
+            }
+            const f = await svc.export(hh.id, owner.id, { encrypt: !values.plain, passphrase });
+            const path = values.out ?? f.fileName;
+            writeFileSync(path, f.content, { mode: 0o600 });
+            out.log(`Wrote ${path}`);
+          } else {
+            if (!arg) throw new Error('Usage: clovolio restore <file> [--mode merge|replace]');
+            const mode = values.mode ?? 'merge';
+            if (mode !== 'merge' && mode !== 'replace')
+              throw new Error('--mode must be merge or replace');
+            await svc.restore(hh.id, owner.id, readFileSync(arg, 'utf8'), mode, passphrase);
+            out.log(`Restored ${arg} (${mode}).`);
+          }
+          return 0;
+        } finally {
+          await app.close();
+        }
       }
       default:
         out.error(`Unknown command: ${cmd}\n\n${HELP}`);
