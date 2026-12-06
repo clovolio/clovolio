@@ -1,10 +1,10 @@
 <script lang="ts">
-  import Kawung from './Kawung.svelte';
+  import Mark from './Mark.svelte';
   let { inverse = false, size = 32 }: { inverse?: boolean; size?: number } = $props();
 </script>
 
 <span class="logo" class:inverse>
-  <Kawung mark {inverse} {size} />
+  <Mark mark {inverse} {size} />
   <span class="word">Clovolio</span>
 </span>
 

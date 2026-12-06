@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Kawung from '../ui/Kawung.svelte';
+  import Mark from '../ui/Mark.svelte';
   import { app } from '../stores/app.svelte.ts';
   import { fmt, m } from '../i18n.ts';
   let { variant = 'side' }: { variant?: 'side' | 'mobile' } = $props();
@@ -16,7 +16,7 @@
 </script>
 
 <div class="nw {variant}">
-  <Kawung size={120} class="nw-motif" />
+  <Mark size={120} class="nw-motif" />
   <span class="lbl">
     {s?.latestMonth ? m.lnw_month({ month: fmt.month(s.latestMonth) }) : m.lnw()}
   </span>
@@ -51,9 +51,8 @@
     top: -30px;
     opacity: 0.22;
   }
-  .nw :global(.nw-motif g) {
+  .nw :global(.nw-motif path) {
     stroke: var(--gold);
-    stroke-width: 4;
   }
   .lbl {
     position: relative;

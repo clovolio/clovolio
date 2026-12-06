@@ -1,6 +1,6 @@
 // Clovolio service worker: caches the app shell only. Never caches /api responses,
 // so no amounts are ever stored by the browser cache. Shows web push reminders.
-const SHELL = 'clovolio-shell-v1';
+const SHELL = 'clovolio-shell-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

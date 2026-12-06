@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import Kawung from './Kawung.svelte';
+  import Mark from './Mark.svelte';
   let {
     title,
     text,
@@ -10,7 +10,7 @@
 </script>
 
 <div class="empty">
-  <Kawung size={220} class="motif-bg" />
+  <Mark size={220} class="motif-bg" />
   <svelte:element this={`h${level}`} class="title">{title}</svelte:element>
   <p class="help">{text}</p>
   {#if children}<div class="acts">{@render children()}</div>{/if}

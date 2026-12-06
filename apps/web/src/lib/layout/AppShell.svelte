@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import Icon from '../ui/Icon.svelte';
   import Logo from '../ui/Logo.svelte';
-  import Kawung from '../ui/Kawung.svelte';
+  import Mark from '../ui/Mark.svelte';
   import Badge from '../ui/Badge.svelte';
   import Sheet from '../ui/Sheet.svelte';
   import Slot from '../Slot.svelte';
@@ -84,7 +84,7 @@
       <div class="mtop"><Logo inverse size={24} /><PriceStatus variant="mobile" /></div>
       <NetWorthCard variant="mobile" />
       <CurrencyPills variant="pills" />
-      <Kawung size={160} class="mhead-motif" />
+      <Mark size={160} class="mhead-motif" />
     </div>
     <div class="inner">
       <div class="topbar"><span>{fmt.date(today, true)}</span><CurrencyPills /></div>
@@ -316,7 +316,7 @@
       top: -40px;
       opacity: 0.18;
     }
-    .mhead :global(.mhead-motif g) {
+    .mhead :global(.mhead-motif path) {
       stroke: var(--gold);
     }
     .mtop {

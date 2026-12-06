@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import Kawung from '../ui/Kawung.svelte';
+  import Mark from '../ui/Mark.svelte';
   import Logo from '../ui/Logo.svelte';
   import Badge from '../ui/Badge.svelte';
   import { m } from '../i18n.ts';
@@ -8,8 +8,8 @@
 </script>
 
 <div class="login">
-  <Kawung size={520} class="m1" />
-  <Kawung size={360} class="m2" />
+  <Mark size={520} class="m1" />
+  <Mark size={360} class="m2" />
   <main id="main" class="card" tabindex="-1">
     <div class="head"><Logo /><span class="badge"><Badge>{m.login_badge()}</Badge></span></div>
     {@render children()}
