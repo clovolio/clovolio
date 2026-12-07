@@ -1,5 +1,11 @@
 <script lang="ts">
-  import { ASSET_CLASSES, type AssetClass, MissingRateError, convert } from '@clovolio/core';
+  import {
+    ASSET_CLASSES,
+    type AssetClass,
+    MissingRateError,
+    buyBar,
+    convert,
+  } from '@clovolio/core';
   import Button from '../lib/ui/Button.svelte';
   import Card from '../lib/ui/Card.svelte';
   import InlineError from '../lib/ui/InlineError.svelte';
@@ -217,78 +223,97 @@
             : ''}
         </span>
       </div>
-    </Card>
-
-    <div
-      class="verdict"
-      class:bad={!!broken}
-      class:ok={check?.hasData && !broken}
-      aria-live="polite"
-    >
-      {#if checkError}
-        <InlineError message={checkError} />
-      {:else if !valid}
-        <strong>{m.buy_enter_amount()}</strong>
-      {:else if check && !check.hasData}
-        <strong>{m.buy_no_data()}</strong>
-      {:else if broken}
-        <strong>{m.buy_breaks({ name: broken.name })}</strong>
-        <span class="num">
-          {m.buy_breaks_detail({
-            source: sourceName,
-            after: fmt.money(broken.after, broken.unit),
-            short: fmt.money(broken.shortBy ?? '0', broken.unit),
-            surplus: fmt.money(broken.surplus, broken.unit),
-          })}
-        </span>
-      {:else if check && floor}
-        <strong>{m.buy_safe()}</strong>
-        <span class="num">
-          {m.buy_safe_detail({
-            after: fmt.money(floor.after, floor.unit),
-            floor: fmt.money(floor.floor, floor.unit),
-          })}
-        </span>
-      {:else if check?.available}
-        <strong>{m.buy_safe()}</strong>
-        <span class="num">
-          {m.buy_safe_no_floor({
-            after: fmt.money(check.available, unit),
-          })}
-        </span>
-      {/if}
-    </div>
-
-    {#if broken}
-      <p class="memory">
-        <strong>{m.buy_remember()}</strong>
-        {check?.lesson
-          ? m.buy_lesson({ month: fmt.month(check.lesson.month), text: check.lesson.text })
-          : m.buy_lesson_default()}
-      </p>
-    {/if}
-
-    <InlineError message={actionError} />
-    {#if done}<Note>{done}</Note>{/if}
-    {#if valid && check?.hasData}
-      <div class="acts">
-        {#if broken}
-          <Button loading={busy} onclick={() => log(true)}>{m.buy_start_cooling()}</Button>
-          {#if broken.unit === unit && broken.surplus !== '0' && !broken.surplus.startsWith('-')}
-            <Button variant="ghost" onclick={() => (amount = fmt.input(broken.surplus, unit))}>
-              {m.buy_use_surplus({ amount: fmt.money(broken.surplus, unit) })}
-            </Button>
+      <div class="result full">
+        <div
+          class="verdict"
+          class:bad={!!broken}
+          class:ok={check?.hasData && !broken}
+          aria-live="polite"
+        >
+          {#if checkError}
+            <InlineError message={checkError} />
+          {:else if !valid}
+            <span class="hint">{m.buy_enter_amount_hint()}</span>
+          {:else if check && !check.hasData}
+            <strong>{m.buy_no_data()}</strong>
+          {:else if broken}
+            <strong>{m.buy_breaks({ name: broken.name })}</strong>
+            <span class="num">
+              {m.buy_breaks_detail({
+                source: sourceName,
+                after: fmt.money(broken.after, broken.unit),
+                short: fmt.money(broken.shortBy ?? '0', broken.unit),
+                surplus: fmt.money(broken.surplus, broken.unit),
+              })}
+            </span>
+          {:else if check && floor}
+            <strong>{m.buy_safe()}</strong>
+            <span class="num">
+              {m.buy_safe_detail({
+                after: fmt.money(floor.after, floor.unit),
+                floor: fmt.money(floor.floor, floor.unit),
+              })}
+            </span>
+          {:else if check?.available}
+            <strong>{m.buy_safe()}</strong>
+            <span class="num">
+              {m.buy_safe_no_floor({
+                after: fmt.money(check.available, unit),
+              })}
+            </span>
           {/if}
-        {:else}
-          <Button loading={busy} onclick={() => log(false)}>{m.buy_log()}</Button>
+          {#if valid && check?.hasData && check.affected.length}
+            <div class="fbars">
+              {#each check.affected as a (a.goalId)}
+                {@const b = buyBar(a.have, a.floor, a.after)}
+                <div class="fbar">
+                  <span class="fname">{a.name}</span>
+                  <div class="track" aria-hidden="true">
+                    <div class="after" class:bad={a.breaks} style:width="{b.afterPct}%"></div>
+                    <span class="mark" style:left="{b.floorPct}%"></span>
+                  </div>
+                  <span class="num fline">
+                    {m.buy_bar_line({
+                      have: fmt.money(a.have, a.unit),
+                      after: fmt.money(a.after, a.unit),
+                      floor: fmt.money(a.floor, a.unit),
+                    })}
+                  </span>
+                </div>
+              {/each}
+            </div>
+          {/if}
+        </div>
+
+        {#if broken}
+          <p class="memory">
+            <strong>{m.buy_remember()}</strong>
+            {check?.lesson
+              ? m.buy_lesson({ month: fmt.month(check.lesson.month), text: check.lesson.text })
+              : m.buy_lesson_default()}
+          </p>
+        {/if}
+
+        <InlineError message={actionError} />
+        {#if done}<Note>{done}</Note>{/if}
+        {#if valid && check?.hasData}
+          <div class="acts">
+            {#if broken}
+              <Button loading={busy} onclick={() => log(true)}>{m.buy_start_cooling()}</Button>
+              {#if broken.unit === unit && broken.surplus !== '0' && !broken.surplus.startsWith('-')}
+                <Button variant="ghost" onclick={() => (amount = fmt.input(broken.surplus, unit))}>
+                  {m.buy_use_surplus({ amount: fmt.money(broken.surplus, unit) })}
+                </Button>
+              {/if}
+            {:else}
+              <Button loading={busy} onclick={() => log(false)}>{m.buy_log()}</Button>
+            {/if}
+          </div>
         {/if}
       </div>
-    {/if}
+    </Card>
 
-    <h2>{m.buy_recent()}</h2>
-    {#if data.data.buys.length === 0}
-      <p class="help">{m.buy_none()}</p>
-    {/if}
+    {#if data.data.buys.length}<h2>{m.buy_recent()}</h2>{/if}
     {#each data.data.buys as b (b.id)}
       <Card class="buy-row">
         <div class="grow">
@@ -321,6 +346,59 @@
   .full {
     grid-column: 1 / -1;
   }
+  .result {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  .hint {
+    font-size: 14px;
+    color: var(--text-3);
+  }
+  .fbars {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .fbar {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .fname {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .track {
+    position: relative;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--line);
+  }
+  .after {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 4px;
+    background: var(--gold);
+  }
+  .after.bad {
+    background: var(--bad);
+  }
+  .mark {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--ink);
+  }
+  .fline {
+    font-size: 13px;
+    color: var(--text-2);
+  }
   .fld {
     display: flex;
     flex-direction: column;
@@ -338,6 +416,11 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+  }
+  .verdict:not(.ok):not(.bad) {
+    border: 0;
+    padding: 0;
+    background: none;
   }
   .verdict strong {
     font-size: 17px;

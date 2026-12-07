@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buyCheck } from '../src/buy.ts';
+import { buyBar, buyCheck } from '../src/buy.ts';
 import type { GoalSpec } from '../src/goals.ts';
 
 const rates = { IDR: '0.0000606060606060606060606060606', USDT: '1', BTC: '90000' };
@@ -152,5 +152,16 @@ describe('buyCheck: BTC floors', () => {
         unit: 'IDR',
       }).affected,
     ).toEqual([]);
+  });
+});
+
+describe('buyBar', () => {
+  it('places the floor and the after-buy amount on a bar of what you have now', () => {
+    expect(buyBar('10000000', '8000000', '7000000')).toEqual({ afterPct: 70, floorPct: 80 });
+    expect(buyBar('10000000', '4000000', '9500000')).toEqual({ afterPct: 95, floorPct: 40 });
+  });
+  it('keeps both inside 0..100', () => {
+    expect(buyBar('5000000', '8000000', '-1000000')).toEqual({ afterPct: 0, floorPct: 100 });
+    expect(buyBar('0', '0', '0')).toEqual({ afterPct: 0, floorPct: 0 });
   });
 });

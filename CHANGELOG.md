@@ -22,10 +22,13 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
   new holdings came from.
 - Realign for each broken floor: move money back, save over 1 to 12 months, or lower the floor,
   with a required note that becomes a lesson shown again later.
+- Goals page: a month summary on top (net worth, change, floors safe, targets reached, life
+  events when there are any), then floors and targets in their own groups.
 - Check before buying: see whether a buy breaks a floor, by how much and what is free to invest,
-  with your last lesson; log the buy or hold it in a 48-hour cooling-off.
-  Until there are accounts and a saved check-in it shows the steps to get there instead of the form,
-  and it says when there is no floor yet, so every buy would look safe.
+  as you type, in the same card as the form, with a bar per floor (now, after the buy, the floor)
+  and your last lesson; log the buy or hold it in a 48-hour cooling-off. Until there are accounts
+  and a saved check-in it shows the steps to get there instead of the form, and it says when there
+  is no floor yet, so every buy would look safe.
 
 ### Money and history
 

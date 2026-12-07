@@ -198,11 +198,16 @@ test('a buy that breaks the floor starts a cooling-off', async ({ page }, info) 
   await page.getByLabel('What are you buying?').fill('BTC');
   await page.getByLabel('Amount').fill('1,000,000,000');
   await expect(page.getByText('This would break your floor “Cash floor”.')).toBeVisible();
+  // Each floor shows now, after the buy and the floor itself.
+  await expect(page.getByText(/^Now .* · after the buy .* · floor Rp 40M$/)).toBeVisible();
   await page.getByRole('button', { name: 'Start 48-hour cooling-off' }).click();
   await expect(page.getByText(/Cooling off until/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Still want it' })).toBeDisabled();
   await page.goto('/');
   await expect(page.getByRole('link', { name: /Cooling off: BTC, until/ })).toBeVisible();
+  // Goals are grouped under a month summary.
+  await expect(page.getByRole('heading', { name: 'Floors' })).toBeVisible();
+  await expect(page.getByText(/floors safe/)).toBeVisible();
 });
 
 test('back up, then restore the file by merging', async ({ page }, info) => {

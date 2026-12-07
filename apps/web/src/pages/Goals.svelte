@@ -30,6 +30,28 @@
     return m.coach_no_goals();
   });
   const s = $derived(app.summary);
+  const floors = $derived(goals.data?.items.filter((g) => g.kind === 'floor') ?? []);
+  const targets = $derived(goals.data?.items.filter((g) => g.kind === 'target') ?? []);
+  const counts = $derived(
+    goals.data?.latestMonth
+      ? [
+          floors.length
+            ? m.floors_safe({
+                safe: String(floors.filter((g) => g.evaluation.ok).length),
+                total: String(floors.length),
+              })
+            : null,
+          targets.length
+            ? m.review_targets_reached({
+                reached: String(targets.filter((g) => g.evaluation.status === 'reached').length),
+                total: String(targets.length),
+              })
+            : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : '',
+  );
 </script>
 
 <svelte:head><title>{m.goals_title()} · Clovolio</title></svelte:head>
@@ -52,6 +74,7 @@
     {/if}
   </div>
 
+  {#if s}<SummaryStrip {s} {counts} />{/if}
   {#if goals.data?.masked}<p class="help">{m.masked_note()}</p>{/if}
   {#if cooling}
     <a class="cooling" href="/buy">
@@ -72,16 +95,25 @@
       {#if app.isOwner}<Button href="/goals/new">{m.add_goal()}</Button>{/if}
     </EmptyState>
   {:else if goals.data}
-    <div class="grid">
-      {#each goals.data.items as g (g.id)}
+    {#snippet cards(list: typeof floors)}
+      {#each list as g (g.id)}
         <GoalCard
           goal={g}
           baseCurrency={s?.baseCurrency ?? app.me?.household.baseCurrency ?? 'IDR'}
           rates={s?.rates ?? {}}
-          latestMonth={goals.data.latestMonth}
           canEdit={app.isOwner}
         />
       {/each}
+    {/snippet}
+    {#if floors.length}
+      <h2 class="sec">{m.review_floors()}</h2>
+      <div class="grid">{@render cards(floors)}</div>
+    {/if}
+    {#if targets.length}
+      <h2 class="sec">{m.review_targets()}</h2>
+    {/if}
+    <div class="grid">
+      {@render cards(targets)}
       {#if app.isOwner}
         <a class="addcard" href="/goals/new">
           <span class="plus" aria-hidden="true">+</span>
@@ -92,7 +124,6 @@
     </div>
   {/if}
 
-  {#if s}<SummaryStrip {s} />{/if}
   <Slot name="goals.after" />
 </section>
 
@@ -108,6 +139,14 @@
   .title {
     flex: 1 1 320px;
     min-width: 0;
+  }
+  /* Keep card width when a group has one or two goals. */
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  }
+  .sec {
+    font-size: 16px;
+    margin: 4px 0 -6px;
   }
   .cooling {
     display: block;

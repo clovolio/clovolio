@@ -10,13 +10,11 @@
     goal,
     baseCurrency,
     rates,
-    latestMonth,
     canEdit,
   }: {
     goal: Goal;
     baseCurrency: string;
     rates: Record<string, string>;
-    latestMonth: string | null;
     canEdit: boolean;
   } = $props();
 
@@ -92,7 +90,16 @@
     <span class="kind">{kindLabel}</span>
     <Badge {tone}>{status}</Badge>
   </div>
-  <h2>{goal.name}</h2>
+  <div class="name">
+    <h2>{goal.name}</h2>
+    {#if canEdit}<a
+        class="edit"
+        href="/goals/{goal.id}"
+        aria-label={m.edit_goal_named({ name: goal.name })}
+      >
+        {m.edit()}
+      </a>{/if}
+  </div>
   <div class="amt">
     <span class="num cur">{fmt.money(e.status === 'no_data' ? '0' : e.current, e.unit)}</span>
     <span class="num of">{m.of_amount({ amount: fmt.money(goal.amount, e.unit) })}</span>
@@ -120,14 +127,6 @@
       <strong>{m.ingat()}</strong>
       {m.ingat_goal({ month: fmt.month(goal.lesson.month), text: goal.lesson.text })}
     </p>{/if}
-  <div class="footwrap">
-    <div class="foot">
-      <span>{latestMonth ? m.updated_month({ month: fmt.month(latestMonth) }) : ''}</span>
-      {#if canEdit}<a href="/goals/{goal.id}" aria-label={m.edit_goal_named({ name: goal.name })}>
-          {m.edit()}
-        </a>{/if}
-    </div>
-  </div>
 </article>
 
 <style>
@@ -217,20 +216,17 @@
   .lesson {
     background: var(--surface-2);
   }
-  .footwrap {
-    margin-top: auto;
-    padding-top: 14px;
-  }
-  .foot {
+  .name {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-top: 1px solid var(--line);
-    padding-top: 6px;
-    font-size: 12px;
-    color: var(--text-3);
+    gap: 8px;
+    margin-top: 6px;
   }
-  .foot a {
+  .name h2 {
+    margin: 0;
+  }
+  .edit {
     color: var(--ink);
     font-weight: 700;
     font-size: 14px;
@@ -241,7 +237,7 @@
     justify-content: flex-end;
     text-decoration: none;
   }
-  .foot a:hover {
+  .edit:hover {
     text-decoration: underline;
   }
 </style>

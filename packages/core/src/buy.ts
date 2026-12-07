@@ -84,3 +84,18 @@ export function buyCheck(i: BuyCheckInput): {
   }
   return { breaks: affected.some((a) => a.breaks), available, affected };
 }
+
+/**
+ * Bar for one floor in the buy check: what you have now is 100 %; where the floor and the amount
+ * left after the buy sit on it (whole percents, kept within 0..100).
+ */
+export function buyBar(
+  have: DecimalString,
+  floor: DecimalString,
+  after: DecimalString,
+): { afterPct: number; floorPct: number } {
+  const h = dec(have);
+  const pct = (v: DecimalString) =>
+    h.lte(0) ? 0 : Math.min(100, Math.max(0, dec(v).dividedBy(h).times(100).round().toNumber())); // not money
+  return { afterPct: pct(after), floorPct: pct(floor) };
+}
