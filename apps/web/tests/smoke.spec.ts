@@ -25,6 +25,12 @@ test('first run: setup, platform, holdings, check-in with review, goal', async (
     page.getByRole('heading', { name: 'Start with one promise to yourself' }),
   ).toBeVisible();
 
+  // Before any holdings or check-in, Check before buying shows what to do first, not the form.
+  await page.goto('/buy');
+  await expect(page.getByRole('heading', { name: 'First, add your numbers' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open Accounts' })).toBeVisible();
+  await expect(page.getByLabel('Paying from')).toHaveCount(0);
+
   // Platform with an IDR and a USD holding.
   await page.getByRole('link', { name: 'Accounts' }).first().click();
   await page.getByLabel('New platform').fill('Demo Bank');

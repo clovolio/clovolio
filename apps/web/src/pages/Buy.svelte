@@ -9,6 +9,7 @@
   import SelectField from '../lib/ui/SelectField.svelte';
   import Skeleton from '../lib/ui/Skeleton.svelte';
   import TextField from '../lib/ui/TextField.svelte';
+  import BuyReadiness from '../lib/features/BuyReadiness.svelte';
   import { api, unwrap } from '../lib/api/client.ts';
   import type { paths } from '../lib/api/schema.d.ts';
   import { Loader } from '../lib/loader.svelte.ts';
@@ -21,13 +22,14 @@
     paths['/api/v1/buys/check']['post']['requestBody']['content']['application/json']['unit'];
 
   const data = new Loader(async () => {
-    const [platforms, buys] = await Promise.all([
+    const [platforms, buys, goals] = await Promise.all([
       unwrap(api.GET('/api/v1/platforms')),
       unwrap(api.GET('/api/v1/buys')),
+      unwrap(api.GET('/api/v1/goals')),
+      app.refreshSummary(),
     ]);
-    return { platforms: platforms.items, buys: buys.items };
+    return { platforms: platforms.items, buys: buys.items, goals: goals.items };
   });
-  void app.refreshSummary();
 
   const base = $derived(app.summary?.baseCurrency ?? app.me?.household.baseCurrency ?? 'IDR');
   const currencies = $derived([
@@ -43,6 +45,10 @@
       label: classLabel(c),
     }));
   });
+
+  // The check needs holdings and a saved check-in; a floor is what it protects.
+  const hasFloor = $derived((data.data?.goals ?? []).some((g) => g.kind === 'floor'));
+  const ready = $derived(sources.length > 0 && !!app.summary?.latestMonth);
 
   let what = $state('');
   let from = $state('');
@@ -177,7 +183,20 @@
     <PageError message={data.error} onretry={() => data.load()} />
   {:else if !data.data}
     <Skeleton h={220} r={12} />
+  {:else if !ready}
+    <BuyReadiness
+      hasAccounts={sources.length > 0}
+      latestMonth={app.summary?.latestMonth ?? null}
+      currentMonth={app.summary?.currentMonth ?? ''}
+      {hasFloor}
+    />
   {:else}
+    {#if !hasFloor}
+      <Note>
+        {m.buy_no_floor()}
+        <a href="/goals/new">{m.buy_no_floor_cta()}</a>
+      </Note>
+    {/if}
     <Card class="form-card">
       <TextField label={m.buy_what()} bind:value={what} />
       <SelectField label={m.buy_from()} bind:value={from} options={sources} />

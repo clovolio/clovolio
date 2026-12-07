@@ -605,5 +605,18 @@
   "pw_medium": "Medium: longer or more mixed is stronger.",
   "pw_strong": "Strong.",
   "pw_match": "The passwords match.",
-  "passphrase_match": "The passphrases match."
+  "passphrase_match": "The passphrases match.",
+  "buy_setup_title": "First, add your numbers",
+  "buy_setup_sub": "It compares a buy with your latest check-in and the floors that money protects.",
+  "buy_step_accounts": "Add an account with what you hold",
+  "buy_step_accounts_help": "A bank, exchange or wallet, with its balances.",
+  "buy_step_accounts_cta": "Open Accounts",
+  "buy_step_checkin": "Save a check-in",
+  "buy_step_checkin_help": "Clovolio checks buys against your latest saved month.",
+  "buy_step_checkin_done": "Saved for {month}.",
+  "buy_step_floor": "Set a floor to protect",
+  "buy_step_optional": "Optional. Without a floor every buy looks safe.",
+  "buy_step_done": "Done.",
+  "buy_no_floor": "You have no floors yet, so every buy looks safe.",
+  "buy_no_floor_cta": "Add a floor"
 }

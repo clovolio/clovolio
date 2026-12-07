@@ -22,6 +22,8 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
   with a required note that becomes a lesson shown again later.
 - Check before buying: see whether a buy breaks a floor, by how much and what is free to invest,
   with your last lesson; log the buy or hold it in a 48-hour cooling-off.
+  Until there are accounts and a saved check-in it shows the steps to get there instead of the form,
+  and it says when there is no floor yet, so every buy would look safe.
 
 ### Money and history
 

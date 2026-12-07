@@ -605,5 +605,18 @@
   "pw_medium": "Sedang: lebih panjang atau lebih beragam akan lebih kuat.",
   "pw_strong": "Kuat.",
   "pw_match": "Kata sandi sama.",
-  "passphrase_match": "Frasa sandi sama."
+  "passphrase_match": "Frasa sandi sama.",
+  "buy_setup_title": "Lengkapi angkamu dulu",
+  "buy_setup_sub": "Fitur ini membandingkan pembelian dengan check-in terakhir dan batas bawah yang dijaga uang itu.",
+  "buy_step_accounts": "Tambah akun berisi aset yang kamu punya",
+  "buy_step_accounts_help": "Bank, exchange atau wallet, beserta saldonya.",
+  "buy_step_accounts_cta": "Buka Akun",
+  "buy_step_checkin": "Simpan check-in",
+  "buy_step_checkin_help": "Clovolio mengecek pembelian terhadap bulan terakhir yang tersimpan.",
+  "buy_step_checkin_done": "Tersimpan untuk {month}.",
+  "buy_step_floor": "Pasang batas bawah untuk dijaga",
+  "buy_step_optional": "Opsional. Tanpa batas bawah, semua pembelian terlihat aman.",
+  "buy_step_done": "Selesai.",
+  "buy_no_floor": "Kamu belum punya batas bawah, jadi semua pembelian terlihat aman.",
+  "buy_no_floor_cta": "Tambah batas bawah"
 }
