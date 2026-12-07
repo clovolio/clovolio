@@ -599,5 +599,11 @@
   "confirm_new_password": "Confirm new password",
   "backup_passphrase_confirm": "Confirm passphrase",
   "err_password_mismatch": "The passwords do not match.",
-  "err_passphrase_mismatch": "The passphrases do not match."
+  "err_passphrase_mismatch": "The passphrases do not match.",
+  "pw_weak_short": "Weak: use at least {min} characters.",
+  "pw_weak": "Weak: add numbers, capitals or symbols, or make it longer.",
+  "pw_medium": "Medium: longer or more mixed is stronger.",
+  "pw_strong": "Strong.",
+  "pw_match": "The passwords match.",
+  "passphrase_match": "The passphrases match."
 }

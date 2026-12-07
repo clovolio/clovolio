@@ -3,6 +3,9 @@
   import AuthFrame from '../lib/layout/AuthFrame.svelte';
   import Button from '../lib/ui/Button.svelte';
   import TextField from '../lib/ui/TextField.svelte';
+  import StrengthMeter from '../lib/ui/StrengthMeter.svelte';
+  import MatchNote from '../lib/ui/MatchNote.svelte';
+  import { matchState } from '../lib/password.ts';
   import SelectField from '../lib/ui/SelectField.svelte';
   import InlineError from '../lib/ui/InlineError.svelte';
   import { api, unwrap } from '../lib/api/client.ts';
@@ -23,12 +26,27 @@
   let pwError = $state<string | null>(null);
   let confirmError = $state<string | null>(null);
   let busy = $state(false);
+  // Errors from the last submit give way to the live hints as soon as the fields change.
+  $effect(() => {
+    void password;
+    void confirm;
+    pwError = null;
+    confirmError = null;
+  });
 
   async function submit(e: SubmitEvent) {
     e.preventDefault();
     error = null;
     pwError = password.length < 10 ? m.err_weak_password() : null;
-    confirmError = !pwError && confirm !== password ? m.err_password_mismatch() : null;
+    // A live "do not match" note is already showing unless the confirm field is empty or a prefix.
+    confirmError =
+      !pwError && confirm !== password && matchState(password, confirm) === null
+        ? m.err_password_mismatch()
+        : null;
+    if (!pwError && confirm !== password) {
+      error = m.err_validation();
+      return;
+    }
     if (pwError || confirmError || !serverName.trim() || !name.trim() || !email.trim()) {
       error = m.err_validation();
       return;
@@ -78,10 +96,12 @@
       type="password"
       autocomplete="new-password"
       bind:value={password}
-      help={m.password_help()}
+      help={password ? undefined : m.password_help()}
       error={pwError}
       required
-    />
+    >
+      {#snippet below()}<StrengthMeter value={password} min={10} />{/snippet}
+    </TextField>
     <TextField
       label={m.confirm_password()}
       type="password"
@@ -89,7 +109,9 @@
       bind:value={confirm}
       error={confirmError}
       required
-    />
+    >
+      {#snippet below()}<MatchNote value={password} {confirm} />{/snippet}
+    </TextField>
     <SelectField
       label={m.base_currency()}
       bind:value={baseCurrency}

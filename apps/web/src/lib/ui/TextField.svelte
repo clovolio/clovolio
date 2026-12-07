@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   let {
     label,
     value = $bindable(''),
@@ -10,6 +11,7 @@
     placeholder,
     required = false,
     inputmode,
+    below,
   }: {
     label: string;
     value?: string;
@@ -21,6 +23,8 @@
     placeholder?: string;
     required?: boolean;
     inputmode?: 'text' | 'decimal' | 'numeric' | 'email' | 'tel' | 'url' | 'search' | 'none';
+    /** Live status under the field (e.g. password strength). */
+    below?: Snippet;
   } = $props();
 </script>
 
@@ -44,6 +48,7 @@
     >
       {help}
     </p>{/if}
+  {@render below?.()}
 </div>
 
 <style>

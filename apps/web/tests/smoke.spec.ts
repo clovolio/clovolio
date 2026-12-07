@@ -10,11 +10,16 @@ test('first run: setup, platform, holdings, check-in with review, goal', async (
   await page.getByLabel('Server name').fill(OWNER.server);
   await page.getByLabel('Your name').fill(OWNER.name);
   await page.getByLabel('Email').fill(OWNER.email);
+  // Live hints while typing: strength, then whether the confirm field matches.
+  await page.getByLabel('Password', { exact: true }).fill('short');
+  await expect(page.getByText('Weak: use at least 10 characters.')).toBeVisible();
   await page.getByLabel('Password', { exact: true }).fill(OWNER.password);
   await page.getByLabel('Confirm password').fill('not-the-same-password');
-  await page.getByRole('button', { name: 'Create my account' }).click();
   await expect(page.getByText('The passwords do not match.')).toBeVisible();
+  await page.getByRole('button', { name: 'Create my account' }).click();
+  await expect(page.getByText('The passwords do not match.')).toHaveCount(1);
   await page.getByLabel('Confirm password').fill(OWNER.password);
+  await expect(page.getByText('The passwords match.')).toBeVisible();
   await page.getByRole('button', { name: 'Create my account' }).click();
   await expect(
     page.getByRole('heading', { name: 'Start with one promise to yourself' }),
@@ -169,9 +174,9 @@ test('back up, then restore the file by merging', async ({ page }, info) => {
   await page.goto('/settings');
   await page.getByLabel('Passphrase', { exact: true }).fill('a long test passphrase');
   await page.getByLabel('Confirm passphrase').fill('a different passphrase');
-  await page.getByRole('button', { name: 'Download backup' }).click();
   await expect(page.getByText('The passphrases do not match.')).toBeVisible();
   await page.getByLabel('Confirm passphrase').fill('a long test passphrase');
+  await expect(page.getByText('The passphrases match.')).toBeVisible();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Download backup' }).click(),

@@ -6,6 +6,8 @@
   import Note from '../ui/Note.svelte';
   import Segmented from '../ui/Segmented.svelte';
   import TextField from '../ui/TextField.svelte';
+  import StrengthMeter from '../ui/StrengthMeter.svelte';
+  import MatchNote from '../ui/MatchNote.svelte';
   import { api, unwrap } from '../api/client.ts';
   import { app } from '../stores/app.svelte.ts';
   import { errorText } from '../labels.ts';
@@ -243,13 +245,21 @@
         autocomplete="new-password"
         help={m.backup_passphrase_help()}
         bind:value={passphrase}
-      />
+      >
+        {#snippet below()}<StrengthMeter value={passphrase} min={8} />{/snippet}
+      </TextField>
       <TextField
         label={m.backup_passphrase_confirm()}
         type="password"
         autocomplete="new-password"
         bind:value={passphrase2}
-      />
+      >
+        {#snippet below()}<MatchNote
+            value={passphrase}
+            confirm={passphrase2}
+            kind="passphrase"
+          />{/snippet}
+      </TextField>
     {:else}
       <Note>{m.backup_plain_warn()}</Note>
       <details class="look" ontoggle={lookInside}>

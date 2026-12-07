@@ -69,7 +69,8 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
 - `TRUST_PROXY` trusts a set number of proxies or given addresses, never every hop.
 - Secrets, passwords, two-step codes and invite tokens are redacted from logs.
 - Push subscriptions only for browser push services.
-- New passwords and backup passphrases are typed twice (setup, invite, password change, backup).
+- New passwords and backup passphrases are typed twice (setup, invite, password change, backup),
+  with a live strength meter and a live "match" check while typing.
 
 ### For developers
 

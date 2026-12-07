@@ -5,6 +5,8 @@
   import Segmented from '../lib/ui/Segmented.svelte';
   import Skeleton from '../lib/ui/Skeleton.svelte';
   import TextField from '../lib/ui/TextField.svelte';
+  import StrengthMeter from '../lib/ui/StrengthMeter.svelte';
+  import MatchNote from '../lib/ui/MatchNote.svelte';
   import { api, unwrap } from '../lib/api/client.ts';
   import { app } from '../lib/stores/app.svelte.ts';
   import { navigate } from '../lib/router/router.svelte.ts';
@@ -93,17 +95,21 @@
         label={m.password()}
         type="password"
         autocomplete="new-password"
-        help={m.password_help()}
+        help={password ? undefined : m.password_help()}
         bind:value={password}
         required
-      />
+      >
+        {#snippet below()}<StrengthMeter value={password} min={10} />{/snippet}
+      </TextField>
       <TextField
         label={m.confirm_password()}
         type="password"
         autocomplete="new-password"
         bind:value={confirm}
         required
-      />
+      >
+        {#snippet below()}<MatchNote value={password} {confirm} />{/snippet}
+      </TextField>
       <div class="lang">
         <span class="lbl">{m.language()}</span>
         <Segmented

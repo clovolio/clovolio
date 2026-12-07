@@ -599,5 +599,11 @@
   "confirm_new_password": "Ulangi kata sandi baru",
   "backup_passphrase_confirm": "Ulangi frasa sandi",
   "err_password_mismatch": "Kata sandi tidak sama.",
-  "err_passphrase_mismatch": "Frasa sandi tidak sama."
+  "err_passphrase_mismatch": "Frasa sandi tidak sama.",
+  "pw_weak_short": "Lemah: pakai minimal {min} karakter.",
+  "pw_weak": "Lemah: tambahkan angka, huruf besar atau simbol, atau buat lebih panjang.",
+  "pw_medium": "Sedang: lebih panjang atau lebih beragam akan lebih kuat.",
+  "pw_strong": "Kuat.",
+  "pw_match": "Kata sandi sama.",
+  "passphrase_match": "Frasa sandi sama."
 }

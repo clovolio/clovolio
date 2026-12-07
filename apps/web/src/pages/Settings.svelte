@@ -3,6 +3,8 @@
   import Button from '../lib/ui/Button.svelte';
   import Segmented from '../lib/ui/Segmented.svelte';
   import TextField from '../lib/ui/TextField.svelte';
+  import StrengthMeter from '../lib/ui/StrengthMeter.svelte';
+  import MatchNote from '../lib/ui/MatchNote.svelte';
   import InlineError from '../lib/ui/InlineError.svelte';
   import Note from '../lib/ui/Note.svelte';
   import Skeleton from '../lib/ui/Skeleton.svelte';
@@ -125,15 +127,19 @@
           label={m.new_password()}
           type="password"
           autocomplete="new-password"
-          help={m.password_help()}
+          help={next ? undefined : m.password_help()}
           bind:value={next}
-        />
+        >
+          {#snippet below()}<StrengthMeter value={next} min={10} />{/snippet}
+        </TextField>
         <TextField
           label={m.confirm_new_password()}
           type="password"
           autocomplete="new-password"
           bind:value={confirmNext}
-        />
+        >
+          {#snippet below()}<MatchNote value={next} confirm={confirmNext} />{/snippet}
+        </TextField>
         <InlineError message={pwError} />
         {#if pwDone}<Note>{m.password_changed()}</Note>{/if}
         <div>
