@@ -16,7 +16,6 @@
   import { navigate, router } from '../router/router.svelte.ts';
   import { app } from '../stores/app.svelte.ts';
   import { fmt, m } from '../i18n.ts';
-  import { addMonths } from '@clovolio/core';
 
   let { routes, children }: { routes: readonly RouteDef[]; children: Snippet } = $props();
   let moreOpen = $state(false);
@@ -27,7 +26,6 @@
   const activeNav = $derived(router.route?.activeNav);
   const due = $derived(!!app.summary?.due && app.isOwner);
   const today = new Date().toISOString().slice(0, 10);
-  const nextCheckin = $derived(app.summary ? `${addMonths(app.summary.currentMonth, 1)}-01` : null);
   const moreActive = $derived(bottom.more.some((i) => isActive(i, router.path, activeNav)));
 
   async function logout() {
@@ -65,14 +63,6 @@
     </nav>
     <div class="foot">
       <PriceStatus />
-      <div class="edition">
-        <strong>{m.edition_line({ version: app.config?.version ?? '' })}</strong>
-        {#if due && app.summary}<span>
-            {m.checkin_due_now({ month: fmt.month(app.summary.currentMonth) })}
-          </span>{:else if nextCheckin}<span>
-            {m.next_checkin({ date: fmt.date(nextCheckin) })}
-          </span>{/if}
-      </div>
       <button type="button" class="nav small" onclick={logout}>
         <Icon name="logout" /><span>{m.log_out()}</span>
       </button>
@@ -225,19 +215,6 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-  }
-  .edition {
-    background: var(--ground);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 13px;
-    color: var(--text-2);
-    display: flex;
-    flex-direction: column;
-  }
-  .edition strong {
-    color: var(--ink);
   }
   .page-fs {
     border: 0;

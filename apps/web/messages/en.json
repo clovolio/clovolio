@@ -42,8 +42,6 @@
   "vs_last_month": "{change} vs last month",
   "no_checkin_yet": "No check-in yet",
   "edition_line": "Self-hosted · v{version}",
-  "next_checkin": "Next check-in: {date}",
-  "checkin_due_now": "Check-in for {month} is due",
   "http_warning": "This server is not using HTTPS, so logins can be read on the network.",
   "http_warning_link": "Set it up in 5 minutes →",
   "more_sheet": "More",

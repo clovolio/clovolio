@@ -42,8 +42,6 @@
   "vs_last_month": "{change} dari bulan lalu",
   "no_checkin_yet": "Belum ada check-in",
   "edition_line": "Self-hosted · v{version}",
-  "next_checkin": "Check-in berikutnya: {date}",
-  "checkin_due_now": "Check-in {month} sudah waktunya",
   "http_warning": "Server ini belum memakai HTTPS, jadi login bisa terbaca di jaringan.",
   "http_warning_link": "Siapkan dalam 5 menit →",
   "more_sheet": "Lainnya",
