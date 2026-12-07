@@ -292,8 +292,6 @@
   "legend_life": "Diinvestasikan untuk hidup (kumulatif)",
   "chart_summary": "Kekayaan bersih likuid dari {from} sampai {to}: {first} menjadi {last}.",
   "floor_lowered_marker": "Batas bawah {goal} diturunkan",
-  "life_events_title": "Peristiwa hidup",
-  "life_none": "Belum ada peristiwa hidup.",
   "life_add_title": "Tambah peristiwa, lama atau baru",
   "life_name": "Nama peristiwa",
   "life_name_ph": "mis. Kanopi rumah",
@@ -309,8 +307,6 @@
   "cat_pilgrimage": "Ibadah haji/umrah",
   "cat_education": "Pendidikan",
   "cat_other": "Lainnya",
-  "notes_title": "Catatan dan pelajaran",
-  "notes_none": "Catatan check-in dan pelajaran dari penyelarasan muncul di sini.",
   "tag_lesson": "Pelajaran",
   "tag_note": "Catatan",
   "add_note": "Tambah catatan",
@@ -569,7 +565,6 @@
   "upgrade_backup": "Cadangkan sekarang",
   "upgrade_dismiss": "Tutup",
   "restore_paste": "Atau tempel isi cadangan",
-  "platform_total_month": "{month}: {amount}",
   "login_sub_server": "Masuk ke Clovolio di {host}",
   "login_edition": "Self-hosted · v{version} · sumber terbuka",
   "server_add_user": "Tambah pengguna",
@@ -631,5 +626,10 @@
   "floors_safe": "{safe} dari {total} batas bawah aman",
   "life_invested_line": "{amount} untuk kehidupan ({count} peristiwa)",
   "buy_enter_amount_hint": "Ketik jumlahnya untuk melihat dampaknya ke batas bawahmu.",
-  "buy_bar_line": "Sekarang {have} · setelah beli {after} · batas bawah {floor}"
+  "buy_bar_line": "Sekarang {have} · setelah beli {after} · batas bawah {floor}",
+  "accounts_overview": "{month} · {count} platform",
+  "actions_for": "Tindakan untuk {name}",
+  "timeline_feed_title": "Bulan demi bulan",
+  "add_life_event_link": "+ Tambah peristiwa hidup",
+  "tag_floor_lowered": "Batas bawah diturunkan"
 }

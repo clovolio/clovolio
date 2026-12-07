@@ -292,8 +292,6 @@
   "legend_life": "Invested in life (cumulative)",
   "chart_summary": "Liquid net worth from {from} to {to}: {first} to {last}.",
   "floor_lowered_marker": "{goal} floor lowered",
-  "life_events_title": "Life events",
-  "life_none": "No life events yet.",
   "life_add_title": "Add an event, past or new",
   "life_name": "Event name",
   "life_name_ph": "e.g. House canopy",
@@ -309,8 +307,6 @@
   "cat_pilgrimage": "Pilgrimage",
   "cat_education": "Education",
   "cat_other": "Other",
-  "notes_title": "Notes and lessons",
-  "notes_none": "Notes from check-ins and lessons from realigning show up here.",
   "tag_lesson": "Lesson",
   "tag_note": "Note",
   "add_note": "Add a note",
@@ -569,7 +565,6 @@
   "upgrade_backup": "Back up now",
   "upgrade_dismiss": "Dismiss",
   "restore_paste": "Or paste the backup",
-  "platform_total_month": "{month}: {amount}",
   "login_sub_server": "Log in to Clovolio on {host}",
   "login_edition": "Self-hosted · v{version} · open source",
   "server_add_user": "Add a user",
@@ -631,5 +626,10 @@
   "floors_safe": "{safe} of {total} floors safe",
   "life_invested_line": "{amount} invested in life ({count} events)",
   "buy_enter_amount_hint": "Type an amount to see what it does to your floors.",
-  "buy_bar_line": "Now {have} · after the buy {after} · floor {floor}"
+  "buy_bar_line": "Now {have} · after the buy {after} · floor {floor}",
+  "accounts_overview": "{month} · {count} platforms",
+  "actions_for": "Actions for {name}",
+  "timeline_feed_title": "Month by month",
+  "add_life_event_link": "+ Add a life event",
+  "tag_floor_lowered": "Floor lowered"
 }

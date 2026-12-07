@@ -33,15 +33,17 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
 ### Money and history
 
 - Platforms and holdings in any supported currency, coin or gold unit, with asset classes; close,
-  reopen and mark sold. Accounts page with allocation by class.
+  reopen and mark sold. Accounts page: the total with one allocation bar for the classes you hold,
+  then every platform and holding in one list, with rarer actions in a menu per row.
 - Live prices: CoinGecko Demo key for coins (one batched call, at most every 10 minutes, only while
   the app is in use), daily fiat rates from ExchangeRate-API, ECB reference rates for past months,
   gold per gram from PAXG, and manual overrides.
 - Amount fields group digits as you type ("1,500,000.5", in Indonesian "1.500.000,5") and accept
   only digits and the decimal mark.
 - Display currencies and "Show totals in"; the base currency can change without touching history.
-- Timeline of liquid net worth with life events stacked on top and markers for lowered floors;
-  life events with month, year, category and amount.
+- Timeline of liquid net worth with life events stacked on top and markers for lowered floors,
+  then a month-by-month list with each month's total, change, life events, lowered floors and
+  notes; life events with month, year, category and amount.
 - Spreadsheet import from .xlsx, .csv or pasted rows, in long or wide layouts, with a preview,
   saved mappings and each month's own rates (found or typed per month). The first step shows an
   example sheet and offers two example .csv files to start from.

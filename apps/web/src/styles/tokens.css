@@ -45,6 +45,14 @@
   --cls-stable: #e3f1f1;
   --cls-crypto: #f8e9dd;
   --cls-receivables: #efe9da;
+  /* Stronger class colours for the allocation bar (legend text carries the meaning). */
+  --cls-cash-strong: #14213d;
+  --cls-bonds-strong: #4f7a63;
+  --cls-stocks-strong: #6f5a9e;
+  --cls-gold-strong: #d4a64a;
+  --cls-stable-strong: #3e8a8a;
+  --cls-crypto-strong: #c46a2b;
+  --cls-receivables-strong: #8a7f66;
 
   /* Type */
   --font: 'Plus Jakarta Sans', system-ui, sans-serif;

@@ -156,13 +156,16 @@ Total			1	`,
 
   await page.getByRole('link', { name: 'Timeline' }).first().click();
   await expect(page.getByRole('heading', { name: 'Timeline', exact: true })).toBeVisible();
-  await expect(page.getByText('Rp 18M')).toBeVisible();
+  await expect(page.getByText('Rp 18M').first()).toBeVisible();
+  await page.getByRole('button', { name: '+ Add a life event' }).click();
   await page.getByLabel('Event name').fill('House roof');
   await page.getByLabel('Year').selectOption(String(now.getUTCFullYear() - 1));
   await page.locator('#ev-amount').fill('20,000,000');
   await page.getByRole('button', { name: 'Add event' }).click();
   await expect(page.getByText(/before your first check-in/)).toBeVisible();
-  await expect(page.getByRole('listitem').filter({ hasText: /^House roof/ })).toBeVisible();
+  // The event shows in the month-by-month feed.
+  await expect(page.getByRole('heading', { name: 'Month by month' })).toBeVisible();
+  await expect(page.getByText('House roof', { exact: true })).toBeVisible();
 });
 
 test('a dated target shows the monthly amount needed', async ({ page }, info) => {

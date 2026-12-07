@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { compareMonths, fiatUnits } from '@clovolio/core';
-  import Badge from '../lib/ui/Badge.svelte';
+  import { change, compareMonths, fiatUnits } from '@clovolio/core';
   import Button from '../lib/ui/Button.svelte';
   import Card from '../lib/ui/Card.svelte';
   import EmptyState from '../lib/ui/EmptyState.svelte';
@@ -49,6 +48,36 @@
   let msg = $state<string | null>(null);
   let error = $state<string | null>(null);
   let busy = $state(false);
+  let showForm = $state(false);
+
+  // One row per month, newest first: saved total and change, life events, lowered floors, notes.
+  const feed = $derived.by(() => {
+    const d = data.data;
+    if (!d) return [];
+    const bars = new Map(d.tl.bars.map((b) => [b.month, b]));
+    const months = new Set([
+      ...d.tl.bars
+        .filter((b) => b.liquid || b.events.length || b.lowered.length)
+        .map((b) => b.month),
+      ...d.life.map((e) => e.month),
+      ...d.notes.map((n) => n.month),
+    ]);
+    const sorted = [...months].sort((a, b) => compareMonths(b, a));
+    const withTotal = d.tl.bars.filter((b) => b.liquid);
+    return sorted.map((month) => {
+      const b = bars.get(month);
+      const i = withTotal.findIndex((x) => x.month === month);
+      const prev = i > 0 ? withTotal[i - 1]!.liquid : null;
+      return {
+        month,
+        total: b?.liquid ?? null,
+        change: !d.tl.masked && b?.liquid && prev ? change(b.liquid, prev) : null,
+        events: d.life.filter((e) => e.month === month),
+        lowered: b?.lowered ?? [],
+        notes: d.notes.filter((n) => n.month === month),
+      };
+    });
+  });
 
   async function addEvent(e: SubmitEvent) {
     e.preventDefault();
@@ -115,33 +144,9 @@
       <EmptyState title={m.timeline_empty_title()} text={m.timeline_empty_text()} />
     {/if}
 
-    <div class="grid">
-      <Card class="col-card">
-        <h2>{m.life_events_title()}</h2>
-        {#if !data.data.life.length}<p class="help">{m.life_none()}</p>{/if}
-        <ul class="list">
-          {#each data.data.life as e (e.id)}
-            <li>
-              <span>
-                <strong>{e.name}</strong><span class="meta">
-                  {fmt.month(e.month)} · {categoryLabel(e.category)}
-                </span>
-              </span>
-              <span class="right">
-                <span class="num amt">{fmt.money(e.amount, e.currency)}</span>
-                {#if app.isOwner}<button
-                    type="button"
-                    class="x"
-                    aria-label={m.delete_event({ name: e.name })}
-                    onclick={() => remove(e.id)}
-                  >
-                    ×
-                  </button>{/if}
-              </span>
-            </li>
-          {/each}
-        </ul>
-        {#if app.isOwner}
+    {#if app.isOwner}
+      {#if showForm}
+        <Card class="col-card">
           <form onsubmit={addEvent} novalidate>
             <span class="lbl">{m.life_add_title()}</span>
             <label class="sr-only" for="ev-name">{m.life_name()}</label>
@@ -184,27 +189,71 @@
             </div>
             <InlineError message={error} />
             {#if msg}<p class="help">{msg}</p>{/if}
-            <Button type="submit" full loading={busy}>{m.add_event()}</Button>
+            <div class="facts">
+              <Button type="submit" loading={busy}>{m.add_event()}</Button>
+              <Button variant="ghost" onclick={() => (showForm = false)}>{m.cancel()}</Button>
+            </div>
           </form>
-        {/if}
-      </Card>
+        </Card>
+      {:else}
+        <button type="button" class="xlink" onclick={() => (showForm = true)}>
+          {m.add_life_event_link()}
+        </button>
+      {/if}
+      {#if msg && !showForm}<p class="help">{msg}</p>{/if}
+    {/if}
 
-      <Card class="col-card">
-        <h2>{m.notes_title()}</h2>
-        {#if !data.data.notes.length}<p class="help">{m.notes_none()}</p>{/if}
-        <ul class="notes">
-          {#each data.data.notes as n (n.id)}
+    {#if feed.length}
+      <h2 class="sec">{m.timeline_feed_title()}</h2>
+      <Card class="feed">
+        <ol>
+          {#each feed as row (row.month)}
             <li>
-              <Badge tone={n.kind === 'lesson' ? 'bad' : 'neutral'}>
-                {n.kind === 'lesson' ? m.tag_lesson() : m.tag_note()}
-              </Badge>
-              <strong>{fmt.month(n.month)}{n.goalName ? ` · ${n.goalName}` : ''}</strong>
-              <span class="text">{n.text}</span>
+              <div class="mhead">
+                <strong>{fmt.month(row.month, true)}</strong>
+                {#if row.change}
+                  <span class="num chg" class:down={row.change.abs.startsWith('-')}>
+                    {(row.change.abs.startsWith('-') ? '' : '+') + fmt.money(row.change.abs, base)}
+                  </span>
+                {/if}
+                <span class="num mtotal">{row.total ? fmt.money(row.total, base) : '—'}</span>
+              </div>
+              {#each row.events as e (e.id)}
+                <div class="item">
+                  <span class="tag life">{categoryLabel(e.category)}</span>
+                  <span class="itext">{e.name}</span>
+                  <span class="num iamt">{fmt.money(e.amount, e.currency)}</span>
+                  {#if app.isOwner}<button
+                      type="button"
+                      class="x"
+                      aria-label={m.delete_event({ name: e.name })}
+                      onclick={() => remove(e.id)}
+                    >
+                      ×
+                    </button>{/if}
+                </div>
+              {/each}
+              {#each row.lowered as l (l.goalName)}
+                <div class="item">
+                  <span class="tag low">{m.tag_floor_lowered()}</span>
+                  <span class="itext num">
+                    {l.goalName}: {fmt.money(l.from, base)} → {fmt.money(l.to, base)}
+                  </span>
+                </div>
+              {/each}
+              {#each row.notes as n (n.id)}
+                <div class="item">
+                  <span class="tag" class:lesson={n.kind === 'lesson'}>
+                    {n.kind === 'lesson' ? m.tag_lesson() : m.tag_note()}
+                  </span>
+                  <span class="itext">{n.goalName ? `${n.goalName}: ` : ''}{n.text}</span>
+                </div>
+              {/each}
             </li>
           {/each}
-        </ul>
+        </ol>
       </Card>
-    </div>
+    {/if}
   {/if}
 </section>
 
@@ -218,37 +267,96 @@
     flex-direction: column;
     gap: 10px;
   }
-  .grid {
-    --min: 300px;
+  .xlink {
+    align-self: flex-start;
+    background: none;
+    border: 0;
+    padding: 0 2px;
+    color: var(--ink);
+    font-weight: 700;
+    min-height: 44px;
   }
-  .list,
-  .notes {
+  .facts {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .sec {
+    font-size: 16px;
+    margin: 4px 0 -6px;
+  }
+  .page :global(.feed) {
+    padding: 4px 18px;
+  }
+  ol {
     list-style: none;
     margin: 0;
     padding: 0;
   }
-  .list li {
+  ol > li {
+    padding: 12px 0;
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+    gap: 6px;
+  }
+  ol > li + li {
+    border-top: 1px solid var(--line);
+  }
+  .mhead {
+    display: flex;
+    align-items: center;
     gap: 10px;
-    font-size: 14px;
-    border-bottom: 1px solid var(--line);
-    padding: 6px 0;
-    align-items: center;
+    flex-wrap: wrap;
   }
-  .meta {
-    display: block;
-    color: var(--text-2);
-    font-size: 13px;
+  .mtotal {
+    margin-left: auto;
+    font-weight: 800;
+    font-size: 16px;
   }
-  .right {
+  .chg {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ok-bg);
+    color: var(--ok-fg);
+  }
+  .chg.down {
+    background: var(--bad-bg);
+    color: var(--bad-fg);
+  }
+  .item {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 8px;
+    font-size: 14px;
   }
-  .amt {
+  .tag {
+    flex: none;
+    font-size: 11px;
     font-weight: 700;
-    white-space: nowrap;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-2);
+  }
+  .tag.life {
+    background: var(--cls-gold);
+    color: var(--ink);
+  }
+  .tag.low,
+  .tag.lesson {
+    background: var(--bad-bg);
+    color: var(--bad-fg);
+  }
+  .itext {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--text-2);
+  }
+  .iamt {
+    font-weight: 700;
   }
   .x {
     border: 0;
@@ -257,16 +365,6 @@
     color: var(--text-2);
     min-width: 44px;
     min-height: 44px;
-  }
-  .notes li {
-    font-size: 14px;
-    border-bottom: 1px solid var(--line);
-    padding: 8px 0;
-    overflow-wrap: anywhere;
-  }
-  .text {
-    display: block;
-    margin-top: 4px;
   }
   form {
     display: flex;
