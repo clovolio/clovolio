@@ -37,8 +37,9 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
 - Display currencies and "Show totals in"; the base currency can change without touching history.
 - Timeline of liquid net worth with life events stacked on top and markers for lowered floors;
   life events with month, year, category and amount.
-- Spreadsheet import from .xlsx, .csv or pasted rows, in long or wide layouts, with a preview and
-  saved mappings.
+- Spreadsheet import from .xlsx, .csv or pasted rows, in long or wide layouts, with a preview,
+  saved mappings and each month's own rates (found or typed per month). The first step shows an
+  example sheet and offers two example .csv files to start from.
 - Optional AI monthly summary: off without `AI_API_KEY` and until an owner turns it on; Settings
   shows the exact payload (totals by class and goal states, no names); notes only with a separate
   switch.

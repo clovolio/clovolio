@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseDelimited, parseMonthCell, parseSheet } from '../src/import.ts';
+import { importTemplate, parseDelimited, parseMonthCell, parseSheet } from '../src/import.ts';
 
 describe('parseDelimited', () => {
   it('reads CSV with quotes, TSV from Google Sheets, and semicolons', () => {
@@ -292,5 +292,41 @@ describe('parseSheet: typed cells from .xlsx', () => {
     );
     expect(r.months[0]!.values.map((v) => v.amount)).toEqual(['1234.567', '0.0000001']);
     expect(r.errors).toEqual([]);
+  });
+});
+
+describe('importTemplate', () => {
+  const months = ['2026-10', '2026-11'] as const;
+  it('long layout: one row per holding per month, read back without errors', () => {
+    const csv = importTemplate('long', [...months]);
+    const rows = parseDelimited(csv);
+    expect(rows[0]).toEqual(['Month', 'Platform', 'Holding', 'Amount', 'Unit', 'Class']);
+    const r = parseSheet(rows, {
+      layout: 'long',
+      headerRow: 0,
+      locale: 'en',
+      columns: { month: 0, platform: 1, holding: 2, amount: 3, unit: 4, assetClass: 5 },
+      defaults: {},
+    });
+    expect(r.errors).toEqual([]);
+    expect(r.months.map((m) => m.month)).toEqual(['2026-10', '2026-11']);
+    expect(r.platforms.map((p) => p.name)).toEqual(['Example Bank', 'Example Exchange']);
+  });
+  it('wide layout: months as columns, read back without errors', () => {
+    const csv = importTemplate('wide', [...months]);
+    const rows = parseDelimited(csv);
+    expect(rows[0]).toEqual(['Platform', 'Holding', 'Unit', 'Class', '2026-10', '2026-11']);
+    const r = parseSheet(rows, {
+      layout: 'wide',
+      headerRow: 0,
+      locale: 'en',
+      columns: { platform: 0, holding: 1, unit: 2, assetClass: 3 },
+      defaults: {},
+    });
+    expect(r.errors).toEqual([]);
+    expect(r.months.map((m) => [m.month, m.values.length])).toEqual([
+      ['2026-10', 3],
+      ['2026-11', 3],
+    ]);
   });
 });

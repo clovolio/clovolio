@@ -122,6 +122,22 @@ test('import two months from pasted rows, then see them on the timeline', async 
     return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
   };
   await page.goto('/import');
+  // Step 1 shows what a sheet looks like and offers example files that import as they are.
+  await expect(
+    page.getByRole('heading', { name: 'What the sheet should look like' }),
+  ).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Platform' })).toBeVisible();
+  for (const [name, layout, first] of [
+    ['Example: one row per month (.csv)', 'long', 'Month,Platform,Holding,Amount,Unit,Class'],
+    ['Example: months as columns (.csv)', 'wide', 'Platform,Holding,Unit,Class,'],
+  ] as const) {
+    const [file] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name }).click(),
+    ]);
+    expect(file.suggestedFilename()).toBe(`clovolio-import-example-${layout}.csv`);
+    expect(readFileSync((await file.path())!, 'utf8').startsWith(first)).toBe(true);
+  }
   await page.getByLabel(/Or paste rows/).fill(
     `Month	Platform	Holding	Amount	Unit
 ${ym(4)}	Demo Bank	Savings	18,000,000	IDR

@@ -3362,6 +3362,7 @@ export interface paths {
           content: {
             'application/json': {
               baseCurrency: string;
+              coinHistory: boolean;
               months: {
                 month: string;
                 values: number;
@@ -3370,6 +3371,10 @@ export interface paths {
                 future: boolean;
                 existing: ('draft' | 'saved') | (never | null);
                 rateUnits: string[];
+                rates: {
+                  unit: string;
+                  value: string | null;
+                }[];
               }[];
               platforms: {
                 name: string;
@@ -3455,7 +3460,9 @@ export interface paths {
             };
             overwrite?: boolean;
             rates?: {
-              [key: string]: string;
+              [key: string]: {
+                [key: string]: string;
+              };
             };
           };
         };

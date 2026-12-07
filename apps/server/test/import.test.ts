@@ -90,6 +90,14 @@ describe('import', () => {
       ['2026-11', 2, false, ['BTC']],
       ['2027-01', 1, true, []],
     ]);
+    // Each month's own rates (in the base currency), from history; null where history has none.
+    expect(p.months[0].rates).toEqual([
+      { unit: 'USD', value: '16000' },
+      { unit: 'BTC', value: '1280000000' },
+    ]);
+    expect(p.months[2].rates).toEqual([]);
+    // No CoinGecko key in tests: the wizard explains why coin rates may be empty.
+    expect(p.coinHistory).toBe(false);
     expect(p.platforms.map((x: { name: string; exists: boolean }) => [x.name, x.exists])).toEqual([
       ['BCA', false],
       ['Binance', false],
@@ -139,26 +147,46 @@ describe('import', () => {
     expect((await api('GET', '/checkins?limit=10')).json().items).toHaveLength(2);
   });
 
-  it('needs rates where history has none, and takes typed fallback rates', async () => {
+  it('needs rates where history has none, and takes typed rates per month', async () => {
     const rows = await parsed(
-      'Month,Platform,Holding,Amount,Unit\nMar 2026,Binance,BTC,0.01,BTC\n',
+      'Month,Platform,Holding,Amount,Unit\nMar 2026,Binance,BTC,0.01,BTC\nApr 2026,Binance,BTC,0.01,BTC\n',
     );
+    const preview = (await api('POST', '/import/preview', { rows, mapping })).json();
+    expect(preview.months[0].rates).toEqual([
+      { unit: 'USD', value: '16000' },
+      { unit: 'BTC', value: null },
+    ]);
     const fail = (await api('POST', '/import/commit', { rows, mapping })).json();
     expect(fail.error).toMatchObject({
       code: 'missing_rates',
-      details: { months: { '2026-03': ['BTC'] } },
+      details: { months: { '2026-03': ['BTC'], '2026-04': ['BTC'] } },
     });
     const ok = (
       await api('POST', '/import/commit', {
         rows,
         mapping,
-        rates: { USD: '16000', BTC: '1200000000' },
+        rates: { '2026-03': { BTC: '1200000000' }, '2026-04': { BTC: '1280000000' } },
       })
     ).json();
-    expect(ok.imported).toEqual(['2026-03']);
-    const m = (await api('GET', '/checkins/2026-03')).json();
-    expect(m.rateSources).toEqual({ IDR: 'history', BTC: 'manual' });
-    expect(m.rates.BTC).toBe('75000');
+    expect(ok.imported).toEqual(['2026-03', '2026-04']);
+    const mar = (await api('GET', '/checkins/2026-03')).json();
+    expect(mar.rateSources).toEqual({ IDR: 'history', BTC: 'manual' });
+    expect(mar.rates.BTC).toBe('75000');
+    expect((await api('GET', '/checkins/2026-04')).json().rates.BTC).toBe('80000');
+  });
+
+  it('a rate typed for a month wins over that month’s history', async () => {
+    const rows = await parsed();
+    await api('POST', '/import/commit', {
+      rows,
+      mapping,
+      rates: { '2026-10': { USD: '15000', BTC: '1500000000' } },
+    });
+    const oct = (await api('GET', '/checkins/2026-10')).json();
+    expect(oct.rateSources).toEqual({ IDR: 'manual', BTC: 'manual' });
+    expect(oct.rates.BTC).toBe('100000');
+    const nov = (await api('GET', '/checkins/2026-11')).json();
+    expect(nov.rateSources).toEqual({ IDR: 'history', BTC: 'history' });
   });
 
   it('saves and deletes mappings', async () => {

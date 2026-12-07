@@ -5745,10 +5745,20 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["baseCurrency", "months", "platforms", "errors", "rowsRead"],
+                  "required": [
+                    "baseCurrency",
+                    "coinHistory",
+                    "months",
+                    "platforms",
+                    "errors",
+                    "rowsRead"
+                  ],
                   "properties": {
                     "baseCurrency": {
                       "type": "string"
+                    },
+                    "coinHistory": {
+                      "type": "boolean"
                     },
                     "months": {
                       "type": "array",
@@ -5761,7 +5771,8 @@
                           "total",
                           "future",
                           "existing",
-                          "rateUnits"
+                          "rateUnits",
+                          "rates"
                         ],
                         "properties": {
                           "month": {
@@ -5797,6 +5808,22 @@
                             "type": "array",
                             "items": {
                               "type": "string"
+                            }
+                          },
+                          "rates": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": ["unit", "value"],
+                              "properties": {
+                                "unit": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "nullable": true
+                                }
+                              }
                             }
                           }
                         }
@@ -6003,11 +6030,15 @@
                   },
                   "rates": {
                     "type": "object",
-                    "maxProperties": 50,
+                    "maxProperties": 600,
                     "additionalProperties": {
-                      "type": "string",
-                      "pattern": "^\\d+(\\.\\d+)?$",
-                      "maxLength": 64
+                      "type": "object",
+                      "maxProperties": 50,
+                      "additionalProperties": {
+                        "type": "string",
+                        "pattern": "^\\d+(\\.\\d+)?$",
+                        "maxLength": 64
+                      }
                     }
                   }
                 }

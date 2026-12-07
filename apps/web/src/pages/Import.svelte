@@ -1,10 +1,22 @@
 <script lang="ts">
-  import { type Cell, type ImportMapping, UNITS, parseMonthCell, parseSheet } from '@clovolio/core';
+  import {
+    type Cell,
+    type ImportMapping,
+    UNITS,
+    addMonths,
+    currentMonth,
+    importTemplate,
+    parseDelimited,
+    parseMonthCell,
+    parseSheet,
+  } from '@clovolio/core';
   import Badge from '../lib/ui/Badge.svelte';
   import Button from '../lib/ui/Button.svelte';
   import Card from '../lib/ui/Card.svelte';
+  import FilePicker from '../lib/ui/FilePicker.svelte';
   import InlineError from '../lib/ui/InlineError.svelte';
   import MoneyInput from '../lib/ui/MoneyInput.svelte';
+  import Note from '../lib/ui/Note.svelte';
   import Segmented from '../lib/ui/Segmented.svelte';
   import SelectField from '../lib/ui/SelectField.svelte';
   import { ApiError, api, unwrap } from '../lib/api/client.ts';
@@ -14,6 +26,24 @@
   import { fmt, locale, m } from '../lib/i18n.ts';
 
   type Sheet = { name: string; rows: Cell[][] };
+
+  // Example sheet for the last two months, shown on step 1 and offered as .csv downloads.
+  const exampleMonths = $derived.by(() => {
+    const now = app.summary?.currentMonth ?? currentMonth(new Date());
+    return [addMonths(now, -2), addMonths(now, -1)];
+  });
+  const exampleRows = $derived(parseDelimited(importTemplate('long', exampleMonths)).slice(0, 4));
+  function downloadExample(layout: 'long' | 'wide') {
+    const blob = new Blob([importTemplate(layout, exampleMonths)], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `clovolio-import-example-${layout}.csv`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   type Role = 'month' | 'platform' | 'holding' | 'amount' | 'unit' | 'assetClass' | 'note';
   const ROLES: Role[] = ['month', 'platform', 'holding', 'amount', 'unit', 'assetClass', 'note'];
   const roleLabel: Record<Role, () => string> = {
@@ -48,7 +78,10 @@
 
   let preview = $state<ImportPreview | null>(null);
   let overwrite = $state(false);
-  let rates = $state<Record<string, string>>({});
+  // Rates per month, "1 UNIT = n BASE": filled from each month's history, editable per month.
+  let rateIn = $state<Record<string, Record<string, string>>>({});
+  let pegged = $state(false);
+  let rateHist = $state<Record<string, Record<string, string | null>>>({});
   let missingText = $state<string | null>(null);
   let done = $state<{
     imported: string[];
@@ -157,6 +190,23 @@
           body: { rows, mapping: $state.snapshot(mapping) as never },
         }),
       );
+      rateHist = {};
+      const filled: Record<string, Record<string, string>> = {};
+      pegged = false;
+      for (const mo of preview.months) {
+        rateHist[mo.month] = {};
+        filled[mo.month] = {};
+        // A USD stablecoin without history starts at that month's USD rate (it tracks the dollar).
+        const usd = base === 'USD' ? '1' : mo.rates.find((x) => x.unit === 'USD')?.value;
+        for (const x of mo.rates) {
+          rateHist[mo.month]![x.unit] = x.value;
+          const peg = !x.value && usd && UNITS[x.unit]?.kind === 'stablecoin' ? usd : null;
+          if (peg) pegged = true;
+          const v = x.value ?? peg;
+          filled[mo.month]![x.unit] = v ? fmt.input(v, 'BTC') : '';
+        }
+      }
+      rateIn = filled;
       step = 3;
     } catch (e) {
       error = errorText(e);
@@ -185,13 +235,20 @@
     headerRowText = String(mapping.headerRow + 1);
   }
 
-  const rateUnits = $derived.by(() => {
-    const u = new Set(preview?.months.flatMap((x) => x.rateUnits) ?? []);
-    if (!u.size) return [];
-    return base === 'USD' ? [...u] : ['USD', ...[...u].filter((x) => x !== 'USD')];
-  });
-  const toImport = $derived(
-    preview?.months.filter((x) => !x.future && (overwrite || x.existing !== 'saved')).length ?? 0,
+  const importing = $derived(
+    preview?.months.filter((x) => !x.future && (overwrite || x.existing !== 'saved')) ?? [],
+  );
+  const toImport = $derived(importing.length);
+  // Months that need rates, and every unit any of them needs (columns of the rates table).
+  const rateMonths = $derived(importing.filter((x) => x.rates.length));
+  const rateUnits = $derived([...new Set(rateMonths.flatMap((x) => x.rates.map((r) => r.unit)))]);
+  // Coin rates are missing because no coin price source is set up (not just old history).
+  const needsCoinKey = $derived(
+    !!preview &&
+      !preview.coinHistory &&
+      rateMonths.some((x) =>
+        x.rates.some((r) => r.value === null && UNITS[r.unit]?.kind !== 'fiat'),
+      ),
   );
 
   async function commit() {
@@ -199,11 +256,14 @@
     missingText = null;
     busy = true;
     try {
-      const typed: Record<string, string> = {};
-      for (const [u, v] of Object.entries(rates)) {
-        const p = fmt.parse(v);
-        if (p && p !== '0') typed[u] = p;
-      }
+      // Send only what differs from that month's history (or fills a gap).
+      const typed: Record<string, Record<string, string>> = {};
+      for (const [mo, units] of Object.entries(rateIn))
+        for (const [u, v] of Object.entries(units)) {
+          const p = fmt.parse(v);
+          if (!p || p === '0' || p === rateHist[mo]?.[u]) continue;
+          (typed[mo] ??= {})[u] = p;
+        }
       done = await unwrap(
         api.POST('/api/v1/import/commit', {
           body: { rows, mapping: $state.snapshot(mapping) as never, overwrite, rates: typed },
@@ -277,13 +337,42 @@
 
     {#if step === 1}
       <Card class="pad">
+        <div class="how">
+          <h2>{m.import_how_title()}</h2>
+          <p class="help">{m.import_how_text()}</p>
+          <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+          <div class="ex-wrap" tabindex="0" role="region" aria-label={m.import_how_title()}>
+            <table class="ex num">
+              <thead>
+                <tr>
+                  {#each exampleRows[0] ?? [] as c, i (i)}<th scope="col">{c}</th>{/each}
+                </tr>
+              </thead>
+              <tbody>
+                {#each exampleRows.slice(1) as row, ri (ri)}
+                  <tr>
+                    {#each row as c, i (i)}<td>{c}</td>{/each}
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+          <div class="acts">
+            <Button variant="ghost" onclick={() => downloadExample('long')}>
+              {m.import_tpl_long()}
+            </Button>
+            <Button variant="ghost" onclick={() => downloadExample('wide')}>
+              {m.import_tpl_wide()}
+            </Button>
+          </div>
+        </div>
+      </Card>
+      <Card class="pad">
         <label class="lbl" for="imp-file">{m.import_file()}</label>
-        <input
+        <FilePicker
           id="imp-file"
-          bind:this={fileInput}
-          type="file"
+          bind:input={fileInput}
           accept=".xlsx,.csv,.tsv,.txt"
-          class="file"
           onchange={() => read('file')}
         />
         <label class="lbl" for="imp-paste">{m.import_paste()}</label>
@@ -485,17 +574,48 @@
           </ul>
         </Card>
       {/if}
-      {#if rateUnits.length}
+      {#if rateMonths.length}
         <Card class="pad">
-          <h2>{m.fallback_rates()}</h2>
-          <p class="help">{m.fallback_rates_help()}</p>
-          <div class="cols">
-            {#each rateUnits as u (u)}
-              <div class="f">
-                <label class="lbl" for="fr-{u}">{m.rate_label({ unit: u, base })}</label>
-                <MoneyInput id="fr-{u}" unit={base} compact bind:value={rates[u]} />
-              </div>
-            {/each}
+          <h2>{m.import_rates_title()}</h2>
+          <p class="help">{m.import_rates_help()}</p>
+          {#if needsCoinKey}<Note>{m.import_coin_key()}</Note>{/if}
+          {#if pegged}<p class="help">{m.import_stable_peg()}</p>{/if}
+          <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+          <div class="ex-wrap" tabindex="0" role="region" aria-label={m.import_rates_title()}>
+            <table class="rates">
+              <thead>
+                <tr>
+                  <th scope="col">{m.col_month()}</th>
+                  {#each rateUnits as u (u)}<th scope="col">
+                      {m.rate_label({ unit: u, base })}
+                    </th>{/each}
+                </tr>
+              </thead>
+              <tbody>
+                {#each rateMonths as mo (mo.month)}
+                  <tr>
+                    <th scope="row">{fmt.month(mo.month)}</th>
+                    {#each rateUnits as u (u)}
+                      <td>
+                        {#if rateIn[mo.month] && u in rateIn[mo.month]!}
+                          <label class="sr-only" for="fr-{mo.month}-{u}">
+                            {fmt.month(mo.month)} · {m.rate_label({ unit: u, base })}
+                          </label>
+                          <MoneyInput
+                            id="fr-{mo.month}-{u}"
+                            unit={base}
+                            compact
+                            bind:value={rateIn[mo.month]![u]}
+                            invalid={!rateHist[mo.month]?.[u] &&
+                              !fmt.parse(rateIn[mo.month]![u] ?? '')}
+                          />
+                        {/if}
+                      </td>
+                    {/each}
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
           </div>
         </Card>
       {/if}
@@ -524,12 +644,69 @@
     font-weight: 700;
     color: var(--text-3);
   }
+  .how {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .how h2 {
+    font-size: 16px;
+    margin: 0;
+  }
+  .how .help {
+    margin: 0;
+  }
+  .rates {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .rates th,
+  .rates td {
+    text-align: left;
+    padding: 6px 10px 6px 0;
+    vertical-align: middle;
+  }
+  .rates thead th {
+    font-weight: 700;
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+  .rates tbody th {
+    white-space: nowrap;
+  }
+  .rates {
+    table-layout: fixed;
+    min-width: 520px;
+  }
+  .rates thead th:first-child {
+    width: 90px;
+  }
+  .rates td :global(input) {
+    width: 100%;
+    min-width: 0;
+  }
+  .ex-wrap {
+    overflow-x: auto;
+  }
+  .ex {
+    border-collapse: collapse;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .ex th,
+  .ex td {
+    text-align: left;
+    padding: 6px 12px 6px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .ex th {
+    font-weight: 700;
+    color: var(--text-2);
+  }
   .lbl {
     font-weight: 600;
     font-size: 14px;
-  }
-  .file {
-    min-height: 44px;
   }
   .inp {
     width: 100%;

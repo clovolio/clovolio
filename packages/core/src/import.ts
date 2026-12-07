@@ -309,3 +309,60 @@ export function parseSheet(
     rowsRead,
   };
 }
+
+const TEMPLATE_ROWS: {
+  platform: string;
+  holding: string;
+  unit: string;
+  cls: string;
+  amounts: string[];
+}[] = [
+  {
+    platform: 'Example Bank',
+    holding: 'Savings',
+    unit: 'IDR',
+    cls: 'cash',
+    amounts: ['31000000', '32500000'],
+  },
+  {
+    platform: 'Example Exchange',
+    holding: 'Bitcoin',
+    unit: 'BTC',
+    cls: 'crypto',
+    amounts: ['0.01', '0.012'],
+  },
+  {
+    platform: 'Example Exchange',
+    holding: 'USDT',
+    unit: 'USDT',
+    cls: 'stablecoin',
+    amounts: ['500', '650'],
+  },
+];
+
+/**
+ * A small example sheet (CSV) in the given layout that imports without errors: plain numbers with a
+ * dot for decimals, months as YYYY-MM. Uses the given months in order (the example has amounts for two).
+ */
+export function importTemplate(layout: 'long' | 'wide', months: Month[]): string {
+  const ms = months.slice(0, 2);
+  const lines: string[][] =
+    layout === 'long'
+      ? [
+          ['Month', 'Platform', 'Holding', 'Amount', 'Unit', 'Class'],
+          ...ms.flatMap((m, i) =>
+            TEMPLATE_ROWS.map((r) => [m, r.platform, r.holding, r.amounts[i]!, r.unit, r.cls]),
+          ),
+        ]
+      : [
+          ['Platform', 'Holding', 'Unit', 'Class', ...ms],
+          ...TEMPLATE_ROWS.map((r) => [
+            r.platform,
+            r.holding,
+            r.unit,
+            r.cls,
+            ...r.amounts.slice(0, ms.length),
+          ]),
+        ];
+  return lines.map((l) => l.join(',')).join('\n') + '\n';
+}

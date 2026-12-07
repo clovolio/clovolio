@@ -10,11 +10,16 @@ Past months are marked "Backfilled".
 
 If you already track your money in a spreadsheet, use **Accounts → Import from a spreadsheet** (also offered before your first check-in):
 
-1. Upload an `.xlsx` or `.csv` file, or paste rows from Google Sheets.
+1. Upload an `.xlsx` or `.csv` file, or paste rows from Google Sheets. The first step shows an
+   example and offers two example `.csv` files (one row per month, or months as columns) to start from.
 2. Map the columns. **Long** layout: one row per holding per month. **Wide** layout: months as
    columns. A live preview shows the first rows as Clovolio reads them.
 3. Check the preview: months, new platforms and holdings, totals, and rows that could not be read.
-4. Import. Imported months use that month's rates, or rates you type where history has none.
+4. Check the rates: a table shows each month's own rates where Clovolio found them (ECB for
+   currencies, price history for coins; coins need `COINGECKO_API_KEY` and cover about the last
+   year). USD stablecoins without history start at that month's USD rate. Fill in the empty ones and
+   correct any; each month keeps its own rates.
+5. Import.
 
 Mappings can be saved for next time.
 

@@ -391,8 +391,6 @@
   "reason_duplicate": "muncul dua kali ({value})",
   "reason_no_month_columns": "tidak ada kolom bulan di baris judul",
   "overwrite": "Ganti bulan yang sudah tersimpan",
-  "fallback_rates": "Kurs untuk bulan tanpa riwayat",
-  "fallback_rates_help": "Clovolio mencari kurs tiap bulan. Jika tidak ditemukan, kurs ini yang dipakai.",
   "import_btn": "Impor {n} bulan",
   "import_done": "{n} bulan diimpor",
   "import_done_text": "Membuat {platforms} platform dan {holdings} aset. Melewati {skipped} bulan.",
@@ -618,5 +616,15 @@
   "buy_step_optional": "Opsional. Tanpa batas bawah, semua pembelian terlihat aman.",
   "buy_step_done": "Selesai.",
   "buy_no_floor": "Kamu belum punya batas bawah, jadi semua pembelian terlihat aman.",
-  "buy_no_floor_cta": "Tambah batas bawah"
+  "buy_no_floor_cta": "Tambah batas bawah",
+  "import_how_title": "Bentuk sheet yang bisa dibaca",
+  "import_how_text": "Satu baris per aset per bulan, atau satu baris per aset dengan bulan sebagai kolom. Kolom: Month, Platform, Holding, Amount, Unit dan Class (opsional). Clovolio mencari kolom dari namanya, dan kamu bisa mengubahnya di langkah berikutnya.",
+  "import_tpl_long": "Contoh: satu baris per bulan (.csv)",
+  "import_tpl_wide": "Contoh: bulan sebagai kolom (.csv)",
+  "choose_file": "Pilih file",
+  "no_file": "Belum ada file",
+  "import_rates_title": "Kurs untuk tiap bulan",
+  "import_rates_help": "Diisi dengan kurs bulan itu sendiri kalau Clovolio menemukannya (ECB untuk mata uang, riwayat harga untuk koin). Kotak kosong tidak punya riwayat: ketik kurs bulan itu. Semua bisa kamu ubah, dan disimpan bersama bulannya.",
+  "import_coin_key": "Kurs koin (BTC, USDT dan lainnya) diambil dari CoinGecko, yang butuh kunci gratis: isi COINGECKO_API_KEY di server lalu mulai ulang. Sampai saat itu, ketik kurs tersebut di sini.",
+  "import_stable_peg": "Stablecoin USD tanpa riwayat diisi dengan kurs USD bulan itu. Ubah kalau kamu tahu angka yang lebih tepat."
 }

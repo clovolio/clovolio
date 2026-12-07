@@ -391,8 +391,6 @@
   "reason_duplicate": "appears twice ({value})",
   "reason_no_month_columns": "no month columns found in the header row",
   "overwrite": "Replace months that are already saved",
-  "fallback_rates": "Rates for months without history",
-  "fallback_rates_help": "Clovolio looks up each month's rates. Where it cannot find one, it uses these.",
   "import_btn": "Import {n} months",
   "import_done": "Imported {n} months",
   "import_done_text": "Created {platforms} platforms and {holdings} holdings. Skipped {skipped} months.",
@@ -618,5 +616,15 @@
   "buy_step_optional": "Optional. Without a floor every buy looks safe.",
   "buy_step_done": "Done.",
   "buy_no_floor": "You have no floors yet, so every buy looks safe.",
-  "buy_no_floor_cta": "Add a floor"
+  "buy_no_floor_cta": "Add a floor",
+  "import_how_title": "What the sheet should look like",
+  "import_how_text": "One row per holding per month, or one row per holding with months as columns. Columns: Month, Platform, Holding, Amount, Unit and Class (optional). Clovolio finds the columns by their names, and you can change them in the next step.",
+  "import_tpl_long": "Example: one row per month (.csv)",
+  "import_tpl_wide": "Example: months as columns (.csv)",
+  "choose_file": "Choose file",
+  "no_file": "No file chosen",
+  "import_rates_title": "Rates for each month",
+  "import_rates_help": "Filled with each month's own rates where Clovolio found them (ECB for currencies, price history for coins). Empty boxes had no history: type that month's rate. You can correct any of them; they are saved with that month.",
+  "import_coin_key": "Coin rates (BTC, USDT and others) come from CoinGecko, which needs a free key: set COINGECKO_API_KEY on the server and restart it. Until then, type those rates here.",
+  "import_stable_peg": "USD stablecoins without history start at that month's USD rate. Change them if you know a better one."
 }

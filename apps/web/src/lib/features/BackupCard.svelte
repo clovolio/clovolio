@@ -6,6 +6,7 @@
   import Note from '../ui/Note.svelte';
   import Segmented from '../ui/Segmented.svelte';
   import TextField from '../ui/TextField.svelte';
+  import FilePicker from '../ui/FilePicker.svelte';
   import StrengthMeter from '../ui/StrengthMeter.svelte';
   import MatchNote from '../ui/MatchNote.svelte';
   import { api, unwrap } from '../api/client.ts';
@@ -285,13 +286,7 @@
     </ol>
     <div class="fld">
       <label for="restore-file">{m.restore_file()}</label>
-      <input
-        id="restore-file"
-        class="inp"
-        type="file"
-        accept=".json,.enc,application/json"
-        onchange={pick}
-      />
+      <FilePicker id="restore-file" accept=".json,.enc,application/json" onchange={pick} />
     </div>
     <div class="fld">
       <label for="restore-text">{m.restore_paste()}</label>

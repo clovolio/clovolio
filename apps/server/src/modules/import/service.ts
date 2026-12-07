@@ -9,6 +9,7 @@ import {
   type ImportMapping,
   MissingRateError,
   type AssetClass,
+  basePerUnit,
   compareMonths,
   convert,
   currentMonth,
@@ -116,8 +117,37 @@ export function importService(app: FastifyInstance) {
           unitOf.set(`${p.name.toLowerCase()}|${h.name.toLowerCase()}`, h.unit);
       const platNames = new Map(ctx.plats.map((p) => [p.name.toLowerCase(), p]));
       const cache = await prices.cachedRates();
+      const allUnits = [...new Set([...unitOf.values(), ctx.base])];
+      // Each month's own rates from history, shown (and editable) per month in the wizard.
+      const monthRates = new Map<string, { unit: string; value: string | null }[]>();
+      for (const m of r.months) {
+        const units = [
+          ...new Set(
+            m.values.map((v) =>
+              unitOf.get(`${v.platform.toLowerCase()}|${v.holding.toLowerCase()}`)!,
+            ),
+          ),
+        ];
+        const shown = requiredRateUnits(units, ctx.base).filter((u) => u !== ctx.base);
+        if (compareMonths(m.month, now) > 0 || !shown.length) {
+          monthRates.set(m.month, []);
+          continue;
+        }
+        const h = await prices.history(m.month, allUnits);
+        const usdPerBase = ctx.base === 'USD' ? '1' : h.rates[ctx.base];
+        const list = ctx.base === 'USD' ? shown : ['USD', ...shown];
+        monthRates.set(
+          m.month,
+          list.map((u) => {
+            const usd = u === 'USD' ? '1' : h.rates[u];
+            return { unit: u, value: usd && usdPerBase ? basePerUnit(usd, usdPerBase) : null };
+          }),
+        );
+      }
       return {
         baseCurrency: ctx.base,
+        /** Whether coin rates can come from history at all (a CoinGecko key or another provider). */
+        coinHistory: prices.cryptoEnabled,
         months: r.months.map((m) => {
           const units = [
             ...new Set(
@@ -150,6 +180,7 @@ export function importService(app: FastifyInstance) {
             future: compareMonths(m.month, now) > 0,
             existing: ctx.existing.get(m.month) ?? null,
             rateUnits: requiredRateUnits(units, ctx.base).filter((u) => u !== ctx.base),
+            rates: monthRates.get(m.month) ?? [],
           };
         }),
         platforms: r.platforms.map((p) => {
@@ -178,7 +209,8 @@ export function importService(app: FastifyInstance) {
       householdId: string,
       rows: Rows,
       mapping: ImportMapping,
-      opts: { overwrite: boolean; rates: Record<string, string> },
+      /** Rates typed in the wizard, per month: "1 UNIT = n BASE" (USD stands for the base's own rate). */
+      opts: { overwrite: boolean; rates: Record<string, Record<string, string>> },
     ) {
       const r = parse(rows, mapping);
       const ctx = await context(householdId);
@@ -193,18 +225,8 @@ export function importService(app: FastifyInstance) {
         for (const h of p.holdings)
           unitOf.set(`${p.name.toLowerCase()}|${h.name.toLowerCase()}`, h.unit);
 
-      // Rates per month: that month's history, then the fallback rates typed in the wizard.
+      // Rates per month: what was typed for that month wins, then that month's history.
       const allUnits = [...new Set([...unitOf.values(), ctx.base])];
-      const fallbackUsd: Record<string, string> = {};
-      const basePerUsd = opts.rates.USD;
-      const usdPerBaseFallback =
-        ctx.base === 'USD' ? '1' : basePerUsd ? usdPerBaseFromUsd(basePerUsd) : undefined;
-      if (usdPerBaseFallback) {
-        if (ctx.base !== 'USD') fallbackUsd[ctx.base] = usdPerBaseFallback;
-        for (const [u, v] of Object.entries(opts.rates))
-          if (u !== 'USD' && u !== ctx.base)
-            fallbackUsd[u] = usdPerUnitFromBase(v, usdPerBaseFallback);
-      }
       const plan: {
         month: string;
         note: string | null;
@@ -221,15 +243,25 @@ export function importService(app: FastifyInstance) {
         const history = need.length
           ? await prices.history(m.month, allUnits)
           : { rates: {}, sources: {} };
+        const typed = opts.rates[m.month] ?? {};
+        const typedBase =
+          ctx.base !== 'USD' && typed.USD ? usdPerBaseFromUsd(typed.USD) : undefined;
+        const usdPerBase = ctx.base === 'USD' ? '1' : (typedBase ?? history.rates[ctx.base]);
         const rates: Record<string, string> = {};
         const sources: Record<string, 'history' | 'manual'> = {};
         for (const u of need) {
-          if (history.rates[u]) {
+          const manual =
+            u === ctx.base
+              ? typedBase
+              : typed[u] && usdPerBase
+                ? usdPerUnitFromBase(typed[u]!, usdPerBase)
+                : undefined;
+          if (manual) {
+            rates[u] = manual;
+            sources[u] = 'manual';
+          } else if (history.rates[u]) {
             rates[u] = history.rates[u]!;
             sources[u] = 'history';
-          } else if (fallbackUsd[u]) {
-            rates[u] = fallbackUsd[u]!;
-            sources[u] = 'manual';
           }
         }
         const lacking = need.filter((u) => !rates[u]).map((u) => (u === ctx.base ? 'USD' : u));

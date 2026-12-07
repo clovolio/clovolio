@@ -76,6 +76,7 @@ export async function importRoutes(app: FastifyInstance): Promise<void> {
         response: {
           200: Type.Object({
             baseCurrency: Type.String(),
+            coinHistory: Type.Boolean(),
             months: Type.Array(
               Type.Object({
                 month: Type.String(),
@@ -85,6 +86,13 @@ export async function importRoutes(app: FastifyInstance): Promise<void> {
                 future: Type.Boolean(),
                 existing: Type.Union([Type.Enum(['draft', 'saved']), Type.Null()]),
                 rateUnits: Type.Array(Type.String()),
+                /** That month's rates from history, "1 UNIT = n BASE"; null where none was found. */
+                rates: Type.Array(
+                  Type.Object({
+                    unit: Type.String(),
+                    value: Type.Union([Type.String(), Type.Null()]),
+                  }),
+                ),
               }),
             ),
             platforms: Type.Array(
@@ -124,8 +132,13 @@ export async function importRoutes(app: FastifyInstance): Promise<void> {
           rows: RowsT,
           mapping: MappingT,
           overwrite: Type.Optional(Type.Boolean()),
+          /** Typed rates per month ("YYYY-MM" → unit → "1 UNIT = n BASE"); they win over history. */
           rates: Type.Optional(
-            Type.Record(Type.String({ maxLength: 16 }), PositiveDecimal, { maxProperties: 50 }),
+            Type.Record(
+              Type.String({ pattern: '^\\d{4}-\\d{2}$' }),
+              Type.Record(Type.String({ maxLength: 16 }), PositiveDecimal, { maxProperties: 50 }),
+              { maxProperties: 600 },
+            ),
           ),
         }),
         response: {
