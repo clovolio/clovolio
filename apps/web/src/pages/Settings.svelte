@@ -24,6 +24,7 @@
   let langError = $state<string | null>(null);
   let current = $state('');
   let next = $state('');
+  let confirmNext = $state('');
   let pwError = $state<string | null>(null);
   let pwDone = $state(false);
   let busy = $state(false);
@@ -52,6 +53,10 @@
       pwError = m.err_weak_password();
       return;
     }
+    if (confirmNext !== next) {
+      pwError = m.err_password_mismatch();
+      return;
+    }
     busy = true;
     try {
       await unwrap(
@@ -61,6 +66,7 @@
       );
       current = '';
       next = '';
+      confirmNext = '';
       pwDone = true;
     } catch (err) {
       pwError = errorText(err);
@@ -121,6 +127,12 @@
           autocomplete="new-password"
           help={m.password_help()}
           bind:value={next}
+        />
+        <TextField
+          label={m.confirm_new_password()}
+          type="password"
+          autocomplete="new-password"
+          bind:value={confirmNext}
         />
         <InlineError message={pwError} />
         {#if pwDone}<Note>{m.password_changed()}</Note>{/if}

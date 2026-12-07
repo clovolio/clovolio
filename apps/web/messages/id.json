@@ -594,5 +594,10 @@
   "backup_look_inside": "Lihat isi berkas",
   "backup_copy": "Salin sebagai teks",
   "backup_copied": "Tersalin",
-  "backup_copy_blocked": "Penyalinan diblokir browser. Unduh berkasnya saja."
+  "backup_copy_blocked": "Penyalinan diblokir browser. Unduh berkasnya saja.",
+  "confirm_password": "Ulangi kata sandi",
+  "confirm_new_password": "Ulangi kata sandi baru",
+  "backup_passphrase_confirm": "Ulangi frasa sandi",
+  "err_password_mismatch": "Kata sandi tidak sama.",
+  "err_passphrase_mismatch": "Frasa sandi tidak sama."
 }

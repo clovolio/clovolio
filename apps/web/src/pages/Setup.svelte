@@ -16,17 +16,20 @@
   let name = $state('');
   let email = $state('');
   let password = $state('');
+  let confirm = $state('');
   let baseCurrency = $state('IDR');
   let language = $state(getLocale() === 'id' ? 'id' : 'en');
   let error = $state<string | null>(null);
   let pwError = $state<string | null>(null);
+  let confirmError = $state<string | null>(null);
   let busy = $state(false);
 
   async function submit(e: SubmitEvent) {
     e.preventDefault();
     error = null;
     pwError = password.length < 10 ? m.err_weak_password() : null;
-    if (pwError || !serverName.trim() || !name.trim() || !email.trim()) {
+    confirmError = !pwError && confirm !== password ? m.err_password_mismatch() : null;
+    if (pwError || confirmError || !serverName.trim() || !name.trim() || !email.trim()) {
       error = m.err_validation();
       return;
     }
@@ -77,6 +80,14 @@
       bind:value={password}
       help={m.password_help()}
       error={pwError}
+      required
+    />
+    <TextField
+      label={m.confirm_password()}
+      type="password"
+      autocomplete="new-password"
+      bind:value={confirm}
+      error={confirmError}
       required
     />
     <SelectField

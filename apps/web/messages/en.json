@@ -594,5 +594,10 @@
   "backup_look_inside": "Look inside the file",
   "backup_copy": "Copy as text",
   "backup_copied": "Copied",
-  "backup_copy_blocked": "Copy was blocked by the browser. Download the file instead."
+  "backup_copy_blocked": "Copy was blocked by the browser. Download the file instead.",
+  "confirm_password": "Confirm password",
+  "confirm_new_password": "Confirm new password",
+  "backup_passphrase_confirm": "Confirm passphrase",
+  "err_password_mismatch": "The passwords do not match.",
+  "err_passphrase_mismatch": "The passphrases do not match."
 }

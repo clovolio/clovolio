@@ -16,6 +16,7 @@
   // Back up
   let encrypt = $state(true);
   let passphrase = $state('');
+  let passphrase2 = $state('');
   let exportError = $state<string | null>(null);
   let exportMsg = $state<string | null>(null);
   let exporting = $state(false);
@@ -32,6 +33,10 @@
     exportMsg = null;
     if (encrypt && passphrase.length < 8) {
       exportError = m.err_weak_passphrase();
+      return;
+    }
+    if (encrypt && passphrase2 !== passphrase) {
+      exportError = m.err_passphrase_mismatch();
       return;
     }
     exporting = true;
@@ -238,6 +243,12 @@
         autocomplete="new-password"
         help={m.backup_passphrase_help()}
         bind:value={passphrase}
+      />
+      <TextField
+        label={m.backup_passphrase_confirm()}
+        type="password"
+        autocomplete="new-password"
+        bind:value={passphrase2}
       />
     {:else}
       <Note>{m.backup_plain_warn()}</Note>

@@ -10,7 +10,11 @@ test('first run: setup, platform, holdings, check-in with review, goal', async (
   await page.getByLabel('Server name').fill(OWNER.server);
   await page.getByLabel('Your name').fill(OWNER.name);
   await page.getByLabel('Email').fill(OWNER.email);
-  await page.getByLabel('Password').fill(OWNER.password);
+  await page.getByLabel('Password', { exact: true }).fill(OWNER.password);
+  await page.getByLabel('Confirm password').fill('not-the-same-password');
+  await page.getByRole('button', { name: 'Create my account' }).click();
+  await expect(page.getByText('The passwords do not match.')).toBeVisible();
+  await page.getByLabel('Confirm password').fill(OWNER.password);
   await page.getByRole('button', { name: 'Create my account' }).click();
   await expect(
     page.getByRole('heading', { name: 'Start with one promise to yourself' }),
@@ -164,6 +168,10 @@ test('back up, then restore the file by merging', async ({ page }, info) => {
   await login(page);
   await page.goto('/settings');
   await page.getByLabel('Passphrase', { exact: true }).fill('a long test passphrase');
+  await page.getByLabel('Confirm passphrase').fill('a different passphrase');
+  await page.getByRole('button', { name: 'Download backup' }).click();
+  await expect(page.getByText('The passphrases do not match.')).toBeVisible();
+  await page.getByLabel('Confirm passphrase').fill('a long test passphrase');
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Download backup' }).click(),
@@ -213,7 +221,8 @@ test('invite a viewer who sees percentages only', async ({ page, browser }, info
   await v.goto(new URL(link).pathname);
   await expect(v.getByRole('heading', { name: 'Join E2E home' })).toBeVisible();
   await v.getByLabel('Your name').fill('E2E Viewer');
-  await v.getByLabel('Password').fill('viewer-password-1');
+  await v.getByLabel('Password', { exact: true }).fill('viewer-password-1');
+  await v.getByLabel('Confirm password').fill('viewer-password-1');
   await v.getByRole('button', { name: 'Create my account' }).click();
   await expect(v.getByRole('heading', { name: 'Cash floor' })).toBeVisible();
   await expect(v.getByText('The owner shares percentages and status only.').first()).toBeVisible();

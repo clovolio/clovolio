@@ -19,6 +19,7 @@
   let invalid = $state(false);
   let name = $state('');
   let password = $state('');
+  let confirm = $state('');
   let language = $state(getLocale() === 'id' ? 'id' : 'en');
   let error = $state<string | null>(null);
   let busy = $state(false);
@@ -40,6 +41,10 @@
     }
     if (password.length < 10) {
       error = m.err_weak_password();
+      return;
+    }
+    if (confirm !== password) {
+      error = m.err_password_mismatch();
       return;
     }
     busy = true;
@@ -90,6 +95,13 @@
         autocomplete="new-password"
         help={m.password_help()}
         bind:value={password}
+        required
+      />
+      <TextField
+        label={m.confirm_password()}
+        type="password"
+        autocomplete="new-password"
+        bind:value={confirm}
         required
       />
       <div class="lang">
