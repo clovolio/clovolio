@@ -1,5 +1,11 @@
 <script lang="ts">
-  /** One bordered group: currency segment (fixed code or select) + right-aligned tabular amount. */
+  /**
+   * One bordered group: currency segment (fixed code or select) + right-aligned tabular amount.
+   * The amount is grouped as you type ("1,500,000.5"; "1.500.000,5" in Indonesian) and accepts
+   * only digits and the language's decimal mark.
+   */
+  import { groupTyping } from '@clovolio/core';
+  import { locale } from '../i18n.ts';
   let {
     id,
     value = $bindable(),
@@ -25,6 +31,27 @@
     oninput?: () => void;
     onblur?: () => void;
   } = $props();
+
+  let prev = { text: '', caret: 0 };
+  function remember(e: Event) {
+    const el = e.currentTarget as HTMLInputElement;
+    prev = { text: el.value, caret: el.selectionStart ?? el.value.length };
+  }
+  function typed(e: Event) {
+    const el = e.currentTarget as HTMLInputElement;
+    const r = groupTyping(el.value, el.selectionStart ?? el.value.length, locale(), prev);
+    if (el.value !== r.text) el.value = r.text;
+    if (document.activeElement === el) el.setSelectionRange(r.caret, r.caret);
+    prev = r;
+    value = r.text;
+    oninput?.();
+  }
+  // Values set from code (a saved amount, a suggestion) get the same grouping.
+  $effect(() => {
+    if (!value) return;
+    const grouped = groupTyping(value, value.length, locale()).text;
+    if (grouped !== value) value = grouped;
+  });
 </script>
 
 <div class="money" class:invalid class:compact>
@@ -39,8 +66,9 @@
     {id}
     inputmode="decimal"
     autocomplete="off"
-    bind:value
-    {oninput}
+    {value}
+    onbeforeinput={remember}
+    oninput={typed}
     {onblur}
     aria-invalid={invalid ? 'true' : undefined}
     aria-describedby={describedby}

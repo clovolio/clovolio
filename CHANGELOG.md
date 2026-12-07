@@ -32,6 +32,8 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
 - Live prices: CoinGecko Demo key for coins (one batched call, at most every 10 minutes, only while
   the app is in use), daily fiat rates from ExchangeRate-API, ECB reference rates for past months,
   gold per gram from PAXG, and manual overrides.
+- Amount fields group digits as you type ("1,500,000.5", in Indonesian "1.500.000,5") and accept
+  only digits and the decimal mark.
 - Display currencies and "Show totals in"; the base currency can change without touching history.
 - Timeline of liquid net worth with life events stacked on top and markers for lowered floors;
   life events with month, year, category and amount.

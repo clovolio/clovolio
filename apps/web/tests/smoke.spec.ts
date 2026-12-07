@@ -67,6 +67,9 @@ test('first run: setup, platform, holdings, check-in with review, goal', async (
   // Goal: cash floor of Rp 40 jt → broken (31 jt + 500 USD in cash = 39.25 jt).
   await page.goto('/goals/new');
   await page.getByLabel('Goal name').fill('Cash floor');
+  // Amounts group as you type and accept only digits and the decimal mark.
+  await page.getByLabel('Amount').pressSequentially('4000x0000.5');
+  await expect(page.getByLabel('Amount')).toHaveValue('40,000,000.5');
   await page.getByLabel('Amount').fill('40,000,000');
   await page.getByRole('button', { name: 'Save goal' }).click();
   await expect(page.getByRole('heading', { name: 'Cash floor' })).toBeVisible();

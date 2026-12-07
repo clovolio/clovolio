@@ -161,3 +161,48 @@ export function formatDate(isoDate: string, locale: Locale, opts: { long?: boole
   const weekday = new Date(Date.UTC(y, mo - 1, d)).getUTCDay();
   return `${t.days[weekday]}, ${d} ${t.long[mo - 1]} ${y}`;
 }
+
+/**
+ * Live formatting for an amount input: keeps digits and one decimal mark of the locale, groups the
+ * whole part ("1,500,000.5" in en, "1.500.000,5" in id) and keeps the caret after the same digit.
+ * Pass the text and caret from before the edit so that deleting a separator deletes the digit next
+ * to it instead of doing nothing.
+ */
+export function groupTyping(
+  text: string,
+  caret: number,
+  locale: Locale,
+  prev?: { text: string; caret: number },
+): { text: string; caret: number } {
+  const { group: g, decimal: d } = marks(locale);
+  if (
+    prev &&
+    prev.text[caret] === g &&
+    text === prev.text.slice(0, caret) + prev.text.slice(caret + 1)
+  ) {
+    // Only a separator went away: remove the digit it guarded (before it on Backspace).
+    const at = prev.caret === caret + 1 ? caret - 1 : caret;
+    if (at >= 0) {
+      text = text.slice(0, at) + text.slice(at + 1);
+      caret = at;
+    }
+  }
+  let clean = '';
+  let before = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!;
+    const keep = (ch >= '0' && ch <= '9') || (ch === d && !clean.includes(d));
+    if (!keep) continue;
+    clean += ch;
+    if (i < caret) before++;
+  }
+  const cut = clean.indexOf(d);
+  const intRaw = cut === -1 ? clean : clean.slice(0, cut);
+  const rest = cut === -1 ? '' : clean.slice(cut);
+  const int = intRaw.replace(/^0+(?=\d)/, '');
+  before -= Math.min(intRaw.length - int.length, before);
+  const out = int.replace(/\B(?=(\d{3})+(?!\d))/g, g) + rest;
+  let pos = 0;
+  for (let seen = 0; pos < out.length && seen < before; pos++) if (out[pos] !== g) seen++;
+  return { text: out, caret: pos };
+}
