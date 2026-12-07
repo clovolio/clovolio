@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { coinGeckoProvider, fiatProvider } from '../src/modules/prices/providers.ts';
+import { PriceService } from '../src/modules/prices/service.ts';
 import { type TestApp, makeApp, setupOwner } from './helpers.ts';
 
 type Call = { url: string; headers: Record<string, string> };
@@ -151,6 +152,42 @@ describe('price cache and API', () => {
     const n = calls.length;
     await api('GET', '/rates/history?month=2026-10');
     expect(calls.length).toBe(n);
+  });
+
+  it('asks again for coins once a coin price source is set up', async () => {
+    // No CoinGecko key yet: nothing can answer for BTC, so it must not be remembered as "no history".
+    t = await makeApp({ builtInPriceProviders: [] });
+    const { api } = await setupOwner(t.app);
+    expect((await api('GET', '/rates/history?month=2026-10')).json().rates.BTC).toBeUndefined();
+    await t.app.clovolio.prices.history('2026-10', ['BTC']);
+    const later = new PriceService({
+      db: t.app.clovolio.db,
+      clock: t.clock,
+      providers: [
+        coinGeckoProvider(
+          'k',
+          fakeFetch({
+            '/coins/bitcoin/history': { market_data: { current_price: { usd: 70000 } } },
+          }),
+        ),
+      ],
+      log: { warn() {} },
+      tz: 'Asia/Jakarta',
+    });
+    expect((await later.history('2026-10', ['BTC'])).rates.BTC).toBe('70000');
+  });
+
+  it('retries a month with no coin history after a day, not on every request', async () => {
+    const calls: Call[] = [];
+    t = await makeApp({ builtInPriceProviders: [coinGeckoProvider('k', fakeFetch({}, calls))] });
+    const prices = t.app.clovolio.prices;
+    expect((await prices.history('2026-10', ['BTC'])).rates.BTC).toBeUndefined();
+    const n = calls.length;
+    await prices.history('2026-10', ['BTC']);
+    expect(calls.length).toBe(n);
+    t.clock.set(new Date(t.clock.now().getTime() + 25 * 60 * 60 * 1000));
+    await prices.history('2026-10', ['BTC']);
+    expect(calls.length).toBe(n + 1);
   });
 
   it('reports failures and keeps the old cache', async () => {

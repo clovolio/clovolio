@@ -243,11 +243,17 @@ export class PriceService {
     const known: {
       rates: Record<string, string>;
       sources: Record<string, string>;
-      tried?: string[];
-    } = cached ? JSON.parse(cached) : { rates: {}, sources: {}, tried: [] };
-    const tried = new Set(known.tried ?? []);
-    // Units already asked for this month are not asked again, even when the provider had nothing.
-    const missing = units.filter((u) => u !== 'USD' && !known.rates[u] && !tried.has(u));
+      /** When a source that supports the unit answered with nothing (ISO time); older lists ignored. */
+      tried?: Record<string, string> | string[];
+    } = cached ? JSON.parse(cached) : { rates: {}, sources: {} };
+    const tried: Record<string, string> =
+      known.tried && !Array.isArray(known.tried) ? known.tried : {};
+    // A miss is remembered for a day, so a month with no history is not asked on every request,
+    // but a temporary failure or a source set up later gets another try.
+    const retryBefore = new Date(this.clock.now().getTime() - 24 * 60 * 60 * 1000).toISOString();
+    const missing = units.filter(
+      (u) => u !== 'USD' && !known.rates[u] && !(tried[u] && tried[u]! > retryBefore),
+    );
     if (missing.length) {
       const [y, m] = month.split('-').map(Number) as [number, number];
       const lastDay = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
@@ -255,6 +261,7 @@ export class PriceService {
       const date = lastDay < today ? lastDay : today;
       const want =
         missing.includes('GOLDG') && !missing.includes('PAXG') ? [...missing, 'PAXG'] : missing;
+      const answered = new Set<string>();
       for (const p of this.providers) {
         if (!p.history) continue;
         const forP = want.filter((u) => p.supports(u));
@@ -264,12 +271,17 @@ export class PriceService {
             known.rates[q.unit] = q.usdPerUnit;
             known.sources[q.unit] = q.source;
           }
+          for (const u of forP) answered.add(u);
         } catch (e) {
           this.log.warn({ provider: p.id, err: (e as Error).message }, 'rate history failed');
         }
       }
-      for (const u of want) tried.add(u);
-      known.tried = [...tried];
+      // Gold per gram comes from PAXG, so it was answered when PAXG was.
+      if (answered.has('PAXG')) answered.add('GOLDG');
+      // Only units some source could answer for count as tried; unsupported ones are asked again.
+      const at = this.clock.now().toISOString();
+      for (const u of want) if (answered.has(u) && !known.rates[u]) tried[u] = at;
+      known.tried = tried;
       if (known.rates.PAXG && !known.rates.GOLDG) {
         known.rates.GOLDG = goldGramFromPaxg(known.rates.PAXG);
         known.sources.GOLDG = 'derived-paxg';
