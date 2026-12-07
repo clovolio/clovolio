@@ -152,7 +152,7 @@
                   {u.role === 'owner' ? m.make_viewer() : m.make_owner()}
                 </button>
                 <button type="button" onclick={() => (confirmRemove = u.id)}>
-                  {m.remove_member({ name: u.name })}
+                  {m.remove_member()}
                 </button>
               </RowMenu>
               {#if confirmRemove === u.id}
@@ -181,7 +181,7 @@
             <span class="badge">{m.invited_badge()}</span>
             <RowMenu label={m.actions_for({ name: i.email })}>
               <button type="button" onclick={() => revoke(i.id)}>
-                {m.revoke_invite({ email: i.email })}
+                {m.revoke_invite()}
               </button>
             </RowMenu>
           </li>
