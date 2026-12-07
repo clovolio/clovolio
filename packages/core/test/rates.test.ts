@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  roundRate,
   MissingRateError,
   basePerUnit,
   convert,
@@ -104,5 +105,16 @@ describe('gold and rate layers', () => {
 describe('basePerUnit precision', () => {
   it('drops pivot tails', () => {
     expect(basePerUnit('90000', usdPerBaseFromUsd('16500'))).toBe('1485000000');
+  });
+});
+
+describe('roundRate', () => {
+  it('keeps rates readable: whole numbers from 1,000, cents from 1, more places below 1', () => {
+    expect(roundRate('861260040.65494692')).toBe('861260041');
+    expect(roundRate('18384.47386112')).toBe('18384');
+    expect(roundRate('16.5049')).toBe('16.5');
+    expect(roundRate('1.005')).toBe('1.01');
+    expect(roundRate('0.0000606060606')).toBe('0.00006061');
+    expect(roundRate('0')).toBe('0');
   });
 });

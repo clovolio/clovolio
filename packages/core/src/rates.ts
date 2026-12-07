@@ -91,3 +91,10 @@ export function mergeRates(
   }
   return out;
 }
+
+/** A rate as people read it: whole numbers from 1,000, two places from 1, eight places below 1. */
+export function roundRate(value: DecimalString): DecimalString {
+  const abs = dec(value).abs();
+  const places = abs.gte(1000) ? 0 : abs.gte(1) ? 2 : 8;
+  return toDecimalString(dec(value).toDecimalPlaces(places, 4));
+}

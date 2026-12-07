@@ -628,5 +628,11 @@
   "review_floors": "Batas bawah",
   "review_targets": "Target",
   "review_floors_kept": "{kept} dari {total} batas bawah terjaga",
-  "review_targets_reached": "{reached} dari {total} target tercapai"
+  "review_targets_reached": "{reached} dari {total} target tercapai",
+  "last_month_value": "{month}: {amount}",
+  "add_platform_link": "+ Tambah platform",
+  "add_note_link": "+ Tambah catatan bulan ini",
+  "rates_edit": "Ubah kurs",
+  "rate_summary_item": "1 {unit} = {amount}",
+  "checkin_total": "Total bulan ini"
 }

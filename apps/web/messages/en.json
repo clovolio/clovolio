@@ -628,5 +628,11 @@
   "review_floors": "Floors",
   "review_targets": "Targets",
   "review_floors_kept": "{kept} of {total} floors kept",
-  "review_targets_reached": "{reached} of {total} targets reached"
+  "review_targets_reached": "{reached} of {total} targets reached",
+  "last_month_value": "{month}: {amount}",
+  "add_platform_link": "+ Add a platform",
+  "add_note_link": "+ Add a note for this month",
+  "rates_edit": "Edit rates",
+  "rate_summary_item": "1 {unit} = {amount}",
+  "checkin_total": "Total this month"
 }

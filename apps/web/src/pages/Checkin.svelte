@@ -5,6 +5,7 @@
     convert,
     getUnit,
     requiredRateUnits,
+    roundRate,
     roundTo,
     sum,
     usdPerBaseFromUsd,
@@ -14,7 +15,6 @@
   import Button from '../lib/ui/Button.svelte';
   import Card from '../lib/ui/Card.svelte';
   import Badge from '../lib/ui/Badge.svelte';
-  import ClassChip from '../lib/ui/ClassChip.svelte';
   import MoneyInput from '../lib/ui/MoneyInput.svelte';
   import EmptyState from '../lib/ui/EmptyState.svelte';
   import InlineError from '../lib/ui/InlineError.svelte';
@@ -28,7 +28,7 @@
   import { navigate, router } from '../lib/router/router.svelte.ts';
   import { flow } from '../lib/stores/checkin-flow.svelte.ts';
   import SelectField from '../lib/ui/SelectField.svelte';
-  import { errorText, sourceLabel } from '../lib/labels.ts';
+  import { classLabel, errorText, sourceLabel } from '../lib/labels.ts';
   import { fmt, m } from '../lib/i18n.ts';
 
   let form = $state<CheckinForm | null>(null);
@@ -46,6 +46,10 @@
   type RateSource = 'provider' | 'history' | 'manual';
   let rateSrc = $state<Record<string, RateSource>>({});
   let picking = $state(false);
+  // Extras stay folded into one line each until needed.
+  let showRates = $state(false);
+  let showNote = $state(false);
+  let showAddPlatform = $state(false);
   let pickMonth = $state('');
 
   async function load() {
@@ -73,11 +77,11 @@
       if (rates[base]) {
         for (const [u, r] of Object.entries(rates)) {
           if (rateIn[u] !== undefined || u === base) continue;
-          rateIn[u] = fmt.input(roundTo(basePerUnit(r, rates[base]!), 8), 'BTC');
+          rateIn[u] = fmt.input(roundRate(basePerUnit(r, rates[base]!)), 'BTC');
           rateSrc[u] = srcOf(u);
         }
         if (base !== 'USD' && rateIn.USD === undefined) {
-          rateIn.USD = fmt.input(roundTo(basePerUnit('1', rates[base]!), 6), 'BTC');
+          rateIn.USD = fmt.input(roundRate(basePerUnit('1', rates[base]!)), 'BTC');
           rateSrc.USD = srcOf(base);
         }
       }
@@ -155,6 +159,34 @@
     if (!req.length) return [];
     return base === 'USD' ? req : ['USD', ...req.filter((u) => u !== base)];
   });
+
+  // Rates open by themselves when one is missing or was rejected on submit, and stay open
+  // while the month is being filled in (no folding away mid-typing).
+  $effect(() => {
+    if (
+      missing.length > 0 ||
+      rateRows.some((u) => {
+        const v = fmt.parse(rateIn[u] ?? '');
+        return !v || v === '0';
+      })
+    )
+      showRates = true;
+  });
+  const ratesOpen = $derived(showRates);
+  const rateSummary = $derived(
+    rateRows
+      .map((u) => {
+        const v = fmt.parse(rateIn[u] ?? '');
+        return v ? m.rate_summary_item({ unit: u, amount: fmt.money(v, base) }) : null;
+      })
+      .filter(Boolean)
+      .join(' · '),
+  );
+  const grandTotal = $derived.by(() => {
+    const parts = groups.map((p) => platformTotal(p));
+    return parts.length && parts.every((x) => x !== null) ? sum(parts as string[]) : null;
+  });
+  const prevValue = (id: string) => form?.previous?.values[id];
 
   const sourceName = (id: string) =>
     sourceLabel(id, app.config?.platformSources.find((s) => s.id === id)?.label ?? id);
@@ -290,65 +322,78 @@
       />
     {:else}
       <form onsubmit={save} novalidate>
-        {#each groups as p (p.id)}
-          {@const t = platformTotal(p)}
-          <Card class="grp">
-            <div class="ghead">
-              <span class="gname">
-                <strong>{p.name}</strong><Badge>{sourceName(p.source)}</Badge>
-              </span>
-              <span class="num gtotal">
-                {t === null ? '' : m.platform_total({ amount: fmt.money(t, base) })}
-              </span>
-            </div>
-            {#each openHoldings(p) as h (h.id)}
-              {@const v = amountOf(h.id)}
-              {@const conv = v ? inBase(v, h.unit) : null}
-              <div class="frow">
-                <label for="v-{h.id}" class="flabel">
-                  <span class="hname">
-                    {h.name}
-                    {#if form.previous && h.createdMonth === month}<Badge tone="ok">
-                        {m.new_badge()}
-                      </Badge>{/if}
-                  </span>
-                  <span class="meta">
-                    <ClassChip cls={h.assetClass as AssetClass} />{#if h.tag}<span class="help">
-                        · {h.tag}
-                      </span>{/if}
-                  </span>
-                </label>
-                <div class="fin">
-                  <MoneyInput
-                    id="v-{h.id}"
-                    unit={h.unit}
-                    compact
-                    bind:value={values[h.id]}
-                    invalid={values[h.id] !== undefined && v === null}
-                  />
-                </div>
-                <span class="num hint">
-                  {h.unit !== base && conv ? m.about_value({ amount: fmt.money(conv, base) }) : ''}
+        <Card class="list">
+          {#each groups as p (p.id)}
+            {@const t = platformTotal(p)}
+            <div class="grp">
+              <div class="ghead">
+                <span class="gname">
+                  <strong>{p.name}</strong><Badge>{sourceName(p.source)}</Badge>
+                </span>
+                <span class="num gtotal">
+                  {t === null ? '' : m.platform_total({ amount: fmt.money(t, base) })}
                 </span>
               </div>
-            {/each}
-            {#if addingTo === p.id}
-              <AddHoldingForm
-                platformId={p.id}
-                baseCurrency={base}
-                oncancel={() => (addingTo = null)}
-                onadded={() => {
-                  addingTo = null;
-                  void load();
-                }}
-              />
-            {:else}
-              <button type="button" class="addh" onclick={() => (addingTo = p.id)}>
-                {m.add_holding_to({ name: p.name })}
-              </button>
-            {/if}
-          </Card>
-        {/each}
+              {#each openHoldings(p) as h (h.id)}
+                {@const v = amountOf(h.id)}
+                {@const conv = v ? inBase(v, h.unit) : null}
+                <div class="frow">
+                  <label for="v-{h.id}" class="flabel">
+                    <span class="hname">
+                      {h.name}
+                      {#if form.previous && h.createdMonth === month}<Badge tone="ok">
+                          {m.new_badge()}
+                        </Badge>{/if}
+                    </span>
+                    <span class="meta">
+                      {classLabel(h.assetClass as AssetClass)}{#if h.tag}&nbsp;· {h.tag}{/if}
+                    </span>
+                  </label>
+                  {#if form.previous}
+                    {@const pv = prevValue(h.id)}
+                    <span class="num prev">
+                      {pv !== undefined
+                        ? m.last_month_value({
+                            month: fmt.month(form.previous.month),
+                            amount: fmt.money(pv, h.unit),
+                          })
+                        : ''}
+                    </span>
+                  {/if}
+                  <div class="fin">
+                    <MoneyInput
+                      id="v-{h.id}"
+                      unit={h.unit}
+                      compact
+                      bind:value={values[h.id]}
+                      invalid={values[h.id] !== undefined && v === null}
+                    />
+                  </div>
+                  <span class="num hint">
+                    {h.unit !== base && conv
+                      ? m.about_value({ amount: fmt.money(conv, base) })
+                      : ''}
+                  </span>
+                </div>
+              {/each}
+              {#if addingTo === p.id}
+                <AddHoldingForm
+                  platformId={p.id}
+                  baseCurrency={base}
+                  oncancel={() => (addingTo = null)}
+                  onadded={() => {
+                    addingTo = null;
+                    void load();
+                  }}
+                />
+              {:else}
+                <button type="button" class="addh" onclick={() => (addingTo = p.id)}>
+                  {m.add_holding_to({ name: p.name })}
+                </button>
+              {/if}
+            </div>
+          {/each}
+        </Card>
 
         {#if empties.length}
           <div class="empties">
@@ -365,15 +410,31 @@
           </div>
         {/if}
 
-        <AddPlatformForm
-          label={m.new_platform_this_month()}
-          onadded={(id) => {
-            addingTo = id;
-            void load();
-          }}
-        />
+        {#if showAddPlatform}
+          <AddPlatformForm
+            label={m.new_platform_this_month()}
+            onadded={(id) => {
+              addingTo = id;
+              showAddPlatform = false;
+              void load();
+            }}
+          />
+        {:else}
+          <button type="button" class="xlink" onclick={() => (showAddPlatform = true)}>
+            {m.add_platform_link()}
+          </button>
+        {/if}
 
-        {#if rateRows.length}
+        {#if rateRows.length && !ratesOpen}
+          <div class="fold">
+            <span class="num">
+              <strong>{m.rates_title({ month: fmt.month(month) })}</strong> · {rateSummary}
+            </span>
+            <button type="button" class="xlink" onclick={() => (showRates = true)}>
+              {m.rates_edit()}
+            </button>
+          </div>
+        {:else if rateRows.length}
           <Card class="rates">
             <h2>{m.rates_title({ month: fmt.month(month) })}</h2>
             <p class="help">{m.rates_help()}</p>
@@ -407,22 +468,34 @@
           </Card>
         {/if}
 
-        <Card class="notecard">
-          <label for="month-note">{m.note_label()}</label>
-          <input
-            id="month-note"
-            class="inp"
-            bind:value={note}
-            placeholder={m.note_ph()}
-            maxlength="500"
-          />
-        </Card>
+        {#if showNote || note}
+          <Card class="notecard">
+            <label for="month-note">{m.note_label()}</label>
+            <input
+              id="month-note"
+              class="inp"
+              bind:value={note}
+              placeholder={m.note_ph()}
+              maxlength="500"
+            />
+          </Card>
+        {:else}
+          <button type="button" class="xlink" onclick={() => (showNote = true)}>
+            {m.add_note_link()}
+          </button>
+        {/if}
 
         <InlineError message={error} />
-        <div class="acts">
+        <div class="bar">
+          <span class="btotal">
+            <span class="blabel">{m.checkin_total()}</span>
+            <span class="num bamount">
+              {grandTotal === null ? '—' : fmt.money(grandTotal, base)}
+            </span>
+          </span>
           <Button type="submit" loading={busy}>{m.review_against_goals()}</Button>
-          <Button variant="ghost" href="/">{m.cancel()}</Button>
         </div>
+        <a class="xlink cancel" href="/">{m.cancel()}</a>
       </form>
     {/if}
   {/if}
@@ -462,8 +535,12 @@
     flex-direction: column;
     gap: 16px;
   }
-  form :global(.grp) {
-    padding: 6px 18px 12px;
+  form :global(.list) {
+    padding: 4px 18px 6px;
+  }
+  .grp + .grp {
+    border-top: 1px solid var(--border);
+    margin-top: 4px;
   }
   .gname {
     display: inline-flex;
@@ -479,7 +556,7 @@
     border-bottom: 1px solid var(--border);
   }
   .ghead strong {
-    font-size: 17px;
+    font-size: 16px;
   }
   .gtotal {
     margin-left: auto;
@@ -491,7 +568,7 @@
     flex-wrap: wrap;
     gap: 12px;
     align-items: center;
-    padding: 12px 0;
+    padding: 8px 0;
     border-bottom: 1px solid var(--line);
   }
   .flabel {
@@ -504,10 +581,16 @@
     overflow-wrap: anywhere;
   }
   .meta {
-    display: inline-flex;
-    gap: 6px;
-    align-items: center;
+    display: block;
     margin-top: 2px;
+    font-size: 12px;
+    color: var(--text-3);
+  }
+  .prev {
+    flex: 0 0 150px;
+    font-size: 13px;
+    color: var(--text-3);
+    text-align: right;
   }
   .fin {
     flex: 0 1 260px;
@@ -594,10 +677,62 @@
     font-size: 16px;
     background: var(--surface);
   }
-  .acts {
+  .xlink {
+    align-self: flex-start;
+    background: none;
+    border: 0;
+    padding: 0 2px;
+    color: var(--ink);
+    font-weight: 700;
+    min-height: 44px;
+  }
+  .fold {
     display: flex;
-    gap: 10px;
     flex-wrap: wrap;
+    gap: 6px 12px;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--r-card);
+    padding: 4px 16px;
+    font-size: 14px;
+    color: var(--text-2);
+  }
+  .bar {
+    position: sticky;
+    bottom: 12px;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    background: var(--ink);
+    color: var(--on-ink);
+    border-radius: var(--r-card);
+    padding: 10px 12px 10px 18px;
+    box-shadow: var(--shadow-card);
+  }
+  .bar :global(.btn.primary) {
+    background: var(--gold);
+    color: var(--ink);
+  }
+  .cancel {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: underline;
+  }
+  .btotal {
+    display: flex;
+    flex-direction: column;
+    margin-right: auto;
+  }
+  .blabel {
+    font-size: 12px;
+    opacity: 0.85;
+  }
+  .bamount {
+    font-size: 20px;
+    font-weight: 800;
   }
   @media (max-width: 760px) {
     .frow {
@@ -607,9 +742,13 @@
     .fin {
       flex: 1 1 100%;
     }
-    .hint {
+    .hint,
+    .prev {
       flex: 1 1 100%;
       text-align: left;
+    }
+    .bar {
+      bottom: calc(76px + env(safe-area-inset-bottom));
     }
   }
 </style>

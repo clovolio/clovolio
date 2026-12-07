@@ -13,9 +13,10 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
 - Floor and target goals by asset class, in BTC units or in stablecoins (USDT); targets can have a
   date, with the monthly amount needed and whether last month kept pace. Goal history keeps every
   change to an amount, date or classes with the month and an optional reason.
-- Monthly check-in prefilled from last month, with live conversion and the month's rates frozen
-  against USD, so old months never change. Past months can be added ("backfilled") with that
-  month's rates where available.
+- Monthly check-in prefilled from last month, in one compact list with last month's value next to
+  each holding, a running total and the review button always in view; rates and the note fold into
+  one line each. Live conversion, and the month's rates frozen against USD, so old months never
+  change. Past months can be added ("backfilled") with that month's rates where available.
 - Review after each check-in: a summary of the month (total, change, floors kept, targets reached),
   floors and targets with their progress and what changed since last month, and where the money for
   new holdings came from.
