@@ -25,6 +25,9 @@
   let error = $state<string | null>(null);
   let pwError = $state<string | null>(null);
   let confirmError = $state<string | null>(null);
+  let serverNameError = $state<string | null>(null);
+  let nameError = $state<string | null>(null);
+  let emailError = $state<string | null>(null);
   let busy = $state(false);
   // Errors from the last submit give way to the live hints as soon as the fields change.
   $effect(() => {
@@ -33,22 +36,38 @@
     pwError = null;
     confirmError = null;
   });
+  $effect(() => {
+    if (serverName) serverNameError = null;
+  });
+  $effect(() => {
+    if (name) nameError = null;
+  });
+  $effect(() => {
+    if (email) emailError = null;
+  });
 
   async function submit(e: SubmitEvent) {
     e.preventDefault();
     error = null;
+    serverNameError = serverName.trim() ? null : m.err_required();
+    nameError = name.trim() ? null : m.err_required();
+    emailError = email.trim() ? null : m.err_required();
     pwError = password.length < 10 ? m.err_weak_password() : null;
     // A live "do not match" note is already showing unless the confirm field is empty or a prefix.
     confirmError =
       !pwError && confirm !== password && matchState(password, confirm) === null
         ? m.err_password_mismatch()
         : null;
-    if (!pwError && confirm !== password) {
+    const firstBad = [
+      ['setup-server', serverNameError],
+      ['setup-name', nameError],
+      ['setup-email', emailError],
+      ['setup-password', pwError],
+      ['setup-confirm', confirm !== password ? 'x' : null],
+    ].find(([, e]) => e)?.[0];
+    if (firstBad) {
       error = m.err_validation();
-      return;
-    }
-    if (pwError || confirmError || !serverName.trim() || !name.trim() || !email.trim()) {
-      error = m.err_validation();
+      document.getElementById(firstBad)?.focus();
       return;
     }
     busy = true;
@@ -84,14 +103,32 @@
   </div>
   <form onsubmit={submit} novalidate>
     <TextField
+      id="setup-server"
       label={m.server_name()}
       placeholder={m.server_name_ph()}
       bind:value={serverName}
+      error={serverNameError}
       required
     />
-    <TextField label={m.your_name()} autocomplete="name" bind:value={name} required />
-    <TextField label={m.email()} type="email" autocomplete="email" bind:value={email} required />
     <TextField
+      id="setup-name"
+      label={m.your_name()}
+      autocomplete="name"
+      bind:value={name}
+      error={nameError}
+      required
+    />
+    <TextField
+      id="setup-email"
+      label={m.email()}
+      type="email"
+      autocomplete="email"
+      bind:value={email}
+      error={emailError}
+      required
+    />
+    <TextField
+      id="setup-password"
       label={m.password()}
       type="password"
       autocomplete="new-password"
@@ -103,6 +140,7 @@
       {#snippet below()}<StrengthMeter value={password} min={10} />{/snippet}
     </TextField>
     <TextField
+      id="setup-confirm"
       label={m.confirm_password()}
       type="password"
       autocomplete="new-password"

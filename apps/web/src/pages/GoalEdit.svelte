@@ -43,6 +43,14 @@
   >([]);
   let error = $state<string | null>(null);
   let amountError = $state<string | null>(null);
+  let nameError = $state<string | null>(null);
+  let classesError = $state<string | null>(null);
+  $effect(() => {
+    if (classes.length) classesError = null;
+  });
+  $effect(() => {
+    if (name) nameError = null;
+  });
   // For a new goal: what the chosen classes hold now (latest check-in), in the goal currency.
   const nowNew = $derived.by(() => {
     const sm = app.summary;
@@ -97,12 +105,18 @@
     e.preventDefault();
     error = null;
     amountError = null;
+    nameError = null;
+    classesError = null;
     const parsed = fmt.parse(amount);
     if (parsed === null) amountError = m.err_amount_format();
     else if (parsed === '0' || parsed.startsWith('-')) amountError = m.err_invalid_amount();
-    if (measure === 'classes' && classes.length === 0) error = m.err_classes_required();
-    if (!name.trim()) error = m.err_validation();
-    if (amountError || error || parsed === null) return;
+    if (measure === 'classes' && classes.length === 0) classesError = m.err_classes_required();
+    if (!name.trim()) nameError = m.err_required();
+    if (nameError || classesError || amountError || parsed === null) {
+      error = m.err_validation();
+      document.getElementById(nameError ? 'goal-name' : amountError ? 'goal-amount' : '')?.focus();
+      return;
+    }
     const body = {
       name,
       kind,
@@ -162,9 +176,11 @@
     <form onsubmit={save} novalidate>
       <Card class="form-card">
         <TextField
+          id="goal-name"
           label={m.goal_name()}
           placeholder={m.goal_name_ph()}
           bind:value={name}
+          error={nameError}
           required
         />
 
@@ -192,6 +208,7 @@
                 </button>
               {/each}
             </div>
+            {#if classesError}<p class="err" role="alert">{classesError}</p>{/if}
           {/if}
         </fieldset>
 

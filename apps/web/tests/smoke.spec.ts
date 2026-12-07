@@ -7,6 +7,11 @@ test('first run: setup, platform, holdings, check-in with review, goal', async (
   test.skip(info.project.name !== 'desktop', 'setup runs once');
   await page.goto('/');
   await expect(page).toHaveURL(/\/setup$/);
+  // Submitting empty marks the empty fields and moves focus to the first one.
+  await page.getByRole('button', { name: 'Create my account' }).click();
+  await expect(page.getByLabel('Server name')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByLabel('Server name')).toBeFocused();
+  await expect(page.getByLabel('Your name')).toHaveAttribute('aria-invalid', 'true');
   await page.getByLabel('Server name').fill(OWNER.server);
   await page.getByLabel('Your name').fill(OWNER.name);
   await page.getByLabel('Email').fill(OWNER.email);
@@ -66,7 +71,11 @@ test('first run: setup, platform, holdings, check-in with review, goal', async (
 
   // Goal: cash floor of Rp 40 jt → broken (31 jt + 500 USD in cash = 39.25 jt).
   await page.goto('/goals/new');
+  await page.getByRole('button', { name: 'Save goal' }).click();
+  await expect(page.getByLabel('Goal name')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByLabel('Goal name')).toBeFocused();
   await page.getByLabel('Goal name').fill('Cash floor');
+  await expect(page.getByLabel('Goal name')).not.toHaveAttribute('aria-invalid', 'true');
   // Amounts group as you type and accept only digits and the decimal mark.
   await page.getByLabel('Amount').pressSequentially('4000x0000.5');
   await expect(page.getByLabel('Amount')).toHaveValue('40,000,000.5');
