@@ -13,6 +13,11 @@ const PAGES = [
   '/timeline',
   '/household',
   '/settings',
+  '/settings?section=prices',
+  '/settings?section=reminders',
+  '/settings?section=backup',
+  '/settings?section=security',
+  '/settings?section=server',
   '/goals/new',
   '/import',
 ];
@@ -71,7 +76,7 @@ test('two-step login: turn on, log in with a code, turn off', async ({ page }, i
   const code = (secret: string, ahead = 0) =>
     hotp(base32Decode(secret), Math.floor(Date.now() / 30000) + ahead);
   await login(page);
-  await page.goto('/settings');
+  await page.goto('/settings?section=security');
   await expect(page.getByText(/^Off\. Turn it on so a stolen password/)).toBeVisible();
   // Scope to the two-step card: the reminders card above it has its own "Turn on".
   const twoStep = page.locator('.ts-card');
@@ -97,7 +102,7 @@ test('two-step login: turn on, log in with a code, turn off', async ({ page }, i
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('heading', { name: 'Your goals' })).toBeVisible();
 
-  await page.goto('/settings');
+  await page.goto('/settings?section=security');
   await expect(page.getByText(/^On\. \d recovery codes left\./)).toBeVisible();
   await page.locator('.ts-card').getByRole('button', { name: 'Turn off' }).click();
   await page.getByLabel('Your password, to turn it off').fill('e2e-password-123');

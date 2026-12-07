@@ -631,5 +631,14 @@
   "actions_for": "Actions for {name}",
   "timeline_feed_title": "Month by month",
   "add_life_event_link": "+ Add a life event",
-  "tag_floor_lowered": "Floor lowered"
+  "tag_floor_lowered": "Floor lowered",
+  "settings_sections": "Settings sections",
+  "settings_sec_general": "General",
+  "settings_sec_prices": "Prices",
+  "settings_sec_reminders": "Reminders",
+  "settings_sec_backup": "Backup",
+  "settings_sec_security": "Security",
+  "settings_sec_server": "Server",
+  "members_title": "Members",
+  "invite_someone": "+ Invite someone"
 }

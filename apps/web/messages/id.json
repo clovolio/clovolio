@@ -631,5 +631,14 @@
   "actions_for": "Tindakan untuk {name}",
   "timeline_feed_title": "Bulan demi bulan",
   "add_life_event_link": "+ Tambah peristiwa hidup",
-  "tag_floor_lowered": "Batas bawah diturunkan"
+  "tag_floor_lowered": "Batas bawah diturunkan",
+  "settings_sections": "Bagian pengaturan",
+  "settings_sec_general": "Umum",
+  "settings_sec_prices": "Harga",
+  "settings_sec_reminders": "Pengingat",
+  "settings_sec_backup": "Cadangan",
+  "settings_sec_security": "Keamanan",
+  "settings_sec_server": "Server",
+  "members_title": "Anggota",
+  "invite_someone": "+ Undang seseorang"
 }

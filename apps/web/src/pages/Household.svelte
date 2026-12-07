@@ -7,6 +7,7 @@
   import SelectField from '../lib/ui/SelectField.svelte';
   import Skeleton from '../lib/ui/Skeleton.svelte';
   import TextField from '../lib/ui/TextField.svelte';
+  import RowMenu from '../lib/ui/RowMenu.svelte';
   import { api, unwrap } from '../lib/api/client.ts';
   import { Loader } from '../lib/loader.svelte.ts';
   import { app } from '../lib/stores/app.svelte.ts';
@@ -31,6 +32,7 @@
   let actionError = $state<string | null>(null);
   let confirmRemove = $state<string | null>(null);
   let shareMsg = $state<string | null>(null);
+  let showInvite = $state(false);
 
   async function invite(e: SubmitEvent) {
     e.preventDefault();
@@ -125,6 +127,7 @@
     <Skeleton h={180} r={12} />
   {:else}
     <Card class="list-card">
+      <h2>{m.members_title()}</h2>
       <ul>
         {#each data.data.members as u (u.id)}
           {@const me = u.id === app.me?.user.id}
@@ -141,27 +144,26 @@
               {u.role === 'owner' ? m.role_owner() : m.role_viewer()}
             </span>
             {#if !me}
-              <span class="acts">
-                <Button
-                  variant="ghost"
+              <RowMenu label={m.actions_for({ name: u.name })}>
+                <button
+                  type="button"
                   onclick={() => setRole(u.id, u.role === 'owner' ? 'viewer' : 'owner')}
                 >
                   {u.role === 'owner' ? m.make_viewer() : m.make_owner()}
-                </Button>
-                {#if confirmRemove === u.id}
-                  <span class="confirm" role="alert">
-                    {m.remove_confirm({ name: u.name })}
-                    <Button variant="danger" onclick={() => remove(u.id)}>{m.remove_yes()}</Button>
-                    <Button variant="ghost" onclick={() => (confirmRemove = null)}>
-                      {m.cancel()}
-                    </Button>
-                  </span>
-                {:else}
-                  <Button variant="ghost" onclick={() => (confirmRemove = u.id)}>
-                    {m.remove_member({ name: u.name })}
+                </button>
+                <button type="button" onclick={() => (confirmRemove = u.id)}>
+                  {m.remove_member({ name: u.name })}
+                </button>
+              </RowMenu>
+              {#if confirmRemove === u.id}
+                <span class="confirm" role="alert">
+                  {m.remove_confirm({ name: u.name })}
+                  <Button variant="danger" onclick={() => remove(u.id)}>{m.remove_yes()}</Button>
+                  <Button variant="ghost" onclick={() => (confirmRemove = null)}>
+                    {m.cancel()}
                   </Button>
-                {/if}
-              </span>
+                </span>
+              {/if}
             {/if}
           </li>
         {/each}
@@ -177,47 +179,55 @@
               </span>
             </span>
             <span class="badge">{m.invited_badge()}</span>
-            <Button variant="ghost" onclick={() => revoke(i.id)}>
-              {m.revoke_invite({ email: i.email })}
-            </Button>
+            <RowMenu label={m.actions_for({ name: i.email })}>
+              <button type="button" onclick={() => revoke(i.id)}>
+                {m.revoke_invite({ email: i.email })}
+              </button>
+            </RowMenu>
           </li>
         {/each}
       </ul>
+      {#if showInvite}
+        <form class="invite" onsubmit={invite} novalidate>
+          <div class="email">
+            <TextField
+              label={data.data.emailEnabled ? m.invite_label_email() : m.invite_label_link()}
+              type="email"
+              autocomplete="off"
+              placeholder="name@example.com"
+              bind:value={email}
+            />
+          </div>
+          <SelectField
+            label={m.invite_role()}
+            bind:value={role}
+            options={[
+              { value: 'viewer', label: m.role_viewer() },
+              { value: 'owner', label: m.role_owner() },
+            ]}
+          />
+          <Button type="submit" loading={busy}>{m.invite_send()}</Button>
+          <Button variant="ghost" onclick={() => (showInvite = false)}>{m.cancel()}</Button>
+        </form>
+      {:else}
+        <button type="button" class="addm" onclick={() => (showInvite = true)}>
+          {m.invite_someone()}
+        </button>
+      {/if}
+      <InlineError message={inviteError} />
+      {#if inviteMsg}
+        <Note>
+          {inviteMsg}
+          {#if link}
+            <span class="link">
+              <code>{link}</code>
+              <Button variant="ghost" onclick={copy}>{copied ? m.copied() : m.copy_link()}</Button>
+            </span>
+          {/if}
+        </Note>
+      {/if}
     </Card>
     <InlineError message={actionError} />
-
-    <form class="invite" onsubmit={invite} novalidate>
-      <div class="email">
-        <TextField
-          label={data.data.emailEnabled ? m.invite_label_email() : m.invite_label_link()}
-          type="email"
-          autocomplete="off"
-          placeholder="name@example.com"
-          bind:value={email}
-        />
-      </div>
-      <SelectField
-        label={m.invite_role()}
-        bind:value={role}
-        options={[
-          { value: 'viewer', label: m.role_viewer() },
-          { value: 'owner', label: m.role_owner() },
-        ]}
-      />
-      <Button type="submit" loading={busy}>{m.invite_send()}</Button>
-    </form>
-    <InlineError message={inviteError} />
-    {#if inviteMsg}
-      <Note>
-        {inviteMsg}
-        {#if link}
-          <span class="link">
-            <code>{link}</code>
-            <Button variant="ghost" onclick={copy}>{copied ? m.copied() : m.copy_link()}</Button>
-          </span>
-        {/if}
-      </Note>
-    {/if}
 
     <Card class="list-card">
       <h2>{m.share_title()}</h2>
@@ -225,6 +235,7 @@
         <label class="toggle">
           <input
             type="checkbox"
+            role="switch"
             checked={data.data.viewers[key]}
             onchange={(e) => share(key, e.currentTarget.checked)}
           />
@@ -298,7 +309,6 @@
     background: var(--ok-bg);
     color: var(--ok-fg);
   }
-  .acts,
   .confirm {
     display: flex;
     flex-wrap: wrap;
@@ -308,7 +318,18 @@
   .confirm {
     font-size: 14px;
   }
+  .addm {
+    background: none;
+    border: 0;
+    padding: 0 2px;
+    margin: 4px 0;
+    color: var(--ink);
+    font-weight: 700;
+    min-height: 44px;
+  }
   .invite {
+    border-top: 1px solid var(--line);
+    padding: 12px 0 8px;
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
@@ -343,10 +364,40 @@
   .toggle + .toggle {
     border-top: 1px solid var(--line);
   }
+  .toggle {
+    justify-content: space-between;
+  }
+  .toggle span {
+    order: -1;
+  }
+  /* A checkbox drawn as an on/off switch (role="switch"). */
   .toggle input {
-    width: 20px;
-    height: 20px;
+    appearance: none;
     flex: none;
     margin: 0;
+    width: 44px;
+    height: 26px;
+    border-radius: 13px;
+    background: var(--border-strong);
+    position: relative;
+    cursor: pointer;
+    transition: background var(--t-hover);
+  }
+  .toggle input::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--surface);
+    transition: transform var(--t-hover);
+  }
+  .toggle input:checked {
+    background: var(--ink);
+  }
+  .toggle input:checked::after {
+    transform: translateX(18px);
   }
 </style>

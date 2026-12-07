@@ -57,7 +57,10 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
   and Bahasa Indonesia).
 - Household: invite by email or a single-use link that expires in 24 hours; viewers get read-only
   goals, timeline and totals, with amounts and notes shown only if the owner allows. Hidden amounts
-  never leave the server.
+  never leave the server. Members, pending invites and "+ Invite someone" share one card; viewer
+  options are on/off switches.
+- Settings in sections (General, Prices, Reminders, Backup, Security, Server), each with its own
+  link, with a side menu on wide screens and tabs on phones.
 - Reminders by email (SMTP) and web push: monthly check-in, weekly goals, cooling-off end, and floor
   alerts for viewers.
 - Installable web app; the service worker caches the app shell only, never API responses.

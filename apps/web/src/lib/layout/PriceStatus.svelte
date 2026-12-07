@@ -15,7 +15,7 @@
 </script>
 
 {#if variant === 'side'}
-  <a class="ps" href="/settings#prices"><span class="dot" class:stale></span>{label}</a>
+  <a class="ps" href="/settings?section=prices"><span class="dot" class:stale></span>{label}</a>
 {:else}
   <span class="psm"><span class="dot" class:stale></span>{label}</span>
 {/if}

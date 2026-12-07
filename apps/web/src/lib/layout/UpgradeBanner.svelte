@@ -18,7 +18,7 @@
       {m.upgrade_notice({ from: notice.from, to: notice.to })}
       {#if notice.snapshot}{m.upgrade_snapshot({ file: notice.snapshot })}{/if}
     </span>
-    <a href="/settings#data" onclick={dismiss}>{m.upgrade_backup()}</a>
+    <a href="/settings?section=backup" onclick={dismiss}>{m.upgrade_backup()}</a>
     <button type="button" onclick={dismiss}>{m.upgrade_dismiss()}</button>
   </div>
 {/if}

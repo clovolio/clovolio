@@ -6,6 +6,7 @@
   import Skeleton from '../lib/ui/Skeleton.svelte';
   import InlineError from '../lib/ui/InlineError.svelte';
   import Slot from '../lib/Slot.svelte';
+  import RowMenu from '../lib/ui/RowMenu.svelte';
   import AllocationBars from '../lib/features/AllocationBars.svelte';
   import AddHoldingForm from '../lib/features/AddHoldingForm.svelte';
   import AddPlatformForm from '../lib/features/AddPlatformForm.svelte';
@@ -118,21 +119,18 @@
           </span>
           <span class="num ptotal">{fmt.money(total(p), base)}</span>
           {#if app.isOwner}
-            <details class="menu">
-              <summary aria-label={m.actions_for({ name: p.name })}>⋯</summary>
-              <div class="pop">
-                {#if p.status === 'open'}
-                  <button type="button" onclick={() => setPlatform(p, 'closed')}>
-                    {m.close_platform()}
-                  </button>
-                {:else}
-                  <button type="button" onclick={() => setPlatform(p, 'open')}>
-                    {m.reopen_platform()}
-                  </button>
-                {/if}
-                <Slot name="platform.actions" props={{ platform: p }} />
-              </div>
-            </details>
+            <RowMenu label={m.actions_for({ name: p.name })}>
+              {#if p.status === 'open'}
+                <button type="button" onclick={() => setPlatform(p, 'closed')}>
+                  {m.close_platform()}
+                </button>
+              {:else}
+                <button type="button" onclick={() => setPlatform(p, 'open')}>
+                  {m.reopen_platform()}
+                </button>
+              {/if}
+              <Slot name="platform.actions" props={{ platform: p }} />
+            </RowMenu>
           {/if}
         </div>
         {#if p.holdings.length === 0}<p class="help none">{m.platform_no_holdings()}</p>{/if}
@@ -150,17 +148,14 @@
             </span>
             <span class="num hval">{h.baseValue ? fmt.money(h.baseValue, base) : '—'}</span>
             {#if app.isOwner && p.status === 'open'}
-              <details class="menu">
-                <summary aria-label={m.actions_for({ name: h.name })}>⋯</summary>
-                <div class="pop">
-                  <button
-                    type="button"
-                    onclick={() => setHolding(h, h.status === 'open' ? 'sold' : 'open')}
-                  >
-                    {h.status === 'open' ? m.mark_sold() : m.mark_open()}
-                  </button>
-                </div>
-              </details>
+              <RowMenu label={m.actions_for({ name: h.name })}>
+                <button
+                  type="button"
+                  onclick={() => setHolding(h, h.status === 'open' ? 'sold' : 'open')}
+                >
+                  {h.status === 'open' ? m.mark_sold() : m.mark_open()}
+                </button>
+              </RowMenu>
             {/if}
           </div>
         {/each}
@@ -304,53 +299,6 @@
   .hval {
     font-size: 15px;
     font-weight: 700;
-  }
-  .menu {
-    position: relative;
-  }
-  .menu summary {
-    list-style: none;
-    cursor: pointer;
-    min-width: 44px;
-    min-height: 44px;
-    display: grid;
-    place-items: center;
-    border-radius: var(--r-input);
-    font-weight: 800;
-    color: var(--text-2);
-  }
-  .menu summary::-webkit-details-marker {
-    display: none;
-  }
-  .menu summary:hover {
-    background: var(--surface-2);
-  }
-  .pop {
-    position: absolute;
-    right: 0;
-    top: 100%;
-    z-index: 10;
-    min-width: 200px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-input);
-    box-shadow: var(--shadow-card);
-    padding: 4px;
-    display: flex;
-    flex-direction: column;
-  }
-  .pop :global(button) {
-    background: none;
-    border: 0;
-    text-align: left;
-    padding: 10px 12px;
-    min-height: 44px;
-    border-radius: 6px;
-    color: var(--ink);
-    font-weight: 600;
-  }
-  .pop :global(button:hover) {
-    background: var(--surface-2);
   }
   .links {
     display: flex;

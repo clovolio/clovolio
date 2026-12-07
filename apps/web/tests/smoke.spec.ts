@@ -216,7 +216,7 @@ test('a buy that breaks the floor starts a cooling-off', async ({ page }, info) 
 test('back up, then restore the file by merging', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'writes data once');
   await login(page);
-  await page.goto('/settings');
+  await page.goto('/settings?section=backup');
   await page.getByLabel('Passphrase', { exact: true }).fill('a long test passphrase');
   await page.getByLabel('Confirm passphrase').fill('a different passphrase');
   await expect(page.getByText('The passphrases do not match.')).toBeVisible();
@@ -258,6 +258,7 @@ test('invite a viewer who sees percentages only', async ({ page, browser }, info
   await login(page);
   await page.getByRole('link', { name: 'Household' }).first().click();
   await expect(page.getByRole('heading', { name: 'Household' })).toBeVisible();
+  await page.getByRole('button', { name: '+ Invite someone' }).click();
   await page.getByLabel(/Invite by email/).fill('e2e-viewer@example.com');
   await page.getByRole('button', { name: 'Send invite' }).click();
   await expect(page.getByText(/Share this link with e2e-viewer@example.com/)).toBeVisible();
