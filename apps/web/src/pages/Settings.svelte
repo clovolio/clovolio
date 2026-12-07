@@ -1,7 +1,7 @@
 <script lang="ts">
   import Card from '../lib/ui/Card.svelte';
   import Button from '../lib/ui/Button.svelte';
-  import Segmented from '../lib/ui/Segmented.svelte';
+  import LanguageSelect from '../lib/ui/LanguageSelect.svelte';
   import TextField from '../lib/ui/TextField.svelte';
   import StrengthMeter from '../lib/ui/StrengthMeter.svelte';
   import MatchNote from '../lib/ui/MatchNote.svelte';
@@ -120,21 +120,14 @@
               onchanged={(s) => (settings = s)}
             />{:else}<Skeleton h={220} r={12} />{/if}
         {/if}
-        <Card class="row-card">
-          <div>
-            <h2>{m.language()}</h2>
-            <p class="help">{m.language_sub()}</p>
-          </div>
-          <Segmented
-            label={m.language()}
+        <Card class="col-card">
+          <LanguageSelect
+            id="settings-language"
             bind:value={lang}
+            help={m.language_sub()}
             onchange={changeLang}
-            options={[
-              { value: 'en', label: 'English' },
-              { value: 'id', label: 'Bahasa Indonesia' },
-            ]}
           />
-          {#if langError}<div class="full"><InlineError message={langError} /></div>{/if}
+          <InlineError message={langError} />
         </Card>
         {#if app.isOwner && app.features.ai}<AiCard />{/if}
       {:else if section === 'prices'}
@@ -221,14 +214,6 @@
 </section>
 
 <style>
-  .page :global(.row-card) {
-    padding: 16px 18px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 16px;
-    align-items: center;
-    justify-content: space-between;
-  }
   .page :global(.col-card) {
     padding: 18px;
     display: flex;
@@ -289,12 +274,6 @@
       background: var(--surface);
       font-size: 14px;
     }
-  }
-  .full {
-    flex: 1 1 100%;
-  }
-  p {
-    margin: 2px 0 0;
   }
   form {
     display: flex;

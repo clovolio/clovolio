@@ -46,7 +46,7 @@ test('every screen in Indonesian fits at 320, 390 and 1280 px', async ({ page },
   test.skip(info.project.name !== 'desktop', 'sets its own sizes');
   await login(page);
   await page.goto('/settings');
-  await page.getByRole('radio', { name: 'Bahasa Indonesia' }).click();
+  await page.locator('#settings-language').selectOption('id');
   await expect(page.getByRole('heading', { name: 'Pengaturan', level: 1 })).toBeVisible();
   try {
     for (const width of [320, 390, 1280]) {
@@ -64,7 +64,7 @@ test('every screen in Indonesian fits at 320, 390 and 1280 px', async ({ page },
   } finally {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/settings');
-    await page.getByRole('radio', { name: 'English' }).click();
+    await page.locator('#settings-language').selectOption('en');
     await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
   }
 });

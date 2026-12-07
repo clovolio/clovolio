@@ -2,7 +2,7 @@
   import AuthFrame from '../lib/layout/AuthFrame.svelte';
   import Button from '../lib/ui/Button.svelte';
   import InlineError from '../lib/ui/InlineError.svelte';
-  import Segmented from '../lib/ui/Segmented.svelte';
+  import LanguageSelect from '../lib/ui/LanguageSelect.svelte';
   import Skeleton from '../lib/ui/Skeleton.svelte';
   import TextField from '../lib/ui/TextField.svelte';
   import StrengthMeter from '../lib/ui/StrengthMeter.svelte';
@@ -110,17 +110,7 @@
       >
         {#snippet below()}<MatchNote value={password} {confirm} />{/snippet}
       </TextField>
-      <div class="lang">
-        <span class="lbl">{m.language()}</span>
-        <Segmented
-          label={m.language()}
-          bind:value={language}
-          options={[
-            { value: 'en', label: 'English' },
-            { value: 'id', label: 'Bahasa Indonesia' },
-          ]}
-        />
-      </div>
+      <LanguageSelect bind:value={language} />
       <InlineError message={error} />
       <Button type="submit" full loading={busy}>{m.setup_submit()}</Button>
     </form>
@@ -140,14 +130,5 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
-  }
-  .lang {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .lbl {
-    font-weight: 600;
-    font-size: 14px;
   }
 </style>

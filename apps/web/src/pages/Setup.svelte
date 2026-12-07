@@ -7,6 +7,7 @@
   import MatchNote from '../lib/ui/MatchNote.svelte';
   import { matchState } from '../lib/password.ts';
   import SelectField from '../lib/ui/SelectField.svelte';
+  import LanguageSelect from '../lib/ui/LanguageSelect.svelte';
   import InlineError from '../lib/ui/InlineError.svelte';
   import { api, unwrap } from '../lib/api/client.ts';
   import type { FiatCode } from '../lib/api/types.ts';
@@ -156,14 +157,7 @@
       help={m.base_currency_help()}
       options={fiatUnits().map((c) => ({ value: c, label: c }))}
     />
-    <SelectField
-      label={m.language()}
-      bind:value={language}
-      options={[
-        { value: 'en', label: 'English' },
-        { value: 'id', label: 'Bahasa Indonesia' },
-      ]}
-    />
+    <LanguageSelect bind:value={language} />
     <InlineError message={error} />
     <Button type="submit" full loading={busy}>{m.setup_submit()}</Button>
   </form>
