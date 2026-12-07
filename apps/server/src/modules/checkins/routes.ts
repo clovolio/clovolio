@@ -210,6 +210,18 @@ export async function checkinRoutes(app: FastifyInstance): Promise<void> {
                 currency: Type.String(),
                 amount: Decimal,
                 evaluation: Evaluation,
+                /** The same goal at the previous saved month, with the change since. */
+                previous: Type.Union([
+                  Type.Object({
+                    month: Type.String(),
+                    current: Decimal,
+                    change: Type.Union([
+                      Type.Object({ abs: Decimal, pct: NullDecimal }),
+                      Type.Null(),
+                    ]),
+                  }),
+                  Type.Null(),
+                ]),
                 realign: Type.Union([RealignT, Type.Null()]),
                 lesson: Type.Union([
                   Type.Object({ month: Type.String(), text: Type.String() }),

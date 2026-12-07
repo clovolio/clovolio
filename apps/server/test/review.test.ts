@@ -76,6 +76,12 @@ describe('review', () => {
       current: '36000000',
       shortBy: '4000000',
     });
+    // The same goal at the previous saved month, to show what changed.
+    expect(g.previous).toEqual({
+      month: '2026-11',
+      current: '45000000',
+      change: { abs: '-9000000', pct: '-20' },
+    });
     expect(g.realign).toMatchObject({
       gap: '4000000',
       move: { holdingId: ids.btc },

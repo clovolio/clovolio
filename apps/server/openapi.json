@@ -2831,6 +2831,7 @@
                           "currency",
                           "amount",
                           "evaluation",
+                          "previous",
                           "realign",
                           "lesson"
                         ],
@@ -2934,6 +2935,42 @@
                                 "nullable": true
                               }
                             }
+                          },
+                          "previous": {
+                            "type": "object",
+                            "required": ["month", "current", "change"],
+                            "properties": {
+                              "month": {
+                                "type": "string"
+                              },
+                              "current": {
+                                "type": "string",
+                                "pattern": "^-?\\d+(\\.\\d+)?$",
+                                "maxLength": 64,
+                                "description": "Decimal string"
+                              },
+                              "change": {
+                                "type": "object",
+                                "required": ["abs", "pct"],
+                                "properties": {
+                                  "abs": {
+                                    "type": "string",
+                                    "pattern": "^-?\\d+(\\.\\d+)?$",
+                                    "maxLength": 64,
+                                    "description": "Decimal string"
+                                  },
+                                  "pct": {
+                                    "type": "string",
+                                    "pattern": "^-?\\d+(\\.\\d+)?$",
+                                    "maxLength": 64,
+                                    "description": "Decimal string",
+                                    "nullable": true
+                                  }
+                                },
+                                "nullable": true
+                              }
+                            },
+                            "nullable": true
                           },
                           "realign": {
                             "type": "object",

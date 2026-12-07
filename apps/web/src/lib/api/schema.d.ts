@@ -1661,6 +1661,17 @@ export interface paths {
                   /** @description Decimal string */
                   toGo: string | null;
                 };
+                previous: {
+                  month: string;
+                  /** @description Decimal string */
+                  current: string;
+                  change: {
+                    /** @description Decimal string */
+                    abs: string;
+                    /** @description Decimal string */
+                    pct: string | null;
+                  } | null;
+                } | null;
                 realign: {
                   /** @description Decimal string */
                   gap: string;

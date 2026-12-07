@@ -16,8 +16,9 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
 - Monthly check-in prefilled from last month, with live conversion and the month's rates frozen
   against USD, so old months never change. Past months can be added ("backfilled") with that
   month's rates where available.
-- Review after each check-in: totals, change, every goal's state, and where the money for new
-  holdings came from.
+- Review after each check-in: a summary of the month (total, change, floors kept, targets reached),
+  floors and targets with their progress and what changed since last month, and where the money for
+  new holdings came from.
 - Realign for each broken floor: move money back, save over 1 to 12 months, or lower the floor,
   with a required note that becomes a lesson shown again later.
 - Check before buying: see whether a buy breaks a floor, by how much and what is free to invest,

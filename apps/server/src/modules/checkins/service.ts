@@ -162,10 +162,29 @@ export function checkinService(app: FastifyInstance) {
         amount: g.amount,
       };
       const evaluation = evaluateGoal(spec, refs, { values: snap.values, rates: snap.rates });
+      // The same goal at the previous saved month (its frozen rates), to show what changed.
+      let previous: { month: string; current: string; change: ReturnType<typeof change> } | null =
+        null;
+      if (prev) {
+        try {
+          const before = evaluateGoal(spec, refs, {
+            values: prev.values,
+            rates: prev.rates,
+          }).current;
+          previous = {
+            month: prev.month,
+            current: before,
+            change: change(evaluation.current, before),
+          };
+        } catch (err) {
+          if (!(err instanceof MissingRateError)) throw err;
+        }
+      }
       return {
         goal: g,
         spec,
         evaluation,
+        previous,
         lesson: lessons.get(g.id) ?? null,
         realign: evaluation.broken
           ? realignOptions({
@@ -377,6 +396,7 @@ export function checkinService(app: FastifyInstance) {
           currency: x.goal.currency,
           amount: x.goal.amount,
           evaluation: x.evaluation,
+          previous: x.previous,
           realign: x.realign,
           lesson: x.lesson,
         })),

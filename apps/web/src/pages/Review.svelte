@@ -1,13 +1,13 @@
 <script lang="ts">
   import { classifyMoves, type AssetClass } from '@clovolio/core';
-  import Badge from '../lib/ui/Badge.svelte';
   import Button from '../lib/ui/Button.svelte';
   import Card from '../lib/ui/Card.svelte';
   import InlineError from '../lib/ui/InlineError.svelte';
   import PageError from '../lib/ui/PageError.svelte';
   import Skeleton from '../lib/ui/Skeleton.svelte';
+  import ReviewGoalCard from '../lib/features/ReviewGoalCard.svelte';
   import { api, unwrap } from '../lib/api/client.ts';
-  import type { Review, ReviewGoal } from '../lib/api/types.ts';
+  import type { Review } from '../lib/api/types.ts';
   import { classLabel, errorText } from '../lib/labels.ts';
   import { navigate, router } from '../lib/router/router.svelte.ts';
   import { app } from '../lib/stores/app.svelte.ts';
@@ -86,13 +86,26 @@
       to: classLabel(h.assetClass as AssetClass),
     });
   }
-  const goalLine = (g: ReviewGoal) => {
-    const e = g.evaluation;
-    const cur = fmt.money(e.current, e.unit);
-    return e.ok
-      ? m.review_goal_line({ current: cur })
-      : m.review_goal_short({ current: cur, short: fmt.money(e.shortBy ?? e.toGo ?? '0', e.unit) });
-  };
+  const floors = $derived(review?.goals.filter((g) => g.kind === 'floor') ?? []);
+  const targets = $derived(review?.goals.filter((g) => g.kind === 'target') ?? []);
+  const counts = $derived(
+    [
+      floors.length
+        ? m.review_floors_kept({
+            kept: String(floors.filter((g) => !g.evaluation.broken).length),
+            total: String(floors.length),
+          })
+        : null,
+      targets.length
+        ? m.review_targets_reached({
+            reached: String(targets.filter((g) => g.evaluation.status === 'reached').length),
+            total: String(targets.length),
+          })
+        : null,
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  );
 
   async function save() {
     error = null;
@@ -123,47 +136,41 @@
   {:else if !review}
     <Skeleton h={28} w="40%" /><Skeleton h={90} r={12} /><Skeleton h={90} r={12} />
   {:else}
-    <div>
-      <h1>{broken.length ? m.review_title_broken() : m.review_title_kept()}</h1>
-      <p class="sub num">
-        {#if review.total && review.change && review.previousMonth}
-          {m.review_sub({
-            month: fmt.monthName(month),
-            total: fmt.money(review.total, base),
-            change: signed(review.change.abs),
-            // Month names read better; add the year only when it differs.
-            prev:
-              review.previousMonth.slice(0, 4) === month.slice(0, 4)
-                ? fmt.monthName(review.previousMonth)
-                : fmt.month(review.previousMonth, true),
-          })}
-        {:else if review.total}
-          {m.review_sub_first({
-            month: fmt.monthName(month),
-            total: fmt.money(review.total, base),
-          })}
-        {/if}
-      </p>
-    </div>
-
-    {#each review.goals as g (g.id)}
-      <Card class="row {g.evaluation.broken ? 'broken' : ''}">
-        <div class="grow">
-          <strong>
-            {g.name} · {(g.kind === 'floor' ? m.goal_floor() : m.goal_target()).toLowerCase()}
-            {fmt.money(g.amount, g.evaluation.unit)}
-          </strong>
-          <span class="num line">{goalLine(g)}</span>
+    <section class="hero" class:bad={broken.length > 0} aria-labelledby="review-title">
+      <span class="eyebrow">{m.review_hero_label({ month: fmt.monthName(month) })}</span>
+      <h1 id="review-title">{broken.length ? m.review_title_broken() : m.review_title_kept()}</h1>
+      {#if review.total}
+        <div class="total">
+          <span class="num big">{fmt.money(review.total, base)}</span>
+          {#if review.change && review.previousMonth}
+            <span class="num chip" class:down={review.change.abs.startsWith('-')}>
+              {m.review_change({
+                amount: signed(review.change.abs),
+                month:
+                  review.previousMonth.slice(0, 4) === month.slice(0, 4)
+                    ? fmt.monthName(review.previousMonth)
+                    : fmt.month(review.previousMonth, true),
+              })}
+            </span>
+          {/if}
         </div>
-        <Badge tone={g.evaluation.broken ? 'bad' : g.evaluation.ok ? 'ok' : 'neutral'}>
-          {g.evaluation.broken
-            ? m.status_broken()
-            : g.evaluation.ok
-              ? m.status_kept()
-              : m.status_progress_short()}
-        </Badge>
-      </Card>
-    {/each}
+        <span class="caption">{m.review_liquid_label()}</span>
+      {/if}
+      {#if counts}<p class="counts">{counts}</p>{/if}
+    </section>
+
+    {#if floors.length}
+      <h2 class="sec">{m.review_floors()}</h2>
+      <div class="goals">
+        {#each floors as g (g.id)}<ReviewGoalCard goal={g} />{/each}
+      </div>
+    {/if}
+    {#if targets.length}
+      <h2 class="sec">{m.review_targets()}</h2>
+      <div class="goals">
+        {#each targets as g (g.id)}<ReviewGoalCard goal={g} />{/each}
+      </div>
+    {/if}
 
     {#if review.newHoldings.length}
       <Card class="moves">
@@ -215,15 +222,64 @@
 </section>
 
 <style>
-  .page :global(.row) {
+  .hero {
+    background: var(--ink);
+    color: var(--on-ink);
+    border-radius: var(--r-card);
+    padding: 20px 22px;
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    padding: 14px 16px;
+    flex-direction: column;
+    gap: 6px;
   }
-  .page :global(.row.broken) {
-    border: 2px solid var(--bad);
+  .hero.bad {
+    box-shadow: inset 4px 0 0 var(--bad);
+  }
+  .eyebrow,
+  .caption {
+    font-size: 13px;
+    opacity: 0.85;
+  }
+  .hero h1 {
+    color: var(--on-ink);
+    font-size: 26px;
+  }
+  .total {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .big {
+    font-size: 32px;
+    font-weight: 800;
+  }
+  .chip {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ok-bg);
+    color: var(--ok-fg);
+  }
+  .chip.down {
+    background: var(--bad-bg);
+    color: var(--bad-fg);
+  }
+  .counts {
+    margin: 6px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid color-mix(in srgb, var(--on-ink) 18%, transparent);
+    font-size: 14px;
+  }
+  .sec {
+    font-size: 16px;
+    margin: 6px 0 -4px;
+  }
+  .goals {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 12px;
   }
   .grow {
     flex: 1 1 240px;

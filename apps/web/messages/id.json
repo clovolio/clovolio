@@ -205,13 +205,7 @@
   "rate_typed": "Diketik sendiri",
   "review_title_kept": "Semua batas bawah aman",
   "review_title_broken": "Ada batas bawah yang jebol bulan ini",
-  "review_sub": "Kekayaan bersih likuid {month} {total} ({change} dari {prev})",
-  "review_sub_first": "Kekayaan bersih likuid {month} {total}",
-  "review_goal_line": "Sekarang {current}",
-  "review_goal_short": "Sekarang {current}, kurang {short}",
   "status_kept": "Aman",
-  "status_broken": "Jebol",
-  "status_progress_short": "Berjalan",
   "new_holdings_title": "Aset baru bulan ini",
   "new_holdings_sub": "Dari mana uangnya? Memindahkan uang bukan belanja dan bukan tabungan baru.",
   "source_of_money": "Sumber uang untuk {name}",
@@ -626,5 +620,13 @@
   "import_rates_title": "Kurs untuk tiap bulan",
   "import_rates_help": "Diisi dengan kurs bulan itu sendiri kalau Clovolio menemukannya (ECB untuk mata uang, riwayat harga untuk koin). Kotak kosong tidak punya riwayat: ketik kurs bulan itu. Semua bisa kamu ubah, dan disimpan bersama bulannya.",
   "import_coin_key": "Kurs koin (BTC, USDT dan lainnya) diambil dari CoinGecko, yang butuh kunci gratis: isi COINGECKO_API_KEY di server lalu mulai ulang. Sampai saat itu, ketik kurs tersebut di sini.",
-  "import_stable_peg": "Stablecoin USD tanpa riwayat diisi dengan kurs USD bulan itu. Ubah kalau kamu tahu angka yang lebih tepat."
+  "import_stable_peg": "Stablecoin USD tanpa riwayat diisi dengan kurs USD bulan itu. Ubah kalau kamu tahu angka yang lebih tepat.",
+  "review_hero_label": "Check-in {month}",
+  "review_liquid_label": "Kekayaan bersih likuid",
+  "review_change": "{amount} sejak {month}",
+  "review_no_change": "Sama seperti {month}",
+  "review_floors": "Batas bawah",
+  "review_targets": "Target",
+  "review_floors_kept": "{kept} dari {total} batas bawah terjaga",
+  "review_targets_reached": "{reached} dari {total} target tercapai"
 }

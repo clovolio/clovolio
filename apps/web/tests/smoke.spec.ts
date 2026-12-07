@@ -98,6 +98,9 @@ test('backfill a past month that breaks the floor and realign it', async ({ page
   await page.getByLabel('Dollar account').fill('0');
   await page.getByRole('button', { name: 'Review against goals' }).click();
   await expect(page.getByRole('heading', { name: 'A floor broke this month' })).toBeVisible();
+  // Floors and targets are grouped; the broken floor shows its bar and shortfall.
+  await expect(page.getByRole('heading', { name: 'Floors' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: /Cash floor/ })).toBeVisible();
   await page.getByRole('button', { name: 'Realign Cash floor' }).click();
   await expect(page.getByRole('heading', { name: 'Realign: Cash floor' })).toBeVisible();
   await page.getByRole('button', { name: 'Save plan and check-in' }).click();

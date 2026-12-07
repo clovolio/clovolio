@@ -205,13 +205,7 @@
   "rate_typed": "Typed by you",
   "review_title_kept": "All floors kept",
   "review_title_broken": "A floor broke this month",
-  "review_sub": "{month} liquid net worth {total} ({change} vs {prev})",
-  "review_sub_first": "{month} liquid net worth {total}",
-  "review_goal_line": "Now {current}",
-  "review_goal_short": "Now {current}, {short} short",
   "status_kept": "Kept",
-  "status_broken": "Broken",
-  "status_progress_short": "In progress",
   "new_holdings_title": "New holdings this month",
   "new_holdings_sub": "Where did the money come from? Moving money is not spending and not new savings.",
   "source_of_money": "Source of money for {name}",
@@ -626,5 +620,13 @@
   "import_rates_title": "Rates for each month",
   "import_rates_help": "Filled with each month's own rates where Clovolio found them (ECB for currencies, price history for coins). Empty boxes had no history: type that month's rate. You can correct any of them; they are saved with that month.",
   "import_coin_key": "Coin rates (BTC, USDT and others) come from CoinGecko, which needs a free key: set COINGECKO_API_KEY on the server and restart it. Until then, type those rates here.",
-  "import_stable_peg": "USD stablecoins without history start at that month's USD rate. Change them if you know a better one."
+  "import_stable_peg": "USD stablecoins without history start at that month's USD rate. Change them if you know a better one.",
+  "review_hero_label": "{month} check-in",
+  "review_liquid_label": "Liquid net worth",
+  "review_change": "{amount} since {month}",
+  "review_no_change": "Same as {month}",
+  "review_floors": "Floors",
+  "review_targets": "Targets",
+  "review_floors_kept": "{kept} of {total} floors kept",
+  "review_targets_reached": "{reached} of {total} targets reached"
 }
