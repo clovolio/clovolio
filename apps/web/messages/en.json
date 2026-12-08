@@ -661,5 +661,12 @@
   "events_col_total": "Total that month",
   "life_fact": "Fact",
   "life_amount_help": "Leave the amount empty for a fact, like a trip or a new baby. It marks the month without counting money.",
-  "pin_label": "Event {n}, {month}: {names}"
+  "pin_label": "Event {n}, {month}: {names}",
+  "chart_point": "{month}: {liquid} liquid, {life} invested in life",
+  "chart_pick_label": "Pick a month on the chart",
+  "readout_together": "Liquid and life together",
+  "year_filter_label": "Year",
+  "year_events": "Events: {count}",
+  "year_newer": "Newer: {year}",
+  "year_older": "Older: {year}"
 }

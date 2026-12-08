@@ -661,5 +661,12 @@
   "events_col_total": "Total bulan itu",
   "life_fact": "Catatan",
   "life_amount_help": "Kosongkan jumlah untuk catatan saja, misalnya liburan atau kelahiran anak. Bulannya ditandai tanpa menghitung uang.",
-  "pin_label": "Peristiwa {n}, {month}: {names}"
+  "pin_label": "Peristiwa {n}, {month}: {names}",
+  "chart_point": "{month}: {liquid} likuid, {life} untuk hidup",
+  "chart_pick_label": "Pilih bulan di grafik",
+  "readout_together": "Likuid dan hidup digabung",
+  "year_filter_label": "Tahun",
+  "year_events": "Peristiwa: {count}",
+  "year_newer": "Lebih baru: {year}",
+  "year_older": "Lebih lama: {year}"
 }

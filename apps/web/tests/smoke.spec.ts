@@ -172,6 +172,13 @@ Total			1	`,
   await page.getByRole('button', { name: 'Add event' }).click();
   await expect(page.getByRole('heading', { name: 'Events', exact: true })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Fact' })).toBeVisible();
+  // The chart is a slider: keys pick a month for the readout.
+  const chart = page.getByRole('slider', { name: 'Pick a month on the chart' });
+  await chart.focus();
+  await chart.press('Home');
+  await expect(chart).toHaveAttribute('aria-valuenow', '0');
+  await chart.press('End');
+  await expect(chart).not.toHaveAttribute('aria-valuenow', '0');
 });
 
 test('a dated target shows the monthly amount needed', async ({ page }, info) => {

@@ -51,6 +51,8 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
   numbered event pins, markers for lowered floors, an events list with the total that month, then a
   month-by-month list with each month's total, change, life events, lowered floors and notes; life
   events with month, year, category and an optional amount (without one, the event is a fact).
+  A readout above the chart shows the chosen month (click, tap, drag or arrow keys); the
+  month-by-month list shows one year per page with a summary of that year.
 - Spreadsheet import from .xlsx, .csv or pasted rows, in long or wide layouts, with a preview,
   saved mappings and each month's own rates (found or typed per month). The first step shows an
   example sheet and offers two example .csv files to start from.

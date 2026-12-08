@@ -32,7 +32,10 @@ school fees), so a dip that paid for something important reads as what it was. M
 where a floor was lowered.
 
 Each month with life events gets a numbered pin; the **Events** list uses the same numbers and shows
-the total that month. Select a pin to jump to that month.
+the total that month. Select a pin to jump to that month. Above the chart, a readout shows one month's liquid net
+worth and money put into life; click, tap or drag across the chart, or use the arrow keys on it, to
+pick another month. **Month by month** shows one year at a time with a short summary of that year;
+use the year buttons, or the links at the bottom, to change years.
 
 Life events can be in the past, with a month, year, category and amount. Leave the amount empty to
 record a fact, such as a trip or a new baby: it marks the month without counting any money.

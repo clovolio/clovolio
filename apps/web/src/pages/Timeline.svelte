@@ -16,6 +16,8 @@
   import { app } from '../lib/stores/app.svelte.ts';
   import { LIFE_CATEGORIES, categoryLabel, errorText } from '../lib/labels.ts';
   import { fmt, m } from '../lib/i18n.ts';
+  import { yearPage } from '../lib/timeline-view.ts';
+  import { tick } from 'svelte';
 
   const data = new Loader(async () => {
     const [tl, notes] = await Promise.all([
@@ -95,7 +97,44 @@
   });
   const pins = $derived(new Map(events.map((e) => [e.month, e.no])));
 
-  function showMonth(month: string) {
+  // Month by month shows one year at a time, the latest first.
+  let listYear = $state<string | null>(null);
+  const page = $derived(
+    yearPage(
+      feed.map((r) => r.month),
+      listYear,
+    ),
+  );
+  const shown = $derived(feed.filter((r) => r.month.slice(0, 4) === page.year));
+  const yearSum = $derived.by(() => {
+    const totals = shown.filter((r) => r.total);
+    const last = totals[0];
+    const first = totals.at(-1);
+    return {
+      first,
+      last: last && first && last.month !== first.month ? last : null,
+      change:
+        last && first && last.month !== first.month ? change(last.total!, first.total!) : null,
+      events: shown.reduce((c, r) => c + r.events.length, 0),
+    };
+  });
+  const yearRange = $derived(
+    [yearSum.first, yearSum.last]
+      .filter((r) => !!r)
+      .map((r) => `${fmt.month(r.month)} ${fmt.money(r.total!, base)}`)
+      .join(' → '),
+  );
+
+  /** Pager at the bottom of the list: open the year and go back to the top of the list. */
+  async function turnPage(year: string) {
+    listYear = year;
+    await tick();
+    document.getElementById('tl-list')?.scrollIntoView({ block: 'start' });
+  }
+
+  async function showMonth(month: string) {
+    listYear = month.slice(0, 4);
+    await tick();
     const el = document.getElementById(`tl-${month}`);
     el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     el?.focus({ preventScroll: true });
@@ -129,6 +168,7 @@
         firstMonth && compareMonths(month, firstMonth) < 0
           ? m.life_added_before({ month: fmt.month(month, true) })
           : m.life_added({ month: fmt.month(month, true) });
+      listYear = year; // show the new event in the list
       name = '';
       amount = '';
       await data.load();
@@ -166,7 +206,14 @@
   {:else}
     {#if data.data.tl.bars.length}
       <HistoryStats data={data.data.tl} />
-      <Card class="chart"><TimelineChart data={data.data.tl} {pins} onpin={showMonth} /></Card>
+      <Card class="chart">
+        <TimelineChart
+          data={data.data.tl}
+          {pins}
+          onpin={showMonth}
+          onselect={(month) => (listYear = month.slice(0, 4))}
+        />
+      </Card>
       {#if app.isOwner && app.features.ai && app.summary?.latestMonth}
         <AiSummary month={app.summary.latestMonth} />
       {/if}
@@ -270,10 +317,40 @@
     {/if}
 
     {#if feed.length}
-      <h2 class="sec">{m.timeline_feed_title()}</h2>
+      <h2 class="sec" id="tl-list">{m.timeline_feed_title()}</h2>
+      {#if page.years.length > 1}
+        <div class="years" role="group" aria-label={m.year_filter_label()}>
+          {#each page.years as y (y)}
+            <button
+              type="button"
+              class="ychip"
+              aria-pressed={y === page.year}
+              onclick={() => (listYear = y)}
+            >
+              {y}
+            </button>
+          {/each}
+        </div>
+      {/if}
+      {#if yearSum.first}
+        <p class="ysum num">
+          <span>{yearRange}</span>
+          {#if yearSum.change && !data.data.tl.masked}
+            <span class="chg" class:down={yearSum.change.abs.startsWith('-')}>
+              {(yearSum.change.abs.startsWith('-') ? '' : '+') +
+                fmt.money(yearSum.change.abs, base)}
+            </span>
+          {:else if yearSum.change?.pct}
+            <span class="chg" class:down={yearSum.change.abs.startsWith('-')}>
+              {fmt.pct(yearSum.change.pct, true)}
+            </span>
+          {/if}
+          {#if yearSum.events}· {m.year_events({ count: yearSum.events })}{/if}
+        </p>
+      {/if}
       <Card class="feed">
         <ol>
-          {#each feed as row (row.month)}
+          {#each shown as row (row.month)}
             <li id="tl-{row.month}" tabindex="-1">
               <div class="mhead">
                 <strong>{fmt.month(row.month, true)}</strong>
@@ -328,6 +405,16 @@
           {/each}
         </ol>
       </Card>
+      {#if page.newer || page.older}
+        <div class="ypager">
+          {#if page.newer}<button type="button" class="xlink" onclick={() => turnPage(page.newer!)}>
+              ← {m.year_newer({ year: page.newer })}
+            </button>{:else}<span></span>{/if}
+          {#if page.older}<button type="button" class="xlink" onclick={() => turnPage(page.older!)}>
+              {m.year_older({ year: page.older })} →
+            </button>{/if}
+        </div>
+      {/if}
     {/if}
   {/if}
 </section>
@@ -414,6 +501,39 @@
   ol > li:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 2px;
+  }
+  .years {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ychip {
+    min-height: 44px;
+    min-width: 64px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .ychip[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--on-ink);
+  }
+  .ysum {
+    font-size: 13px;
+    color: var(--text-2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .ypager {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
   }
   .page :global(.feed) {
     padding: 4px 18px;
