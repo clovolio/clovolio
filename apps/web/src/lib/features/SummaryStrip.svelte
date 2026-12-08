@@ -101,6 +101,12 @@
     flex-wrap: wrap;
     gap: 6px;
   }
+  /* Other display currencies: quiet pills on the dark card. */
+  .alts :global(.chip) {
+    background: color-mix(in srgb, var(--on-ink) 12%, transparent);
+    border-color: transparent;
+    color: var(--on-ink);
+  }
   .foot {
     margin: 6px 0 0;
     padding-top: 10px;

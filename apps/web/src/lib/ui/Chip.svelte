@@ -11,6 +11,7 @@
     align-items: center;
     gap: 6px;
     background: var(--surface);
+    color: var(--ink);
     border: 1px solid var(--border);
     border-radius: var(--r-pill);
     padding: 6px 12px;
