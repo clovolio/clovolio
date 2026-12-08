@@ -270,7 +270,6 @@
   "use_feed": "Use feed",
   "no_rates_yet": "No rates cached yet.",
   "coingecko_calls": "CoinGecko calls this month (your key)",
-  "attribution": "Crypto prices by CoinGecko, currency rates by ExchangeRate-API.",
   "price_status": "Prices updated {age}",
   "price_status_none": "Rates typed by hand",
   "server_database": "Database",
@@ -645,5 +644,7 @@
   "badge_imported": "Imported",
   "badge_editing": "Being edited",
   "editing_note": "You're editing {month}. Goals use the saved version until you save it again.",
-  "cancel_edit": "Cancel edit"
+  "cancel_edit": "Cancel edit",
+  "coingecko_credit": "Price data by",
+  "fiat_credit": "Currency rates by ExchangeRate-API."
 }

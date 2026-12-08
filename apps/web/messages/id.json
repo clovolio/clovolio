@@ -270,7 +270,6 @@
   "use_feed": "Pakai sumber",
   "no_rates_yet": "Belum ada kurs tersimpan.",
   "coingecko_calls": "Panggilan CoinGecko bulan ini (kunci kamu)",
-  "attribution": "Harga kripto dari CoinGecko, kurs mata uang dari ExchangeRate-API.",
   "price_status": "Harga diperbarui {age}",
   "price_status_none": "Kurs diketik manual",
   "server_database": "Basis data",
@@ -645,5 +644,7 @@
   "badge_imported": "Diimpor",
   "badge_editing": "Sedang diubah",
   "editing_note": "Kamu sedang mengubah {month}. Tujuan memakai versi tersimpan sampai kamu menyimpannya lagi.",
-  "cancel_edit": "Batalkan perubahan"
+  "cancel_edit": "Batalkan perubahan",
+  "coingecko_credit": "Data harga dari",
+  "fiat_credit": "Kurs mata uang dari ExchangeRate-API."
 }

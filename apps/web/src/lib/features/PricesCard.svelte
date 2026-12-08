@@ -6,6 +6,7 @@
   import Note from '../ui/Note.svelte';
   import InlineError from '../ui/InlineError.svelte';
   import ProgressBar from '../ui/ProgressBar.svelte';
+  import CoinGeckoCredit from '../ui/CoinGeckoCredit.svelte';
   import { api, unwrap } from '../api/client.ts';
   import type { UnitCode } from '../api/types.ts';
   import { ageText, errorText, rateSourceLabel } from '../labels.ts';
@@ -170,7 +171,8 @@
       />
     </div>
   {/if}
-  <p class="help">{m.attribution()}</p>
+  {#if p?.crypto.enabled}<CoinGeckoCredit />{/if}
+  <p class="help">{m.fiat_credit()}</p>
 </Card>
 
 <style>

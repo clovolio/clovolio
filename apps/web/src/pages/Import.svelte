@@ -14,6 +14,7 @@
   import Button from '../lib/ui/Button.svelte';
   import Card from '../lib/ui/Card.svelte';
   import FilePicker from '../lib/ui/FilePicker.svelte';
+  import CoinGeckoCredit from '../lib/ui/CoinGeckoCredit.svelte';
   import InlineError from '../lib/ui/InlineError.svelte';
   import MoneyInput from '../lib/ui/MoneyInput.svelte';
   import Note from '../lib/ui/Note.svelte';
@@ -580,6 +581,8 @@
           <p class="help">{m.import_rates_help()}</p>
           {#if needsCoinKey}<Note>{m.import_coin_key()}</Note>{/if}
           {#if pegged}<p class="help">{m.import_stable_peg()}</p>{/if}
+          {#if preview?.coinHistory && rateUnits.some((u) => UNITS[u]?.kind !== 'fiat' && u !== 'USD')}<CoinGeckoCredit
+            />{/if}
           <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
           <div class="ex-wrap" tabindex="0" role="region" aria-label={m.import_rates_title()}>
             <table class="rates">

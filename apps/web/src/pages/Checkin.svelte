@@ -16,6 +16,7 @@
   import Card from '../lib/ui/Card.svelte';
   import Note from '../lib/ui/Note.svelte';
   import PastMonths from '../lib/features/PastMonths.svelte';
+  import CoinGeckoCredit from '../lib/ui/CoinGeckoCredit.svelte';
   import Badge from '../lib/ui/Badge.svelte';
   import MoneyInput from '../lib/ui/MoneyInput.svelte';
   import EmptyState from '../lib/ui/EmptyState.svelte';
@@ -225,6 +226,10 @@
       })
       .filter(Boolean)
       .join(' · '),
+  );
+  // Coin rates on screen come from CoinGecko when a key is set up: credit them next to the rates.
+  const coinCredit = $derived(
+    !!app.prices?.crypto.enabled && rateRows.some((u) => getUnit(u).kind !== 'fiat'),
   );
   const grandTotal = $derived.by(() => {
     const parts = groups.map((p) => platformTotal(p));
@@ -491,11 +496,13 @@
             <button type="button" class="xlink" onclick={() => (showRates = true)}>
               {m.rates_edit()}
             </button>
+            {#if coinCredit}<span class="fcredit"><CoinGeckoCredit /></span>{/if}
           </div>
         {:else if rateRows.length}
           <Card class="rates">
             <h2>{m.rates_title({ month: fmt.month(month) })}</h2>
             <p class="help">{m.rates_help()}</p>
+            {#if coinCredit}<CoinGeckoCredit />{/if}
             <div class="rgrid">
               {#each rateRows as u (u)}
                 <div class="rrow">
@@ -743,6 +750,11 @@
     color: var(--ink);
     font-weight: 700;
     min-height: 44px;
+  }
+  .fcredit {
+    flex-basis: 100%;
+    margin-top: -6px;
+    padding-bottom: 6px;
   }
   .fold {
     display: flex;
