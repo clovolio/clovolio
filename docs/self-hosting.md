@@ -103,9 +103,13 @@ weekly goal reminder on Sunday at 19:00.
   CoinGecko's attribution guide asks, the app shows "Price data by CoinGecko" next to coin prices.
 - Fiat rates come from ExchangeRate-API's open endpoint daily; past months use ECB reference
   rates (Frankfurter).
-- The AI monthly summary is off unless `AI_API_KEY` is set (any OpenAI-compatible endpoint via
-  `AI_BASE_URL` and `AI_MODEL`), and each household owner turns it on in Settings, where the
-  exact payload is shown first.
+- The AI monthly summary is off unless `AI_API_KEY` is set, and each household owner turns it on
+  in Settings, where the exact payload is shown first. `AI_PROVIDER` picks the API:
+  - `openai` (default): any OpenAI-compatible chat endpoint, such as OpenAI, Ollama or LM Studio,
+    via `AI_BASE_URL` and `AI_MODEL`.
+  - `anthropic`: the Anthropic Messages API. `AI_MODEL` defaults to `claude-sonnet-5-5`;
+    `AI_BASE_URL` is only needed for a proxy. On models that support it, a declined request is
+    retried on another model by Anthropic's server-side fallback.
 
 These are the only outbound calls. There is no telemetry.
 

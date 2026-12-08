@@ -27,6 +27,8 @@ export interface Config {
   aiBaseUrl: string | null;
   aiApiKey: string | null;
   aiModel: string | null;
+  /** API spoken to the AI provider: an OpenAI-compatible chat endpoint, or Anthropic Messages. */
+  aiProvider: AiProvider;
   enableApiDocs: boolean;
   enableOidc: boolean;
   logLevel: LogLevel;
@@ -42,6 +44,9 @@ export class ConfigError extends Error {
     this.problems = problems;
   }
 }
+
+export const AI_PROVIDERS = ['openai', 'anthropic'] as const;
+export type AiProvider = (typeof AI_PROVIDERS)[number];
 
 const LEVELS: LogLevel[] = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'];
 const TRUE = new Set(['1', 'true', 'yes', 'on']);
@@ -107,6 +112,9 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     problems.push('RATE_LIMIT_PER_MINUTE must be a whole number of at least 60');
   const logLevel = (str('LOG_LEVEL') ?? 'info') as LogLevel;
   if (!LEVELS.includes(logLevel)) problems.push(`LOG_LEVEL must be one of ${LEVELS.join(', ')}`);
+  const aiProvider = (str('AI_PROVIDER')?.toLowerCase() ?? 'openai') as AiProvider;
+  if (!AI_PROVIDERS.includes(aiProvider))
+    problems.push(`AI_PROVIDER must be one of ${AI_PROVIDERS.join(', ')}`);
 
   if (problems.length) throw new ConfigError(problems);
 
@@ -128,6 +136,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     aiBaseUrl: str('AI_BASE_URL'),
     aiApiKey: str('AI_API_KEY'),
     aiModel: str('AI_MODEL'),
+    aiProvider,
     enableApiDocs: bool('ENABLE_FEATURE_API_DOCS'),
     enableOidc: bool('ENABLE_FEATURE_OIDC'),
     logLevel,

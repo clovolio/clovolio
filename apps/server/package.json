@@ -21,6 +21,7 @@
     "test:pg": "vitest run"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "@clovolio/core": "workspace:*",
     "@clovolio/db": "workspace:*",
     "@fastify/cookie": "^11.1.5",

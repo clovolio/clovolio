@@ -58,7 +58,8 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
   example sheet and offers two example .csv files to start from.
 - Optional AI monthly summary: off without `AI_API_KEY` and until an owner turns it on; Settings
   shows the exact payload (totals by class and goal states, no names); notes only with a separate
-  switch.
+  switch. Works with any OpenAI-compatible endpoint or, with `AI_PROVIDER=anthropic`, the Anthropic
+  Messages API.
 
 ### Household, reminders and the app
 

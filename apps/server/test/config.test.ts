@@ -15,6 +15,7 @@ describe('loadConfig', () => {
       logLevel: 'info',
       trustProxy: false,
       rateLimitPerMinute: 600,
+      aiProvider: 'openai',
     });
   });
   it('fails fast and lists every problem', () => {
@@ -27,11 +28,12 @@ describe('loadConfig', () => {
         TZ: 'Mars/Base',
         LOG_LEVEL: 'loud',
         RATE_LIMIT_PER_MINUTE: '5',
+        AI_PROVIDER: 'gemini',
       });
       expect.unreachable();
     } catch (e) {
       expect(e).toBeInstanceOf(ConfigError);
-      expect((e as ConfigError).problems).toHaveLength(7);
+      expect((e as ConfigError).problems).toHaveLength(8);
     }
     expect(() => loadConfig({})).toThrow(/SESSION_SECRET is required/);
   });
