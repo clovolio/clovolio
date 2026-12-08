@@ -102,7 +102,7 @@ browser ──► Fastify: security (helmet CSP, rate limit, CSRF header) ─►
 ## Background jobs
 
 An in-process scheduler (croner, ADR-0006) runs in the single server process: prices every
-10 minutes (crypto only while the app is in use), daily cleanup, and reminders (monthly check-in
+30 minutes (crypto only while the app is in use), daily cleanup, and reminders (monthly check-in
 on the 1st at 08:00 `TZ`, weekly goals on Sunday 19:00, cooling-off end). Each reminder is claimed
 once in `kv`, so a restart never sends it twice. Run one instance per database.
 

@@ -253,7 +253,7 @@
   "prices_title": "Harga dan kurs",
   "refresh_now": "Perbarui sekarang",
   "refresh_done": "Harga diperbarui.",
-  "refresh_too_soon": "Harga kripto baru diperbarui kurang dari 10 menit lalu. Kurs mata uang dicek sekali sehari.",
+  "refresh_too_soon": "Harga kripto baru diperbarui kurang dari 30 menit lalu. Kurs mata uang dicek sekali sehari.",
   "refresh_failed": "Harga gagal diperbarui. Menampilkan harga terakhir yang ada.",
   "refresh_disabled": "Harga kripto mati: tambahkan kunci CoinGecko Demo gratis sebagai COINGECKO_API_KEY di server.",
   "rate_row": "1 {unit} = {value}",

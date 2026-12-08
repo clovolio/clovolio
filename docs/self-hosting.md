@@ -99,7 +99,7 @@ weekly goal reminder on Sunday at 19:00.
 ## 4. Prices and the optional AI summary
 
 - Crypto prices need a free CoinGecko Demo key: `COINGECKO_API_KEY`. Without it, type rates by
-  hand in the check-in.
+  hand in the check-in. Prices refresh at most every 30 minutes, only while the app is in use.
 - Fiat rates come from ExchangeRate-API's open endpoint daily; past months use ECB reference
   rates (Frankfurter).
 - The AI monthly summary is off unless `AI_API_KEY` is set (any OpenAI-compatible endpoint via

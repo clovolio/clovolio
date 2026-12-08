@@ -253,7 +253,7 @@
   "prices_title": "Prices and rates",
   "refresh_now": "Refresh now",
   "refresh_done": "Prices updated.",
-  "refresh_too_soon": "Crypto prices were updated less than 10 minutes ago. Fiat rates are checked once a day.",
+  "refresh_too_soon": "Crypto prices were updated less than 30 minutes ago. Fiat rates are checked once a day.",
   "refresh_failed": "Prices could not be updated. Showing the last prices we have.",
   "refresh_disabled": "Crypto prices are off: add a free CoinGecko Demo key as COINGECKO_API_KEY on the server.",
   "rate_row": "1 {unit} = {value}",

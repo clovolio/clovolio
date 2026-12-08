@@ -4,7 +4,7 @@ import { nowIso } from '@clovolio/db';
 import { reminderService } from '../modules/reminders/service.ts';
 
 export const JOBS = {
-  prices: '*/10 * * * *',
+  prices: '*/30 * * * *',
   cleanup: '30 3 * * *',
   // Times are in TZ (default Asia/Jakarta): the 1st at 08:00, Sunday 19:00, every 15 minutes.
   monthly: '0 8 1 * *',

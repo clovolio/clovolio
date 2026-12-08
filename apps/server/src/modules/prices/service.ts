@@ -1,6 +1,6 @@
 /**
  * Price cache: one shared server cache of usd_per_unit. Crypto refreshes
- * at most every 10 minutes and only while someone used the app in the last 30 minutes; fiat once
+ * at most every 30 minutes and only while someone used the app in the last 30 minutes; fiat once
  * a day. Gold per gram is derived from PAXG. Manual overrides are never overwritten.
  */
 import type { Kysely } from 'kysely';
@@ -9,7 +9,7 @@ import type { Database } from '@clovolio/db';
 import type { Clock } from '../../lib/time.ts';
 import type { PriceProvider, PriceQuote } from '../../extensions.ts';
 
-export const CRYPTO_MIN_INTERVAL_MS = 10 * 60 * 1000;
+export const CRYPTO_MIN_INTERVAL_MS = 30 * 60 * 1000;
 export const ACTIVE_WINDOW_MS = 30 * 60 * 1000;
 export const FIAT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 export const COINGECKO_MONTHLY_LIMIT = 10_000;
@@ -149,7 +149,7 @@ export class PriceService {
     );
   }
 
-  /** One batched crypto call, at most every 10 min; when not forced, only while the app is in use. */
+  /** One batched crypto call, at most every 30 min; when not forced, only while the app is in use. */
   async refreshCrypto(opts: { force?: boolean } = {}): Promise<RefreshResult> {
     const providers = this.providers.filter((p) => p.kind === 'crypto');
     if (!providers.length) return 'disabled';

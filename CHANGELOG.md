@@ -39,7 +39,7 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
 - Platforms and holdings in any supported currency, coin or gold unit, with asset classes; close,
   reopen and mark sold. Accounts page: the total with one allocation bar for the classes you hold,
   then every platform and holding in one list, with rarer actions in a menu per row.
-- Live prices: CoinGecko Demo key for coins (one batched call, at most every 10 minutes, only while
+- Live prices: CoinGecko Demo key for coins (one batched call, at most every 30 minutes, only while
   the app is in use), daily fiat rates from ExchangeRate-API, ECB reference rates for past months,
   gold per gram from PAXG, and manual overrides.
 - Amount fields group digits as you type ("1,500,000.5", in Indonesian "1.500.000,5") and accept

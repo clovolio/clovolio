@@ -80,7 +80,7 @@ describe('price cache and API', () => {
     return { api, calls };
   }
 
-  it('refreshes crypto at most every 10 minutes, counts calls, derives gold per gram', async () => {
+  it('refreshes crypto at most every 30 minutes, counts calls, derives gold per gram', async () => {
     const { api, calls } = await withProviders();
     expect((await api('POST', '/prices/refresh')).json()).toEqual({
       crypto: 'refreshed',
@@ -100,6 +100,8 @@ describe('price cache and API', () => {
     expect(byUnit.IDR.basePerUnit).toBe('1');
     expect(calls.filter((c) => c.url.includes('simple/price'))).toHaveLength(1);
     t.clock.set(new Date(t.clock.now().getTime() + 11 * 60 * 1000));
+    expect((await api('POST', '/prices/refresh')).json().crypto).toBe('too_soon');
+    t.clock.set(new Date(t.clock.now().getTime() + 20 * 60 * 1000));
     expect((await api('POST', '/prices/refresh')).json().crypto).toBe('refreshed');
   });
 
