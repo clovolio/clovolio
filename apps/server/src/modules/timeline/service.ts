@@ -5,6 +5,7 @@ import {
   MissingRateError,
   cmp,
   convert,
+  isZero,
   mergeRates,
   snapshotTotals,
   sum,
@@ -117,5 +118,6 @@ export async function lifeTotals(db: Db, prices: PriceService, householdId: stri
       if (!(err instanceof MissingRateError)) throw err;
     }
   }
-  return { total: sum(parts), count: events.length };
+  // Facts (amount 0) mark a month but are not money put into life.
+  return { total: sum(parts), count: events.filter((e) => !isZero(e.amount)).length };
 }

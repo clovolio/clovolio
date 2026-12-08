@@ -25,11 +25,17 @@ Mappings can be saved for next time.
 
 ## Timeline
 
-**Timeline** shows liquid net worth month by month. Money you put into **life events** (a house
-canopy, a car, a pilgrimage, school fees) is stacked on top, so a dip that paid for something
-important reads as what it was. Markers show months where a floor was lowered.
+**Timeline** opens with the latest total, the change against last month and a year ago, the
+all-time peak and how far you are from it. The chart draws liquid net worth month by month, and a
+dashed line adds back money you put into **life events** (a house canopy, a car, a pilgrimage,
+school fees), so a dip that paid for something important reads as what it was. Markers show months
+where a floor was lowered.
 
-Life events can be in the past, with a month, year, category and amount.
+Each month with life events gets a numbered pin; the **Events** list uses the same numbers and shows
+the total that month. Select a pin to jump to that month.
+
+Life events can be in the past, with a month, year, category and amount. Leave the amount empty to
+record a fact, such as a trip or a new baby: it marks the month without counting any money.
 
 ## Notes and lessons
 

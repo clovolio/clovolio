@@ -29,7 +29,10 @@ const Event = Type.Object({
   version: Type.Integer(),
 });
 
-/** Life events: money that left liquid net worth for a life goal. Past months only. */
+/**
+ * Life events: money that left liquid net worth for a life goal, or a plain fact (amount 0) that
+ * marks the month on the timeline. Past months only.
+ */
 export async function lifeEventRoutes(app: FastifyInstance): Promise<void> {
   const r = app.withTypeProvider<TypeBoxTypeProvider>();
   const { db, clock, config } = app.clovolio;
@@ -37,8 +40,8 @@ export async function lifeEventRoutes(app: FastifyInstance): Promise<void> {
   function check(month: string, amount: string, currency: string) {
     if (compareMonths(month, currentMonth(clock.now(), config.tz)) > 0)
       throw badRequest('future_month', 'Pick this month or an earlier one.');
-    if (!isDecimalString(amount) || !dec(amount).isPositive() || dec(amount).isZero())
-      throw badRequest('invalid_amount', 'Enter an amount above zero.');
+    if (!isDecimalString(amount) || dec(amount).isNegative())
+      throw badRequest('invalid_amount', 'Enter an amount of zero or more.');
     const places = amount.includes('.') ? amount.split('.')[1]!.length : 0;
     if (places > getUnit(currency).decimals)
       throw badRequest('invalid_amount', 'Too many decimals for this currency.');
@@ -94,7 +97,8 @@ export async function lifeEventRoutes(app: FastifyInstance): Promise<void> {
     },
     async (req, reply) => {
       const b = req.body;
-      check(b.month, b.amount, b.currency);
+      const amount = b.amount.trim() || '0'; // empty: a fact
+      check(b.month, amount, b.currency);
       const now = nowIso();
       const id = newId();
       await db
@@ -105,7 +109,7 @@ export async function lifeEventRoutes(app: FastifyInstance): Promise<void> {
           month: b.month,
           name: b.name.trim(),
           category: b.category,
-          amount: b.amount,
+          amount,
           currency: b.currency,
           created_at: now,
           updated_at: now,
@@ -143,7 +147,8 @@ export async function lifeEventRoutes(app: FastifyInstance): Promise<void> {
         .executeTakeFirst();
       if (!e) throw notFound('Life event');
       const b = req.body;
-      check(b.month ?? e.month, b.amount ?? e.amount, b.currency ?? e.currency);
+      const amount = b.amount === undefined ? undefined : b.amount.trim() || '0';
+      check(b.month ?? e.month, amount ?? e.amount, b.currency ?? e.currency);
       const res = await db
         .updateTable('life_events')
         .set({
@@ -152,7 +157,7 @@ export async function lifeEventRoutes(app: FastifyInstance): Promise<void> {
           ...(b.month ? { month: b.month } : {}),
           ...(b.name ? { name: b.name.trim() } : {}),
           ...(b.category ? { category: b.category } : {}),
-          ...(b.amount ? { amount: b.amount } : {}),
+          ...(amount ? { amount } : {}),
           ...(b.currency ? { currency: b.currency } : {}),
         })
         .where('id', '=', e.id)

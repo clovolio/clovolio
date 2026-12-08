@@ -72,7 +72,8 @@ browser ──► Fastify: security (helmet CSP, rate limit, CSRF header) ─►
   that becomes a lesson) → save, which freezes the month.
 - **Buy check:** what a buy does to the floors that count the paying class, against the latest
   check-in; optional 48-hour cooling-off.
-- **Timeline:** liquid net worth per saved month with cumulative life events on top.
+- **Timeline:** headline figures (change, peak), liquid net worth per saved month with cumulative
+  life events on top, and numbered event pins; a life event without an amount is a plain fact.
 - **Import:** a sheet (long or wide layout) is parsed in core, previewed, then committed as
   "imported" months.
 - **Backup:** one JSON file with every table, AES-256-GCM encrypted by default with an Argon2id

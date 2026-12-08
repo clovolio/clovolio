@@ -646,5 +646,20 @@
   "editing_note": "Kamu sedang mengubah {month}. Tujuan memakai versi tersimpan sampai kamu menyimpannya lagi.",
   "cancel_edit": "Batalkan perubahan",
   "coingecko_credit": "Data harga dari",
-  "fiat_credit": "Kurs mata uang dari ExchangeRate-API."
+  "fiat_credit": "Kurs mata uang dari ExchangeRate-API.",
+  "stats_label": "Riwayat kekayaan bersih",
+  "stat_now": "Sekarang · {month}",
+  "stat_vs_previous": "vs bulan lalu",
+  "stat_vs_year": "vs setahun lalu",
+  "stat_peak": "Puncak · {month}",
+  "stat_from_peak": "Dari puncak",
+  "stat_at_peak": "Di puncak",
+  "legend_peak": "Puncak",
+  "events_title": "Peristiwa",
+  "events_col_event": "Peristiwa",
+  "events_col_amount": "Jumlah",
+  "events_col_total": "Total bulan itu",
+  "life_fact": "Catatan",
+  "life_amount_help": "Kosongkan jumlah untuk catatan saja, misalnya liburan atau kelahiran anak. Bulannya ditandai tanpa menghitung uang.",
+  "pin_label": "Peristiwa {n}, {month}: {names}"
 }

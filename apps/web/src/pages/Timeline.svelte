@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { change, compareMonths, fiatUnits } from '@clovolio/core';
+  import { change, compareMonths, fiatUnits, isZero } from '@clovolio/core';
   import Button from '../lib/ui/Button.svelte';
   import Card from '../lib/ui/Card.svelte';
   import EmptyState from '../lib/ui/EmptyState.svelte';
@@ -8,6 +8,7 @@
   import PageError from '../lib/ui/PageError.svelte';
   import Skeleton from '../lib/ui/Skeleton.svelte';
   import TimelineChart from '../lib/features/TimelineChart.svelte';
+  import HistoryStats from '../lib/features/HistoryStats.svelte';
   import AiSummary from '../lib/features/AiSummary.svelte';
   import { api, unwrap } from '../lib/api/client.ts';
   import type { UnitCode } from '../lib/api/types.ts';
@@ -79,6 +80,27 @@
     });
   });
 
+  // Events oldest first, numbered by month: the chart's pins carry the same numbers.
+  const events = $derived.by(() => {
+    const d = data.data;
+    if (!d) return [];
+    const totals = new Map(d.tl.bars.map((b) => [b.month, b.liquid]));
+    const sorted = [...d.life].sort((a, b) => compareMonths(a.month, b.month));
+    const months = [...new Set(sorted.map((e) => e.month))];
+    return sorted.map((e) => ({
+      ...e,
+      no: months.indexOf(e.month) + 1,
+      total: totals.get(e.month) ?? null,
+    }));
+  });
+  const pins = $derived(new Map(events.map((e) => [e.month, e.no])));
+
+  function showMonth(month: string) {
+    const el = document.getElementById(`tl-${month}`);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el?.focus({ preventScroll: true });
+  }
+
   async function addEvent(e: SubmitEvent) {
     e.preventDefault();
     error = null;
@@ -86,13 +108,20 @@
     const month = `${year}-${mon}`;
     const amt = fmt.parse(amount);
     if (!name.trim()) return (error = m.err_required());
-    if (!amt || amt === '0' || amt.startsWith('-')) return (error = m.err_invalid_amount());
+    // An empty amount records a fact.
+    if (amount.trim() && (!amt || amt.startsWith('-'))) return (error = m.err_invalid_amount());
     if (compareMonths(month, now) > 0) return (error = m.err_future_month_event());
     busy = true;
     try {
       await unwrap(
         api.POST('/api/v1/life-events', {
-          body: { month, name, category, amount: amt, currency: (currency || base) as UnitCode },
+          body: {
+            month,
+            name,
+            category,
+            amount: amount.trim() ? amt! : '',
+            currency: (currency || base) as UnitCode,
+          },
         }),
       );
       const firstMonth = data.data?.tl.bars[0]?.month;
@@ -136,7 +165,8 @@
     <Skeleton h={260} r={12} />
   {:else}
     {#if data.data.tl.bars.length}
-      <Card class="chart"><TimelineChart data={data.data.tl} /></Card>
+      <HistoryStats data={data.data.tl} />
+      <Card class="chart"><TimelineChart data={data.data.tl} {pins} onpin={showMonth} /></Card>
       {#if app.isOwner && app.features.ai && app.summary?.latestMonth}
         <AiSummary month={app.summary.latestMonth} />
       {/if}
@@ -175,6 +205,7 @@
                 <label class="sr-only" for="ev-amount">{m.amount()}</label>
                 <MoneyInput
                   id="ev-amount"
+                  describedby="ev-amount-help"
                   currencyLabel={m.currency_label()}
                   bind:value={amount}
                   bind:currency
@@ -187,6 +218,7 @@
                 {#each LIFE_CATEGORIES as c (c)}<option value={c}>{categoryLabel(c)}</option>{/each}
               </select>
             </div>
+            <p class="help" id="ev-amount-help">{m.life_amount_help()}</p>
             <InlineError message={error} />
             {#if msg}<p class="help">{msg}</p>{/if}
             <div class="facts">
@@ -203,12 +235,46 @@
       {#if msg && !showForm}<p class="help">{msg}</p>{/if}
     {/if}
 
+    {#if events.length}
+      <h2 class="sec">{m.events_title()}</h2>
+      <Card class="events">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">#</span></th>
+              <th scope="col">{m.events_col_event()}</th>
+              <th scope="col" class="r">{m.events_col_amount()}</th>
+              <th scope="col" class="r">{m.events_col_total()}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each events as e (e.id)}
+              <tr>
+                <td><span class="no">{e.no}</span></td>
+                <td>
+                  {e.name}
+                  <span class="emonth">{fmt.month(e.month)}</span>
+                </td>
+                <td class="r num">
+                  {#if isZero(e.amount)}<span class="fact">{m.life_fact()}</span>{:else}{fmt.money(
+                      e.amount,
+                      e.currency,
+                    )}{/if}
+                </td>
+                <td class="r num">{e.total ? fmt.money(e.total, base) : '—'}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </Card>
+    {/if}
+
     {#if feed.length}
       <h2 class="sec">{m.timeline_feed_title()}</h2>
       <Card class="feed">
         <ol>
           {#each feed as row (row.month)}
-            <li>
+            <li id="tl-{row.month}" tabindex="-1">
               <div class="mhead">
                 <strong>{fmt.month(row.month, true)}</strong>
                 {#if row.change}
@@ -229,7 +295,9 @@
                 <div class="item">
                   <span class="tag life">{categoryLabel(e.category)}</span>
                   <span class="itext">{e.name}</span>
-                  <span class="num iamt">{fmt.money(e.amount, e.currency)}</span>
+                  {#if !isZero(e.amount)}<span class="num iamt">
+                      {fmt.money(e.amount, e.currency)}
+                    </span>{/if}
                   {#if app.isOwner}<button
                       type="button"
                       class="x"
@@ -291,6 +359,61 @@
   .sec {
     font-size: 16px;
     margin: 4px 0 -6px;
+  }
+  .page :global(.events) {
+    padding: 6px 18px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-2);
+    padding: 8px 6px;
+  }
+  td {
+    padding: 8px 6px;
+    border-top: 1px solid var(--line);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .r {
+    text-align: right;
+  }
+  .emonth {
+    display: block;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  td.r {
+    white-space: nowrap;
+  }
+  .no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold);
+    background: var(--warn-bg);
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .fact {
+    color: var(--text-2);
+    font-weight: 400;
+  }
+  ol > li:focus {
+    outline: none;
+  }
+  ol > li:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
   }
   .page :global(.feed) {
     padding: 4px 18px;

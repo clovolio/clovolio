@@ -1,26 +1,85 @@
 <script lang="ts">
-  /** Stacked monthly bars: liquid net worth in ink, cumulative life events on top. */
-  import { isZero, percent } from '@clovolio/core';
+  /**
+   * Liquid net worth as a line, with a dashed line that adds back money put into life events, a
+   * peak line, and a numbered pin on each month with events (the same numbers as the events list).
+   * Pins are buttons; the hidden table below carries every value for screen readers.
+   */
+  import { historyStats, isZero, percent } from '@clovolio/core';
   import type { Timeline } from '../api/types.ts';
-  import { categoryLabel } from '../labels.ts';
   import { fmt, m } from '../i18n.ts';
 
-  let { data }: { data: Timeline } = $props();
-  const HEIGHT = 160;
+  let {
+    data,
+    pins,
+    onpin,
+  }: { data: Timeline; pins: Map<string, number>; onpin: (month: string) => void } = $props();
+
+  const H = 240;
+  const TOP = 64;
+  const BOTTOM = 26;
+  const LEFT = 64;
+  const RIGHT = 30;
+  let cw = $state(640);
+  let scroller = $state<HTMLDivElement>();
   const base = $derived(data.baseCurrency);
-  const px = (v: string | null) => {
-    if (!v || isZero(data.max)) return 0;
-    return Math.round((percent(v, data.max) * HEIGHT) / 100);
-  };
-  const first = $derived(data.bars.find((b) => b.liquid));
-  const last = $derived([...data.bars].reverse().find((b) => b.liquid));
+  const n = $derived(data.bars.length);
+  // Fill the card; scroll sideways only once months get closer than 8 px.
+  const W = $derived(Math.max(cw, LEFT + RIGHT + n * 8));
+  const plotW = $derived(W - LEFT - RIGHT);
+  const plotH = H - TOP - BOTTOM;
+  // When the chart is wider than the card, start at the latest months.
+  $effect(() => {
+    if (scroller && W > cw) scroller.scrollLeft = W;
+  });
+  const x = (i: number) => LEFT + (n > 1 ? (i * plotW) / (n - 1) : plotW / 2);
+  // Pixel positions only: shares of the tallest month, never money.
+  const pct = (v: string | null) => (!v || isZero(data.max) ? 0 : percent(v, data.max));
+  const y = (p: number) => TOP + plotH - (p * plotH) / 100;
+
+  /** One path per run of months that have a total (a missing total breaks the line). */
+  function path(value: (b: Timeline['bars'][number]) => number | null): string {
+    let d = '';
+    let open = false;
+    data.bars.forEach((b, i) => {
+      const v = value(b);
+      if (v === null) return void (open = false);
+      d += `${open ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`;
+      open = true;
+    });
+    return d;
+  }
+  const liquid = $derived(path((b) => (b.liquid ? pct(b.liquid) : null)));
+  const withLife = $derived(
+    isZero(data.lifeTotal)
+      ? ''
+      : path((b) => (b.liquid ? pct(b.liquid) + pct(b.lifeCumulative) : null)),
+  );
+  const stats = $derived(historyStats(data.bars.map((b) => ({ month: b.month, total: b.liquid }))));
+  const peakY = $derived(stats ? y(pct(stats.peak.total)) : null);
+  // Pins sit above both lines; a pin close to the one before it moves up a row.
+  const pinAt = $derived.by(() => {
+    const out: [string, { left: number; top: number }][] = [];
+    let prev: { left: number; row: number } | null = null;
+    data.bars.forEach((b, i) => {
+      if (!pins.get(b.month) || !b.events.length) return;
+      const left = x(i);
+      const row = prev && left - prev.left < 26 ? prev.row + 1 : 0;
+      const p = b.liquid ? pct(b.liquid) + pct(b.lifeCumulative) : 0;
+      out.push([b.month, { left, top: y(p) - 32 - row * 26 }]);
+      prev = { left, row };
+    });
+    return new Map(out);
+  });
+  // Month labels at least 64 px apart.
+  const step = $derived(Math.max(1, Math.ceil(64 / (n > 1 ? plotW / (n - 1) : plotW))));
+
   const summary = $derived(
-    first && last
+    stats && data.bars.find((b) => b.liquid)
       ? m.chart_summary({
-          from: fmt.month(first.month),
-          to: fmt.month(last.month),
-          first: fmt.money(first.liquid!, base),
-          last: fmt.money(last.liquid!, base),
+          from: fmt.month(data.bars.find((b) => b.liquid)!.month),
+          to: fmt.month(stats.latest.month),
+          first: fmt.money(data.bars.find((b) => b.liquid)!.liquid!, base),
+          last: fmt.money(stats.latest.total, base),
         })
       : '',
   );
@@ -28,21 +87,64 @@
 
 <div class="legend" aria-hidden="true">
   <span><span class="sw liquid"></span>{m.legend_liquid()}</span>
-  <span><span class="sw life"></span>{m.legend_life()}</span>
+  {#if withLife}<span><span class="sw life"></span>{m.legend_life()}</span>{/if}
+  <span><span class="sw peak"></span>{m.legend_peak()}</span>
 </div>
-<div class="scroll">
-  <div class="bars" role="img" aria-label={summary}>
+<div class="scroll" bind:clientWidth={cw} bind:this={scroller}>
+  <div class="plot" style:width="{W}px" style:height="{H}px">
+    <svg width={W} height={H} role="img" aria-label={summary}>
+      <line class="axis" x1={LEFT} x2={W - RIGHT} y1={y(0)} y2={y(0)} />
+      <text class="tick" x={LEFT - 8} y={y(0) + 4} text-anchor="end">0</text>
+      {#if stats && peakY !== null}
+        <line class="peak" x1={LEFT} x2={W - RIGHT} y1={peakY} y2={peakY} />
+        <text class="tick" x={LEFT - 8} y={peakY + 4} text-anchor="end">
+          {fmt.money(stats.peak.total, base)}
+        </text>
+      {/if}
+      {#if withLife}<path class="life" d={withLife} />{/if}
+      <path class="liquid" d={liquid} />
+      {#each data.bars as b, i (b.month)}
+        {#if b.liquid}<circle class="pt" cx={x(i)} cy={y(pct(b.liquid))} r="3">
+            <title>{fmt.month(b.month, true)}: {fmt.money(b.liquid, base)}</title>
+          </circle>{/if}
+        {#if b.lowered.length}<text class="low" x={x(i)} y={y(0) - 4} text-anchor="middle">
+            ▼
+          </text>{/if}
+        {#if pinAt.get(b.month) && b.liquid}<line
+            class="stem"
+            x1={x(i)}
+            x2={x(i)}
+            y1={pinAt.get(b.month)!.top + 24}
+            y2={y(pct(b.liquid))}
+          />{/if}
+        <!-- Labels counted back from the latest month, so it always has one. -->
+        {#if (n - 1 - i) % step === 0}
+          <text class="tick" x={x(i)} y={H - 6} text-anchor="middle">
+            {fmt.month(b.month)}
+          </text>
+        {/if}
+      {/each}
+    </svg>
     {#each data.bars as b (b.month)}
-      <div class="col">
-        <span class="num val">{b.liquid ? fmt.money(b.liquid, base) : '—'}</span>
-        <span class="life" style:height="{px(b.lifeCumulative)}px"></span>
-        <span class="liquid" style:height="{px(b.liquid)}px"></span>
-        <span class="month">{fmt.month(b.month)}</span>
-        <span class="marker">
-          {#if b.events.length}◆ {categoryLabel(b.events[0]!.category)}{/if}
-          {#if b.lowered.length}<span class="low">▼</span>{/if}
-        </span>
-      </div>
+      {@const no = pins.get(b.month)}
+      {@const at = pinAt.get(b.month)}
+      {#if no && at}
+        <button
+          type="button"
+          class="pin"
+          style:left="{at.left}px"
+          style:top="{at.top}px"
+          title={b.events.map((e) => e.name).join(', ')}
+          aria-label={m.pin_label({
+            n: no,
+            month: fmt.month(b.month, true),
+            names: b.events.map((e) => e.name).join(', '),
+          })}
+          onclick={() => onpin(b.month)}
+        >
+          {no}
+        </button>
+      {/if}
     {/each}
   </div>
 </div>
@@ -76,77 +178,87 @@
     flex-wrap: wrap;
     font-size: 13px;
     color: var(--text-2);
-    margin-bottom: 10px;
+    margin-bottom: 6px;
   }
   .sw {
     display: inline-block;
-    width: 12px;
-    height: 12px;
-    border-radius: 2px;
+    width: 14px;
+    height: 0;
     vertical-align: middle;
     margin-right: 6px;
+    border-top: 3px solid var(--ink);
   }
-  .sw.liquid,
-  .col .liquid {
-    background: var(--ink);
+  .sw.life {
+    border-top: 3px dashed var(--gold);
   }
-  .sw.life,
-  .col .life {
-    background: var(--life);
+  .sw.peak {
+    border-top: 2px dashed var(--text-3);
   }
   .scroll {
     overflow-x: auto;
   }
-  .bars {
-    display: flex;
-    align-items: flex-end;
-    gap: 10px;
-    min-height: 230px;
-    min-width: max-content;
-    /* Months spread across the card, still scrolling when there are many. */
-    justify-content: space-around;
+  .plot {
+    position: relative;
   }
-  .col {
-    flex: 1 0 56px;
-    max-width: 96px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-  }
-  .val {
-    font-size: 12px;
-    color: var(--text-2);
-    margin-bottom: 4px;
-    white-space: nowrap;
-  }
-  .col .life,
-  .col .liquid {
-    width: 100%;
-    max-width: 72px;
+  svg {
     display: block;
+    overflow: visible;
   }
-  .col .life {
-    border-radius: 4px 4px 0 0;
-    margin-bottom: 2px;
+  .axis {
+    stroke: var(--border-strong);
   }
-  .col .liquid {
-    border-radius: 0 0 4px 4px;
+  .stem {
+    stroke: var(--gold);
+    stroke-dasharray: 2 3;
   }
-  .month {
-    font-size: 12px;
-    font-weight: 600;
-    margin-top: 4px;
-    white-space: nowrap;
+  .peak {
+    stroke: var(--text-3);
+    stroke-dasharray: 4 5;
   }
-  .marker {
+  .liquid {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+  .life {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 2;
+    stroke-dasharray: 6 4;
+  }
+  .pt {
+    fill: var(--ink);
+  }
+  .tick {
     font-size: 11px;
-    color: var(--warn-fg);
-    min-height: 14px;
-    white-space: nowrap;
+    fill: var(--text-2);
   }
   .low {
-    color: var(--bad-fg);
-    margin-left: 2px;
+    font-size: 11px;
+    fill: var(--bad-fg);
+  }
+  .pin {
+    position: absolute;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold);
+    background: var(--warn-bg);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  /* 44 px touch target around the 24 px pin. */
+  .pin::before {
+    content: '';
+    position: absolute;
+    inset: -10px;
+  }
+  .pin:hover {
+    background: var(--gold);
   }
 </style>

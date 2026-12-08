@@ -46,9 +46,11 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
 - Amount fields group digits as you type ("1,500,000.5", in Indonesian "1.500.000,5") and accept
   only digits and the decimal mark.
 - Display currencies and "Show totals in"; the base currency can change without touching history.
-- Timeline of liquid net worth with life events stacked on top and markers for lowered floors,
-  then a month-by-month list with each month's total, change, life events, lowered floors and
-  notes; life events with month, year, category and amount.
+- Timeline with headline figures (latest total, change against last month and a year ago, the
+  all-time peak and the distance from it), a line of liquid net worth with life events added back,
+  numbered event pins, markers for lowered floors, an events list with the total that month, then a
+  month-by-month list with each month's total, change, life events, lowered floors and notes; life
+  events with month, year, category and an optional amount (without one, the event is a fact).
 - Spreadsheet import from .xlsx, .csv or pasted rows, in long or wide layouts, with a preview,
   saved mappings and each month's own rates (found or typed per month). The first step shows an
   example sheet and offers two example .csv files to start from.

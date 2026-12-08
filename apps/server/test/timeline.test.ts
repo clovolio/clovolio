@@ -102,6 +102,35 @@ describe('life events', () => {
       ).statusCode,
     ).toBe(403);
   });
+  it('records a fact without an amount; it adds nothing to the chart or the totals', async () => {
+    const fact = await api('POST', '/life-events', {
+      month: '2026-11',
+      name: 'First baby on the way',
+      category: 'other',
+      amount: '',
+      currency: 'IDR',
+    });
+    expect(fact.statusCode).toBe(201);
+    expect(
+      (
+        await api('POST', '/life-events', {
+          month: '2026-11',
+          name: 'X',
+          category: 'other',
+          amount: '-5',
+          currency: 'IDR',
+        })
+      ).json().error.code,
+    ).toBe('invalid_amount');
+    expect((await api('GET', '/life-events')).json().items).toMatchObject([
+      { name: 'First baby on the way', amount: '0' },
+    ]);
+    const tl = (await api('GET', '/timeline')).json();
+    expect(tl.bars[1].events).toMatchObject([{ name: 'First baby on the way', amountBase: '0' }]);
+    expect(tl.lifeTotal).toBe('0');
+    const sum = (await api('GET', '/summary')).json();
+    expect(sum.lifeEventsCount).toBe(0);
+  });
 });
 
 describe('timeline', () => {
