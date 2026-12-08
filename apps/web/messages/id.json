@@ -563,7 +563,6 @@
   "upgrade_backup": "Cadangkan sekarang",
   "upgrade_dismiss": "Tutup",
   "restore_paste": "Atau tempel isi cadangan",
-  "login_sub_server": "Masuk ke Clovolio di {host}",
   "login_edition": "Self-hosted · v{version} · sumber terbuka",
   "server_add_user": "Tambah pengguna",
   "server_backup_now": "Cadangkan server ini",

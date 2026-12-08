@@ -563,7 +563,6 @@
   "upgrade_backup": "Back up now",
   "upgrade_dismiss": "Dismiss",
   "restore_paste": "Or paste the backup",
-  "login_sub_server": "Log in to Clovolio on {host}",
   "login_edition": "Self-hosted · v{version} · open source",
   "server_add_user": "Add a user",
   "server_backup_now": "Back up this server",

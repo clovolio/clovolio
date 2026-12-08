@@ -89,7 +89,7 @@
   {:else}
     <div>
       <h1 class="t">{m.login_title()}</h1>
-      <p class="s">{m.login_sub_server({ host: location.host })}</p>
+      <p class="s">{m.login_sub()}</p>
     </div>
     <form onsubmit={submit} novalidate>
       <TextField
