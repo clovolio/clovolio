@@ -46,6 +46,8 @@
 
   const base = $derived(review?.baseCurrency ?? 'IDR');
   const broken = $derived(review?.goals.filter((g) => g.evaluation.broken) ?? []);
+  // Floors that broke and have no realign plan for this month yet (a corrected month keeps its plans).
+  const needPlan = $derived(broken.filter((g) => !g.planned));
   const signed = (v: string) => (v.startsWith('-') ? '' : '+') + fmt.money(v, base);
   const flowSummary = $derived.by(() => {
     if (!review?.newHoldings.length) return null;
@@ -209,9 +211,9 @@
 
     <InlineError message={error} />
     <div class="acts">
-      {#if broken.length}
+      {#if needPlan.length}
         <Button variant="danger" onclick={() => navigate(`/checkin/realign?month=${month}`)}>
-          {m.realign_goal({ name: broken[0]!.name })}
+          {m.realign_goal({ name: needPlan[0]!.name })}
         </Button>
       {:else}
         <Button onclick={save} loading={busy}>{m.save_checkin()}</Button>

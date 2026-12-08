@@ -1835,7 +1835,16 @@
                       "type": "array",
                       "items": {
                         "type": "object",
-                        "required": ["month", "status", "origin", "savedAt", "version", "total"],
+                        "required": [
+                          "month",
+                          "status",
+                          "origin",
+                          "savedAt",
+                          "version",
+                          "total",
+                          "edited",
+                          "editing"
+                        ],
                         "properties": {
                           "month": {
                             "type": "string"
@@ -1881,6 +1890,12 @@
                             "maxLength": 64,
                             "description": "Decimal string",
                             "nullable": true
+                          },
+                          "edited": {
+                            "type": "boolean"
+                          },
+                          "editing": {
+                            "type": "boolean"
                           }
                         }
                       }
@@ -2085,6 +2100,7 @@
                     "origin",
                     "historyRates",
                     "historySources",
+                    "editing",
                     "availableMonths"
                   ],
                   "properties": {
@@ -2379,6 +2395,9 @@
                       "additionalProperties": {
                         "type": "string"
                       }
+                    },
+                    "editing": {
+                      "type": "boolean"
                     },
                     "availableMonths": {
                       "type": "array",
@@ -2714,6 +2733,244 @@
         }
       }
     },
+    "/api/v1/checkins/{month}/reopen": {
+      "post": {
+        "tags": ["checkins"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["version"],
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "in": "path",
+            "name": "month",
+            "required": true,
+            "description": "YYYY-MM"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["month", "status", "version"],
+                  "properties": {
+                    "month": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": ["draft"]
+                        },
+                        {
+                          "type": "string",
+                          "enum": ["saved"]
+                        }
+                      ]
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/checkins/{month}/cancel-edit": {
+      "post": {
+        "tags": ["checkins"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["version"],
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "in": "path",
+            "name": "month",
+            "required": true,
+            "description": "YYYY-MM"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["month", "status", "version"],
+                  "properties": {
+                    "month": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": ["draft"]
+                        },
+                        {
+                          "type": "string",
+                          "enum": ["saved"]
+                        }
+                      ]
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/checkins/{month}/review": {
       "post": {
         "tags": ["checkins"],
@@ -2832,6 +3089,7 @@
                           "amount",
                           "evaluation",
                           "previous",
+                          "planned",
                           "realign",
                           "lesson"
                         ],
@@ -2971,6 +3229,9 @@
                               }
                             },
                             "nullable": true
+                          },
+                          "planned": {
+                            "type": "boolean"
                           },
                           "realign": {
                             "type": "object",

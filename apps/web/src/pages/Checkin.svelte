@@ -14,6 +14,8 @@
   } from '@clovolio/core';
   import Button from '../lib/ui/Button.svelte';
   import Card from '../lib/ui/Card.svelte';
+  import Note from '../lib/ui/Note.svelte';
+  import PastMonths from '../lib/features/PastMonths.svelte';
   import Badge from '../lib/ui/Badge.svelte';
   import MoneyInput from '../lib/ui/MoneyInput.svelte';
   import EmptyState from '../lib/ui/EmptyState.svelte';
@@ -46,6 +48,48 @@
   type RateSource = 'provider' | 'history' | 'manual';
   let rateSrc = $state<Record<string, RateSource>>({});
   let picking = $state(false);
+  let editError = $state<string | null>(null);
+
+  /** Turn a saved month back into a draft to correct it, then open it. */
+  async function reopen(m2: string, version: number) {
+    editError = null;
+    try {
+      await unwrap(
+        api.POST('/api/v1/checkins/{month}/reopen', {
+          params: { path: { month: m2 } },
+          body: { version },
+        }),
+      );
+      if (m2 === month) await reload();
+      else navigate(`/checkin?month=${m2}`);
+    } catch (e) {
+      editError = errorText(e);
+    }
+  }
+  async function cancelEdit() {
+    if (!form?.checkin) return;
+    editError = null;
+    try {
+      await unwrap(
+        api.POST('/api/v1/checkins/{month}/cancel-edit', {
+          params: { path: { month } },
+          body: { version: form.checkin.version },
+        }),
+      );
+      await reload();
+      await app.refreshSummary();
+    } catch (e) {
+      editError = errorText(e);
+    }
+  }
+  // Values and rates come from the reloaded month, not from what was typed before.
+  async function reload() {
+    values = {};
+    rateIn = {};
+    rateSrc = {};
+    note = '';
+    await load();
+  }
   // Extras stay folded into one line each until needed.
   let showRates = $state(false);
   let showNote = $state(false);
@@ -289,8 +333,15 @@
       text={m.checkin_saved_text()}
     >
       <Button onclick={() => navigate('/')}>{m.back_to_goals()}</Button>
+      {#if form.checkin}
+        <Button variant="ghost" onclick={() => reopen(month, form!.checkin!.version)}>
+          {m.edit_this_month({ month: fmt.monthName(month) })}
+        </Button>
+      {/if}
       {#if form.availableMonths.length}{@render pastPicker()}{/if}
     </EmptyState>
+    <InlineError message={editError} />
+    <PastMonths current={month} onedit={reopen} />
   {:else}
     {@const isPast = form.origin === 'backfilled'}
     <div class="head">
@@ -310,6 +361,13 @@
       {/if}
     </div>
 
+    {#if form.editing}
+      <Note>
+        {m.editing_note({ month: fmt.month(month, true) })}
+        <button type="button" class="linkbtn" onclick={cancelEdit}>{m.cancel_edit()}</button>
+      </Note>
+      <InlineError message={editError} />
+    {/if}
     {#if form.platforms.filter((p) => p.status === 'open').length === 0}
       <EmptyState title={m.checkin_empty_title()} text={m.checkin_empty_text()}>
         <Button variant="ghost" href="/import">{m.import_link()}</Button>

@@ -70,6 +70,10 @@ export async function checkinRoutes(app: FastifyInstance): Promise<void> {
                 savedAt: NullableString,
                 version: Type.Integer(),
                 total: Type.Union([Decimal, Type.Null()]),
+                /** Corrected after it was first saved. */
+                edited: Type.Boolean(),
+                /** Reopened and not saved again yet. */
+                editing: Type.Boolean(),
               }),
             ),
             nextCursor: NullableString,
@@ -121,6 +125,8 @@ export async function checkinRoutes(app: FastifyInstance): Promise<void> {
             origin: Origin,
             historyRates: Amounts,
             historySources: Type.Record(Type.String(), Type.String()),
+            /** A saved month reopened for a correction (cancel restores the saved version). */
+            editing: Type.Boolean(),
             availableMonths: Type.Array(Type.String()),
           }),
         },
@@ -182,8 +188,26 @@ export async function checkinRoutes(app: FastifyInstance): Promise<void> {
       },
       preValidation: requireOwner,
     },
-    async (req) => svc.save(userOf(req).householdId, req.params.month, req.body),
+    async (req) => svc.save(userOf(req).householdId, req.params.month, req.body, userOf(req).id),
   );
+
+  for (const [path, action] of [
+    ['/checkins/:month/reopen', 'reopen'],
+    ['/checkins/:month/cancel-edit', 'cancelEdit'],
+  ] as const)
+    r.post(
+      path,
+      {
+        schema: {
+          tags: ['checkins'],
+          params: MonthParams,
+          body: Type.Object({ version: Version }),
+          response: { 200: Result, 404: ErrorBody, 409: ErrorBody },
+        },
+        preValidation: requireOwner,
+      },
+      async (req) => svc[action](userOf(req).householdId, req.params.month, req.body.version),
+    );
 
   r.post(
     '/checkins/:month/review',
@@ -222,6 +246,8 @@ export async function checkinRoutes(app: FastifyInstance): Promise<void> {
                   }),
                   Type.Null(),
                 ]),
+                /** Already has a realign plan for this month (no new plan needed). */
+                planned: Type.Boolean(),
                 realign: Type.Union([RealignT, Type.Null()]),
                 lesson: Type.Union([
                   Type.Object({ month: Type.String(), text: Type.String() }),

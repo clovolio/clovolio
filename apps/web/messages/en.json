@@ -637,5 +637,13 @@
   "settings_sec_security": "Security",
   "settings_sec_server": "Server",
   "members_title": "Members",
-  "invite_someone": "+ Invite someone"
+  "invite_someone": "+ Invite someone",
+  "edit_this_month": "Edit {month}",
+  "past_months_title": "Past months",
+  "past_months_help": "Fix a mistake in any saved month. Your goals are checked again when you save it.",
+  "badge_edited": "Edited",
+  "badge_imported": "Imported",
+  "badge_editing": "Being edited",
+  "editing_note": "You're editing {month}. Goals use the saved version until you save it again.",
+  "cancel_edit": "Cancel edit"
 }

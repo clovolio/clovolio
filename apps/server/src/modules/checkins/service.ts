@@ -59,8 +59,36 @@ function decimals(s: string): number {
   return s.includes('.') ? s.split('.')[1]!.length : 0;
 }
 
+/** While a saved month is being edited, its saved state is kept here so the edit can be cancelled. */
+interface EditBackup {
+  savedAt: string | null;
+  note: string | null;
+  values: { holding_id: string; amount: string }[];
+  rates: { unit: string; usd_per_unit: string; source: 'provider' | 'history' | 'manual' }[];
+  moves: { id: string; holding_id: string; source: string; amount: string }[];
+}
+
 export function checkinService(app: FastifyInstance) {
-  const { db, clock, config, prices } = app.clovolio;
+  const { db, clock, config, prices, audit } = app.clovolio;
+  const editKey = (householdId: string, month: string) => `checkin.edit.${householdId}.${month}`;
+  /** Goals that already have a realign plan for this month (a corrected month keeps them). */
+  async function plannedGoals(householdId: string, month: string): Promise<Set<string>> {
+    const rows = await db
+      .selectFrom('goal_plans')
+      .select('goal_id')
+      .where('household_id', '=', householdId)
+      .where('month', '=', month)
+      .execute();
+    return new Set(rows.map((x) => x.goal_id));
+  }
+  async function editBackup(householdId: string, month: string): Promise<EditBackup | null> {
+    const row = await db
+      .selectFrom('kv')
+      .select('value')
+      .where('key', '=', editKey(householdId, month))
+      .executeTakeFirst();
+    return row ? (JSON.parse(row.value) as EditBackup) : null;
+  }
   const platforms = platformService(app);
   const thisMonth = () => currentMonth(clock.now(), config.tz);
 
@@ -236,6 +264,20 @@ export function checkinService(app: FastifyInstance) {
       const hh = await findHousehold(db, householdId);
       const holdings = await listHoldings(db, householdId);
       const page = await repo.listCheckins(db, householdId, { cursor, limit });
+      const prefix = editKey(householdId, '');
+      const [editingRows, editedRows] = await Promise.all([
+        db.selectFrom('kv').select('key').where('key', 'like', `${prefix}%`).execute(),
+        db
+          .selectFrom('audit_log')
+          .select('meta')
+          .where('household_id', '=', householdId)
+          .where('action', '=', 'checkin.edited')
+          .execute(),
+      ]);
+      const editing = new Set(editingRows.map((x) => x.key.slice(prefix.length)));
+      const edited = new Set(
+        editedRows.map((x) => (JSON.parse(x.meta ?? '{}') as { month?: string }).month),
+      );
       return {
         items: page.items.map((s) => ({
           month: s.month,
@@ -244,6 +286,8 @@ export function checkinService(app: FastifyInstance) {
           savedAt: s.savedAt,
           version: s.version,
           total: safeTotal(holdings, s, hh.base_currency),
+          edited: edited.has(s.month),
+          editing: editing.has(s.month),
         })),
         nextCursor: page.nextCursor,
       };
@@ -301,6 +345,7 @@ export function checkinService(app: FastifyInstance) {
         historyRates: history.rates,
         historySources: history.sources,
         availableMonths,
+        editing: !!(await editBackup(householdId, month)),
       };
     },
 
@@ -380,6 +425,7 @@ export function checkinService(app: FastifyInstance) {
     /** Review step: totals, change, every goal's state, realign options and new holdings. */
     async review(householdId: string, month: string, version: number) {
       const e = await evaluateDraft(householdId, month, version);
+      const planned = await plannedGoals(householdId, month);
       return {
         month,
         origin: e.snap.origin,
@@ -397,6 +443,7 @@ export function checkinService(app: FastifyInstance) {
           amount: x.goal.amount,
           evaluation: x.evaluation,
           previous: x.previous,
+          planned: planned.has(x.goal.id),
           realign: x.realign,
           lesson: x.lesson,
         })),
@@ -416,8 +463,11 @@ export function checkinService(app: FastifyInstance) {
      * Freeze the month. Every broken floor needs a realign plan with a note;
      * moves record where new holdings' money came from. One transaction.
      */
-    async save(householdId: string, month: string, input: SaveInput) {
+    async save(householdId: string, month: string, input: SaveInput, userId: string | null = null) {
       const e = await evaluateDraft(householdId, month, input.version);
+      const editing = await editBackup(householdId, month);
+      // A corrected month keeps the realign plans made when it was first saved.
+      const planned = await plannedGoals(householdId, month);
       const newIds = new Set(e.newHoldings.map((h) => h.id));
       const moves = Object.entries(input.moves ?? {});
       for (const [holdingId] of moves)
@@ -438,7 +488,7 @@ export function checkinService(app: FastifyInstance) {
         throw badRequest('invalid_move', (err as Error).message);
       }
 
-      const broken = e.evaluated.filter((x) => x.evaluation.broken);
+      const broken = e.evaluated.filter((x) => x.evaluation.broken && !planned.has(x.goal.id));
       const plans = new Map((input.plans ?? []).map((p) => [p.goalId, p]));
       const missingPlans = broken.filter((x) => !plans.has(x.goal.id)).map((x) => x.goal.id);
       if (missingPlans.length)
@@ -594,6 +644,10 @@ export function checkinService(app: FastifyInstance) {
               .execute();
         }
       });
+      if (editing) {
+        await db.deleteFrom('kv').where('key', '=', editKey(householdId, month)).execute();
+        await audit({ householdId, userId, action: 'checkin.edited', meta: { month } });
+      }
       // Floor alerts for viewers, only for the newest month (not when backfilling history).
       if (broken.length) {
         const [latest] = await repo.latestSaved(db, householdId, 1);
@@ -607,6 +661,105 @@ export function checkinService(app: FastifyInstance) {
         }
       }
       return { month, status: 'saved' as const, version: input.version + 1 };
+    },
+
+    /** Turn a saved month back into a draft to correct it; the saved state is kept to cancel. */
+    async reopen(householdId: string, month: string, version: number) {
+      const c = await repo.findCheckin(db, householdId, month);
+      if (!c) throw notFound('Check-in');
+      if (c.status !== 'saved') throw conflict('not_saved', 'This month is not saved.');
+      if (c.version !== version) throw conflict();
+      const now = nowIso();
+      return db.transaction().execute(async (trx) => {
+        const backup: EditBackup = {
+          savedAt: c.saved_at,
+          note: c.note,
+          values: await trx
+            .selectFrom('checkin_values')
+            .select(['holding_id', 'amount'])
+            .where('checkin_id', '=', c.id)
+            .execute(),
+          rates: await trx
+            .selectFrom('checkin_rates')
+            .select(['unit', 'usd_per_unit', 'source'])
+            .where('checkin_id', '=', c.id)
+            .execute(),
+          moves: await trx
+            .selectFrom('checkin_moves')
+            .select(['id', 'holding_id', 'source', 'amount'])
+            .where('checkin_id', '=', c.id)
+            .execute(),
+        };
+        const r = await trx
+          .updateTable('checkins')
+          .set({ status: 'draft', updated_at: now, version: version + 1 })
+          .where('id', '=', c.id)
+          .where('version', '=', version)
+          .executeTakeFirst();
+        if (Number(r.numUpdatedRows) !== 1) throw conflict();
+        // Where new money came from is asked again in the review.
+        await trx.deleteFrom('checkin_moves').where('checkin_id', '=', c.id).execute();
+        await trx.deleteFrom('kv').where('key', '=', editKey(householdId, month)).execute();
+        await trx
+          .insertInto('kv')
+          .values({
+            key: editKey(householdId, month),
+            value: JSON.stringify(backup),
+            updated_at: now,
+          })
+          .execute();
+        return { month, status: 'draft' as const, version: version + 1 };
+      });
+    },
+
+    /** Drop the changes made since reopening and put the saved month back exactly as it was. */
+    async cancelEdit(householdId: string, month: string, version: number) {
+      const c = await repo.findCheckin(db, householdId, month);
+      if (!c) throw notFound('Check-in');
+      const backup = c.status === 'draft' ? await editBackup(householdId, month) : null;
+      if (!backup) throw conflict('not_editing', 'This month is not being edited.');
+      if (c.version !== version) throw conflict();
+      const now = nowIso();
+      return db.transaction().execute(async (trx) => {
+        const r = await trx
+          .updateTable('checkins')
+          .set({
+            status: 'saved',
+            saved_at: backup.savedAt,
+            note: backup.note,
+            updated_at: now,
+            version: version + 1,
+          })
+          .where('id', '=', c.id)
+          .where('version', '=', version)
+          .executeTakeFirst();
+        if (Number(r.numUpdatedRows) !== 1) throw conflict();
+        const common = {
+          checkin_id: c.id,
+          household_id: householdId,
+          created_at: now,
+          updated_at: now,
+        };
+        for (const t of ['checkin_values', 'checkin_rates', 'checkin_moves'] as const)
+          await trx.deleteFrom(t).where('checkin_id', '=', c.id).execute();
+        if (backup.values.length)
+          await trx
+            .insertInto('checkin_values')
+            .values(backup.values.map((v) => ({ ...common, ...v })))
+            .execute();
+        if (backup.rates.length)
+          await trx
+            .insertInto('checkin_rates')
+            .values(backup.rates.map((v) => ({ ...common, ...v })))
+            .execute();
+        if (backup.moves.length)
+          await trx
+            .insertInto('checkin_moves')
+            .values(backup.moves.map((v) => ({ ...common, ...v })))
+            .execute();
+        await trx.deleteFrom('kv').where('key', '=', editKey(householdId, month)).execute();
+        return { month, status: 'saved' as const, version: version + 1 };
+      });
     },
   };
 }

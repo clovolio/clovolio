@@ -637,5 +637,13 @@
   "settings_sec_security": "Keamanan",
   "settings_sec_server": "Server",
   "members_title": "Anggota",
-  "invite_someone": "+ Undang seseorang"
+  "invite_someone": "+ Undang seseorang",
+  "edit_this_month": "Ubah {month}",
+  "past_months_title": "Bulan sebelumnya",
+  "past_months_help": "Perbaiki kesalahan di bulan mana pun yang sudah disimpan. Tujuanmu dicek lagi saat kamu menyimpannya.",
+  "badge_edited": "Diubah",
+  "badge_imported": "Diimpor",
+  "badge_editing": "Sedang diubah",
+  "editing_note": "Kamu sedang mengubah {month}. Tujuan memakai versi tersimpan sampai kamu menyimpannya lagi.",
+  "cancel_edit": "Batalkan perubahan"
 }

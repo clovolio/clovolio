@@ -14,7 +14,9 @@
   if (!flow.review || flow.month !== month)
     navigate(`/checkin/review?month=${month}`, { replace: true });
 
-  const broken = $derived(flow.review?.goals.filter((g) => g.evaluation.broken) ?? []);
+  const broken = $derived(
+    flow.review?.goals.filter((g) => g.evaluation.broken && !g.planned) ?? [],
+  );
   let step = $state(0);
   let error = $state<string | null>(null);
   let noteError = $state(false);

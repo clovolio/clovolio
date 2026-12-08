@@ -17,6 +17,10 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
   each holding, a running total and the review button always in view; rates and the note fold into
   one line each. Live conversion, and the month's rates frozen against USD, so old months never
   change. Past months can be added ("backfilled") with that month's rates where available.
+- Correct a saved month: "Edit" on the saved check-in, in a Past months list and on each Timeline
+  month reopens it with its values and rates; review and save as usual (floors that already have a
+  plan for that month keep it), or cancel to put the saved version back. Corrected months are marked
+  "Edited".
 - Review after each check-in: a summary of the month (total, change, floors kept, targets reached),
   floors and targets with their progress and what changed since last month, and where the money for
   new holdings came from.

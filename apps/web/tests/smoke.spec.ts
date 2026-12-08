@@ -317,3 +317,33 @@ test('wrong password shows the shared login error', async ({ page }) => {
   await page.getByRole('button', { name: 'Log in' }).click();
   await expect(page.getByRole('alert')).toHaveText('Email or password is not right.');
 });
+
+test('correct a saved month: cancel an edit, then fix a value', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'writes data once');
+  await login(page);
+  // The month backfilled earlier (last month) broke the floor and has a realign plan.
+  const d = new Date();
+  const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1));
+  const label = `Edit ${last.toLocaleString('en', { month: 'long', timeZone: 'UTC' })} ${last.getUTCFullYear()}`;
+  await page.goto('/checkin');
+  await expect(page.getByRole('heading', { name: 'Past months' })).toBeVisible();
+  // Reopen, then cancel: the month is saved again, unchanged.
+  await page.getByRole('button', { name: label }).click();
+  await expect(page.getByText(/^You're editing /)).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel edit' }).click();
+  await expect(page.getByRole('heading', { name: /is saved/ })).toBeVisible();
+  // Reopen and correct a value. The floor is still broken, but its plan is kept, so it saves.
+  await page
+    .getByRole('button', { name: /^Edit [A-Z]/ })
+    .first()
+    .click();
+  await expect(page.getByText(/^You're editing /)).toBeVisible();
+  await page.getByLabel('Savings').fill('21,000,000');
+  await page.getByRole('button', { name: 'Review against goals' }).click();
+  await expect(page.getByRole('heading', { name: 'A floor broke this month' })).toBeVisible();
+  await page.getByRole('button', { name: 'Save check-in' }).click();
+  await expect(page.getByRole('heading', { name: /is saved/ })).toBeVisible();
+  // Each saved month on the timeline links to its check-in for corrections.
+  await page.goto('/timeline');
+  await expect(page.getByRole('link', { name: label }).first()).toBeVisible();
+});

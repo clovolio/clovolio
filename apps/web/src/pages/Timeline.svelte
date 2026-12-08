@@ -217,6 +217,13 @@
                   </span>
                 {/if}
                 <span class="num mtotal">{row.total ? fmt.money(row.total, base) : '—'}</span>
+                {#if app.isOwner && row.total}<a
+                    class="medit"
+                    href="/checkin?month={row.month}"
+                    aria-label={m.edit_this_month({ month: fmt.month(row.month, true) })}
+                  >
+                    {m.edit()}
+                  </a>{/if}
               </div>
               {#each row.events as e (e.id)}
                 <div class="item">
@@ -312,6 +319,16 @@
     margin-left: auto;
     font-weight: 800;
     font-size: 16px;
+  }
+  .medit {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
   }
   .chg {
     font-size: 12px;
