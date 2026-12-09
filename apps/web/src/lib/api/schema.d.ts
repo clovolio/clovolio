@@ -2389,8 +2389,8 @@ export interface paths {
                 pct: number;
               }[];
               /** @description Decimal string */
-              lifeEventsTotal: string;
-              lifeEventsCount: number;
+              illiquidTotal: string;
+              illiquidCount: number;
               rates: {
                 [key: string]: string;
               };
@@ -3117,11 +3117,6 @@ export interface paths {
                 id: string;
                 month: string;
                 name: string;
-                /** @enum {unknown} */
-                category: 'house' | 'vehicle' | 'pilgrimage' | 'education' | 'other';
-                /** @description Decimal string */
-                amount: string;
-                currency: string;
                 version: number;
               }[];
             };
@@ -3143,30 +3138,6 @@ export interface paths {
             /** @description YYYY-MM */
             month: string;
             name: string;
-            /** @enum {unknown} */
-            category: 'house' | 'vehicle' | 'pilgrimage' | 'education' | 'other';
-            amount: string;
-            /** @enum {unknown} */
-            currency:
-              | 'IDR'
-              | 'USD'
-              | 'SGD'
-              | 'EUR'
-              | 'JPY'
-              | 'MYR'
-              | 'AUD'
-              | 'SAR'
-              | 'GBP'
-              | 'CNY'
-              | 'USDT'
-              | 'USDC'
-              | 'BTC'
-              | 'ETH'
-              | 'SOL'
-              | 'PAXG'
-              | 'XAUT'
-              | 'GOLDG'
-              | 'XAU';
           };
         };
       };
@@ -3273,30 +3244,6 @@ export interface paths {
             /** @description YYYY-MM */
             month?: string;
             name?: string;
-            /** @enum {unknown} */
-            category?: 'house' | 'vehicle' | 'pilgrimage' | 'education' | 'other';
-            amount?: string;
-            /** @enum {unknown} */
-            currency?:
-              | 'IDR'
-              | 'USD'
-              | 'SGD'
-              | 'EUR'
-              | 'JPY'
-              | 'MYR'
-              | 'AUD'
-              | 'SAR'
-              | 'GBP'
-              | 'CNY'
-              | 'USDT'
-              | 'USDC'
-              | 'BTC'
-              | 'ETH'
-              | 'SOL'
-              | 'PAXG'
-              | 'XAUT'
-              | 'GOLDG'
-              | 'XAU';
           };
         };
       };
@@ -3362,6 +3309,413 @@ export interface paths {
     };
     trace?: never;
   };
+  '/api/v1/assets': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              baseCurrency: string;
+              month: string;
+              /** @description Decimal string */
+              totalBase: string;
+              items: {
+                id: string;
+                name: string;
+                /** @enum {unknown} */
+                kind: 'property' | 'vehicle' | 'business' | 'other';
+                currency: string;
+                /** @description Decimal string */
+                ratePct: string;
+                acquiredMonth: string;
+                soldMonth: string | null;
+                version: number;
+                /** @description Decimal string */
+                value: string | null;
+                /** @description Decimal string */
+                valueBase: string | null;
+                checkDue: boolean;
+                values: {
+                  month: string;
+                  /** @description Decimal string */
+                  value: string;
+                  /** @enum {unknown} */
+                  source: 'purchase' | 'check' | 'typed';
+                }[];
+              }[];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            name: string;
+            /** @enum {unknown} */
+            kind: 'property' | 'vehicle' | 'business' | 'other';
+            /** @enum {unknown} */
+            currency:
+              | 'IDR'
+              | 'USD'
+              | 'SGD'
+              | 'EUR'
+              | 'JPY'
+              | 'MYR'
+              | 'AUD'
+              | 'SAR'
+              | 'GBP'
+              | 'CNY'
+              | 'USDT'
+              | 'USDC'
+              | 'BTC'
+              | 'ETH'
+              | 'SOL'
+              | 'PAXG'
+              | 'XAUT'
+              | 'GOLDG'
+              | 'XAU';
+            /** @description Decimal string */
+            ratePct?: string;
+            /** @description YYYY-MM */
+            acquiredMonth: string;
+            value: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Default Response */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              id: string;
+            };
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: {
+                code: string;
+                message: string;
+                details?: unknown;
+              };
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/assets/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {boolean} */
+              ok: true;
+            };
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: {
+                code: string;
+                message: string;
+                details?: unknown;
+              };
+            };
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            version: number;
+            name?: string;
+            /** @enum {unknown} */
+            kind?: 'property' | 'vehicle' | 'business' | 'other';
+            /** @description Decimal string */
+            ratePct?: string;
+            /** @description YYYY-MM */
+            soldMonth?: string | null;
+          };
+        };
+      };
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {boolean} */
+              ok: true;
+            };
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: {
+                code: string;
+                message: string;
+                details?: unknown;
+              };
+            };
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: {
+                code: string;
+                message: string;
+                details?: unknown;
+              };
+            };
+          };
+        };
+        /** @description Default Response */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: {
+                code: string;
+                message: string;
+                details?: unknown;
+              };
+            };
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  '/api/v1/assets/{id}/values/{month}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+          /** @description YYYY-MM */
+          month: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            value: string;
+            /** @enum {unknown} */
+            source: 'check' | 'typed';
+          };
+        };
+      };
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {boolean} */
+              ok: true;
+            };
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: {
+                code: string;
+                message: string;
+                details?: unknown;
+              };
+            };
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: {
+                code: string;
+                message: string;
+                details?: unknown;
+              };
+            };
+          };
+        };
+      };
+    };
+    post?: never;
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+          /** @description YYYY-MM */
+          month: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {boolean} */
+              ok: true;
+            };
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: {
+                code: string;
+                message: string;
+                details?: unknown;
+              };
+            };
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: {
+                code: string;
+                message: string;
+                details?: unknown;
+              };
+            };
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/timeline': {
     parameters: {
       query?: never;
@@ -3391,14 +3745,11 @@ export interface paths {
                 /** @description Decimal string */
                 liquid: string | null;
                 /** @description Decimal string */
-                lifeCumulative: string;
+                illiquid: string;
                 events: {
                   id: string;
                   month: string;
                   name: string;
-                  category: string;
-                  /** @description Decimal string */
-                  amountBase: string;
                 }[];
                 lowered: {
                   month: string;
@@ -3411,10 +3762,8 @@ export interface paths {
               }[];
               /** @description Decimal string */
               max: string;
-              eventsBeforeFirst: number;
               /** @description Decimal string */
-              lifeTotal: string;
-              unconverted: string[];
+              illiquidLatest: string;
               masked: boolean;
             };
           };

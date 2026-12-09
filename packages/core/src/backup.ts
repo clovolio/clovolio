@@ -23,6 +23,8 @@ export const BACKUP_TABLES = [
   'goal_plans',
   'notes',
   'life_events',
+  'assets',
+  'asset_values',
   'buys',
   'display_currencies',
   'household_settings',
@@ -97,7 +99,18 @@ export const TABLE_FIELDS: Record<BackupTable, Record<string, Kind>> = {
     resolved_at: 'sn',
   },
   notes: { id: 's', goal_id: 'sn', month: 'm', kind: 's', text: 's' },
-  life_events: { id: 's', month: 'm', name: 's', category: 's', amount: 'd', currency: 's' },
+  life_events: { id: 's', month: 'm', name: 's' },
+  assets: {
+    id: 's',
+    name: 's',
+    kind: 's',
+    currency: 's',
+    rate_pct: 'd',
+    acquired_month: 'm',
+    sold_month: 'mn',
+    sort: 'i',
+  },
+  asset_values: { id: 's', asset_id: 's', month: 'm', value: 'd', source: 's' },
   buys: {
     id: 's',
     what: 's',
@@ -126,6 +139,8 @@ const UNIQUE: Record<BackupTable, (r: Row) => string> = {
   goal_plans: (r) => String(r.id),
   notes: (r) => String(r.id),
   life_events: (r) => String(r.id),
+  assets: (r) => String(r.id),
+  asset_values: (r) => `${String(r.asset_id)}|${String(r.month)}`,
   buys: (r) => String(r.id),
   display_currencies: (r) => String(r.code),
   household_settings: (r) => String(r.key),
@@ -143,6 +158,7 @@ const REFS: { table: BackupTable; field: string; to: BackupTable; nullable?: boo
   { table: 'goal_history', field: 'goal_id', to: 'goals' },
   { table: 'goal_plans', field: 'goal_id', to: 'goals' },
   { table: 'notes', field: 'goal_id', to: 'goals', nullable: true },
+  { table: 'asset_values', field: 'asset_id', to: 'assets' },
 ];
 
 export interface BackupError {
@@ -269,6 +285,8 @@ type Parent =
   | 'goal_plans'
   | 'notes'
   | 'life_events'
+  | 'assets'
+  | 'asset_values'
   | 'buys'
   | 'display_currencies'
   | 'household_settings'
@@ -283,6 +301,8 @@ export const PARENT_TABLES: readonly Parent[] = [
   'goal_plans',
   'notes',
   'life_events',
+  'assets',
+  'asset_values',
   'buys',
   'display_currencies',
   'household_settings',
@@ -329,6 +349,8 @@ export function planMerge(current: BackupData, incoming: BackupData): MergePlan 
     checkins: (r) => String(r.month),
     goals: (r) => lower(r.name),
     life_events: (r) => `${String(r.month)}|${lower(r.name)}`,
+    assets: (r) => lower(r.name),
+    asset_values: (r) => `${String(r.asset_id)}|${String(r.month)}`,
     import_profiles: (r) => lower(r.name),
   };
   const keyed: Partial<Record<Parent, string>> = {
@@ -340,6 +362,7 @@ export function planMerge(current: BackupData, incoming: BackupData): MergePlan 
     goal_history: [['goal_id', 'goals']],
     goal_plans: [['goal_id', 'goals']],
     notes: [['goal_id', 'goals']],
+    asset_values: [['asset_id', 'assets']],
   };
 
   for (const t of PARENT_TABLES) {

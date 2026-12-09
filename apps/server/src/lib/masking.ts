@@ -68,7 +68,7 @@ interface SummaryLike {
   total: string | null;
   change: { abs: string; pct: string | null } | null;
   allocation: { assetClass: string; value: string; pct: number }[];
-  lifeEventsTotal: string;
+  illiquidTotal: string;
   inCurrencies: { code: string; total: string | null; changeAbs: string | null }[];
 }
 
@@ -79,7 +79,7 @@ export function maskSummary<S extends SummaryLike>(s: S): S & { masked: boolean 
     total: null,
     change: s.change && { abs: s.change.pct ?? '0', pct: s.change.pct },
     allocation: s.allocation.map((a) => ({ ...a, value: String(a.pct) })),
-    lifeEventsTotal: '0',
+    illiquidTotal: '0',
     inCurrencies: s.inCurrencies.map((c) => ({ ...c, total: null, changeAbs: null })),
     masked: true,
   };
@@ -89,12 +89,11 @@ interface TimelineLike {
   baseCurrency: string;
   bars: {
     liquid: string | null;
-    lifeCumulative: string;
-    events: { amountBase: string }[];
+    illiquid: string;
     lowered: { from: string; to: string }[];
   }[];
   max: string;
-  lifeTotal: string;
+  illiquidLatest: string;
 }
 
 /** Bars as a percent of the largest month: the shape stays, the amounts go. */
@@ -106,12 +105,11 @@ export function maskTimeline<T extends TimelineLike>(t: T): T & { masked: boolea
     bars: t.bars.map((b) => ({
       ...b,
       liquid: percentOf(b.liquid, ref),
-      lifeCumulative: percentOf(b.lifeCumulative, ref),
-      events: b.events.map((e) => ({ ...e, amountBase: percentOf(e.amountBase, ref) })),
+      illiquid: percentOf(b.illiquid, ref),
       lowered: b.lowered.map((l) => ({ ...l, from: '100', to: percentOf(l.to, l.from) })),
     })),
     max: '100',
-    lifeTotal: percentOf(t.lifeTotal, ref),
+    illiquidLatest: percentOf(t.illiquidLatest, ref),
     masked: true,
   };
 }

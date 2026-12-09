@@ -26,8 +26,11 @@ describe('upgrades', () => {
     expect(await snapshotBeforeMigrate(db, url, '0.9.0', (m) => logs.push(m))).toBeNull();
     await migrateToLatest(db.db);
     // Pretend the newest migration has not run yet (an older install).
-    await sql`delete from kysely_migration where name = '0002_ai_summaries'`.execute(db.db);
-    await sql`drop table ai_summaries`.execute(db.db);
+    await sql`delete from kysely_migration where name = '0004_life_event_facts'`.execute(db.db);
+    for (const col of ['amount', 'currency', 'category'])
+      await sql
+        .raw(`alter table life_events add column ${col} text not null default ''`)
+        .execute(db.db);
     for (let i = 0; i < 4; i++) {
       const file = await snapshotBeforeMigrate(db, url, '0.9.0', (m) => logs.push(m));
       expect(file && existsSync(file)).toBe(true);

@@ -11,8 +11,6 @@ const Event = Type.Object({
   id: Type.String(),
   month: Type.String(),
   name: Type.String(),
-  category: Type.String(),
-  amountBase: Decimal,
 });
 const Lowered = Type.Object({
   month: Type.String(),
@@ -34,15 +32,15 @@ export async function timelineRoutes(app: FastifyInstance): Promise<void> {
               Type.Object({
                 month: Type.String(),
                 liquid: NullDecimal,
-                lifeCumulative: Decimal,
+                /** Illiquid assets that month, in the base currency. */
+                illiquid: Decimal,
                 events: Type.Array(Event),
                 lowered: Type.Array(Lowered),
               }),
             ),
             max: Decimal,
-            eventsBeforeFirst: Type.Integer(),
-            lifeTotal: Decimal,
-            unconverted: Type.Array(Type.String()),
+            /** Illiquid assets in the latest month. */
+            illiquidLatest: Decimal,
             /** Viewer with amounts hidden: values are percents of the largest month. */
             masked: Type.Boolean(),
           }),

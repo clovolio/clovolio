@@ -26,12 +26,14 @@ async function seed(a: Api) {
   });
   await a('PUT', '/checkins/2026-11/draft', { values: { [cash]: '20000000' }, rates: {} });
   await a('POST', '/checkins/2026-11/save', { version: 1 });
-  await a('POST', '/life-events', {
-    month: '2026-10',
-    name: 'Roof',
-    category: 'house',
-    amount: '5000000',
+  await a('POST', '/life-events', { month: '2026-10', name: 'Roof' });
+  await a('POST', '/assets', {
+    name: 'House',
+    kind: 'property',
     currency: 'IDR',
+    ratePct: '0',
+    acquiredMonth: '2026-10',
+    value: '900000000',
   });
   await a('PUT', '/display-currencies', { codes: ['USD'] });
   return { bank, cash };
@@ -145,7 +147,12 @@ describe('backup', () => {
         name: 'Cash floor',
         evaluation: { status: 'safe', current: '20000000' },
       });
-      expect((await api2('GET', '/timeline')).json().lifeTotal).toBe('5000000');
+      const tl = (await api2('GET', '/timeline')).json();
+      expect(tl.illiquidLatest).toBe('900000000');
+      expect((await api2('GET', '/life-events')).json().items).toMatchObject([{ name: 'Roof' }]);
+      expect((await api2('GET', '/assets')).json().items).toMatchObject([
+        { name: 'House', values: [{ month: '2026-10', value: '900000000', source: 'purchase' }] },
+      ]);
       expect((await api2('GET', '/settings')).json().displayCurrencies).toEqual(['USD']);
       // Merge on the second server: a new goal there, then the original file again changes nothing old.
       await api2('POST', '/goals', {

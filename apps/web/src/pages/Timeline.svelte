@@ -1,20 +1,18 @@
 <script lang="ts">
-  import { change, compareMonths, fiatUnits, isZero } from '@clovolio/core';
+  import { change, compareMonths } from '@clovolio/core';
   import Button from '../lib/ui/Button.svelte';
   import Card from '../lib/ui/Card.svelte';
   import EmptyState from '../lib/ui/EmptyState.svelte';
   import InlineError from '../lib/ui/InlineError.svelte';
-  import MoneyInput from '../lib/ui/MoneyInput.svelte';
   import PageError from '../lib/ui/PageError.svelte';
   import Skeleton from '../lib/ui/Skeleton.svelte';
   import TimelineChart from '../lib/features/TimelineChart.svelte';
   import HistoryStats from '../lib/features/HistoryStats.svelte';
   import AiSummary from '../lib/features/AiSummary.svelte';
   import { api, unwrap } from '../lib/api/client.ts';
-  import type { UnitCode } from '../lib/api/types.ts';
   import { Loader } from '../lib/loader.svelte.ts';
   import { app } from '../lib/stores/app.svelte.ts';
-  import { LIFE_CATEGORIES, categoryLabel, errorText } from '../lib/labels.ts';
+  import { errorText } from '../lib/labels.ts';
   import { fmt, m } from '../lib/i18n.ts';
   import { yearPage } from '../lib/timeline-view.ts';
   import { tick } from 'svelte';
@@ -27,10 +25,7 @@
     // Life events are owner-only; viewers see the ones on the timeline (masked by the server).
     const life = app.isOwner
       ? (await unwrap(api.GET('/api/v1/life-events'))).items
-      : tl.bars
-          .flatMap((b) => b.events)
-          .map((e) => ({ ...e, amount: e.amountBase, currency: tl.baseCurrency }))
-          .reverse();
+      : tl.bars.flatMap((b) => b.events).reverse();
     return { tl, life, notes: notes.items };
   });
 
@@ -41,13 +36,6 @@
   let name = $state('');
   let mon = $state(String(new Date().getMonth() + 1).padStart(2, '0'));
   let year = $state(String(new Date().getFullYear()));
-  let amount = $state('');
-  let currency = $state('');
-  // Amounts default to the base currency.
-  $effect(() => {
-    if (!currency) currency = base;
-  });
-  let category = $state<(typeof LIFE_CATEGORIES)[number]>('house');
   let msg = $state<string | null>(null);
   let error = $state<string | null>(null);
   let busy = $state(false);
@@ -145,32 +133,18 @@
     error = null;
     msg = null;
     const month = `${year}-${mon}`;
-    const amt = fmt.parse(amount);
     if (!name.trim()) return (error = m.err_required());
-    // An empty amount records a fact.
-    if (amount.trim() && (!amt || amt.startsWith('-'))) return (error = m.err_invalid_amount());
     if (compareMonths(month, now) > 0) return (error = m.err_future_month_event());
     busy = true;
     try {
       await unwrap(
         api.POST('/api/v1/life-events', {
-          body: {
-            month,
-            name,
-            category,
-            amount: amount.trim() ? amt! : '',
-            currency: (currency || base) as UnitCode,
-          },
+          body: { month, name },
         }),
       );
-      const firstMonth = data.data?.tl.bars[0]?.month;
-      msg =
-        firstMonth && compareMonths(month, firstMonth) < 0
-          ? m.life_added_before({ month: fmt.month(month, true) })
-          : m.life_added({ month: fmt.month(month, true) });
+      msg = m.life_added({ month: fmt.month(month, true) });
       listYear = year; // show the new event in the list
       name = '';
-      amount = '';
       await data.load();
       await app.refreshSummary();
     } catch (err) {
@@ -247,25 +221,6 @@
                 {#each years as y (y)}<option value={y}>{y}</option>{/each}
               </select>
             </div>
-            <div class="row">
-              <div class="grow2">
-                <label class="sr-only" for="ev-amount">{m.amount()}</label>
-                <MoneyInput
-                  id="ev-amount"
-                  describedby="ev-amount-help"
-                  currencyLabel={m.currency_label()}
-                  bind:value={amount}
-                  bind:currency
-                  currencies={[base, ...fiatUnits().filter((c) => c !== base)]}
-                  compact
-                />
-              </div>
-              <label class="sr-only" for="ev-cat">{m.life_category()}</label>
-              <select id="ev-cat" class="inp" bind:value={category}>
-                {#each LIFE_CATEGORIES as c (c)}<option value={c}>{categoryLabel(c)}</option>{/each}
-              </select>
-            </div>
-            <p class="help" id="ev-amount-help">{m.life_amount_help()}</p>
             <InlineError message={error} />
             {#if msg}<p class="help">{msg}</p>{/if}
             <div class="facts">
@@ -290,7 +245,6 @@
             <tr>
               <th scope="col"><span class="sr-only">#</span></th>
               <th scope="col">{m.events_col_event()}</th>
-              <th scope="col" class="r">{m.events_col_amount()}</th>
               <th scope="col" class="r">{m.events_col_total()}</th>
             </tr>
           </thead>
@@ -301,12 +255,6 @@
                 <td>
                   {e.name}
                   <span class="emonth">{fmt.month(e.month)}</span>
-                </td>
-                <td class="r num">
-                  {#if isZero(e.amount)}<span class="fact">{m.life_fact()}</span>{:else}{fmt.money(
-                      e.amount,
-                      e.currency,
-                    )}{/if}
                 </td>
                 <td class="r num">{e.total ? fmt.money(e.total, base) : '—'}</td>
               </tr>
@@ -370,11 +318,9 @@
               </div>
               {#each row.events as e (e.id)}
                 <div class="item">
-                  <span class="tag life">{categoryLabel(e.category)}</span>
+                  <span class="tag life">{m.life_tag()}</span>
                   <span class="itext">{e.name}</span>
-                  {#if !isZero(e.amount)}<span class="num iamt">
-                      {fmt.money(e.amount, e.currency)}
-                    </span>{/if}
+
                   {#if app.isOwner}<button
                       type="button"
                       class="x"
@@ -490,10 +436,6 @@
     background: var(--warn-bg);
     font-size: 12px;
     font-weight: 800;
-  }
-  .fact {
-    color: var(--text-2);
-    font-weight: 400;
   }
   ol > li:focus {
     outline: none;
@@ -615,9 +557,6 @@
     overflow-wrap: anywhere;
     color: var(--text-2);
   }
-  .iamt {
-    font-weight: 700;
-  }
   .x {
     border: 0;
     background: none;
@@ -653,10 +592,6 @@
   /* Flex sizes only inside the side-by-side rows (in the column form they would set heights). */
   .row .inp {
     flex: 1 1 100px;
-  }
-  .row .grow2 {
-    flex: 2 1 180px;
-    min-width: 0;
   }
   p {
     margin: 0;

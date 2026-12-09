@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
-   * Liquid net worth as a line, with a dashed line that adds back money put into life events, a
-   * peak line, and a numbered pin on each month with events (the same numbers as the events list).
+   * Liquid net worth as a line, with a dashed line that adds illiquid assets (house, car…) for
+   * total net worth, a peak line, and a numbered pin on each month with events (the same numbers as the events list).
    * Pins are buttons; the hidden table below carries every value for screen readers.
    * A readout above the chart shows one month (the latest by default); click, tap or drag across
    * the chart, or use the arrow keys on it (a slider), to pick another.
@@ -59,9 +59,9 @@
   }
   const liquid = $derived(path((b) => (b.liquid ? pct(b.liquid) : null)));
   const withLife = $derived(
-    isZero(data.lifeTotal)
+    data.bars.every((b) => isZero(b.illiquid))
       ? ''
-      : path((b) => (b.liquid ? pct(b.liquid) + pct(b.lifeCumulative) : null)),
+      : path((b) => (b.liquid ? pct(b.liquid) + pct(b.illiquid) : null)),
   );
   const stats = $derived(historyStats(data.bars.map((b) => ({ month: b.month, total: b.liquid }))));
   const peakY = $derived(stats ? y(pct(stats.peak.total)) : null);
@@ -73,7 +73,7 @@
       if (!pins.get(b.month) || !b.events.length) return;
       const left = x(i);
       const row = prev && left - prev.left < 26 ? prev.row + 1 : 0;
-      const p = b.liquid ? pct(b.liquid) + pct(b.lifeCumulative) : 0;
+      const p = b.liquid ? pct(b.liquid) + pct(b.illiquid) : 0;
       out.push([b.month, { left, top: y(p) - 32 - row * 26 }]);
       prev = { left, row };
     });
@@ -87,14 +87,14 @@
   const latest = $derived(data.bars.findLastIndex((b) => b.liquid));
   const sel = $derived(chosen !== null && chosen < n ? chosen : latest);
   const cur = $derived(sel >= 0 ? data.bars[sel]! : null);
-  const together = $derived(cur?.liquid ? add(cur.liquid, cur.lifeCumulative) : null);
+  const together = $derived(cur?.liquid ? add(cur.liquid, cur.illiquid) : null);
   const money = (v: string | null) => (v ? fmt.money(v, base) : '—');
   const valueText = $derived(
     cur
       ? m.chart_point({
           month: fmt.month(cur.month, true),
           liquid: money(cur.liquid),
-          life: money(cur.lifeCumulative),
+          life: money(cur.illiquid),
         })
       : '',
   );
@@ -148,7 +148,7 @@
     {#if withLife}
       <div>
         <span class="rl">{m.legend_life()}</span>
-        <strong class="num">{money(cur.lifeCumulative)}</strong>
+        <strong class="num">{money(cur.illiquid)}</strong>
       </div>
       <div>
         <span class="rl">{m.readout_together()}</span>
@@ -198,7 +198,7 @@
         {#if i === sel && withLife && b.liquid}<circle
             class="lifept"
             cx={x(i)}
-            cy={y(pct(b.liquid) + pct(b.lifeCumulative))}
+            cy={y(pct(b.liquid) + pct(b.illiquid))}
             r="4"
           />{/if}
         {#if b.lowered.length}<text class="low" x={x(i)} y={y(0) - 4} text-anchor="middle">
@@ -256,7 +256,7 @@
           <td>{fmt.month(b.month, true)}</td>
           <td>{b.liquid ? fmt.full(b.liquid, base) : '—'}</td>
           <td>
-            {fmt.full(b.lifeCumulative, base)}{#each b.events as e (e.id)}
+            {fmt.full(b.illiquid, base)}{#each b.events as e (e.id)}
               · {e.name}{/each}{#each b.lowered as l (l.goalName)}
               · {m.floor_lowered_marker({ goal: l.goalName })}{/each}
           </td>

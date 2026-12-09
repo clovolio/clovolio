@@ -97,11 +97,31 @@ function sample(): BackupData {
     id: 'l1',
     month: '2026-10',
     name: 'Roof',
-    category: 'house',
-    amount: '20000000',
-    currency: 'IDR',
     created_at: t('10-01'),
     updated_at: t('10-01'),
+    version: 1,
+  });
+  d.assets.push({
+    id: 'a1',
+    name: 'House',
+    kind: 'property',
+    currency: 'IDR',
+    rate_pct: '5',
+    acquired_month: '2025-04',
+    sold_month: null,
+    sort: 0,
+    created_at: t('04-01'),
+    updated_at: t('04-01'),
+    version: 1,
+  });
+  d.asset_values.push({
+    id: 'v1',
+    asset_id: 'a1',
+    month: '2025-04',
+    value: '1350000000',
+    source: 'purchase',
+    created_at: t('04-01'),
+    updated_at: t('04-01'),
     version: 1,
   });
   d.display_currencies.push({
@@ -205,9 +225,6 @@ describe('planMerge', () => {
       id: 'l2',
       month: '2026-07',
       name: 'Foundation',
-      category: 'house',
-      amount: '35000000',
-      currency: 'IDR',
       created_at: t('07-01'),
       updated_at: t('07-01'),
       version: 1,
@@ -227,6 +244,29 @@ describe('planMerge', () => {
     expect(p.insert.notes).toMatchObject([{ id: 'N', goal_id: 'g1' }]);
     expect(p.summary.life_events).toEqual({ incoming: 2, new: 1, updated: 0, kept: 1 });
     expect(p.summary.display_currencies).toEqual({ incoming: 1, new: 0, updated: 0, kept: 1 });
+  });
+  it('matches assets by name and their values by asset and month', () => {
+    const current = sample();
+    const incoming = sample();
+    incoming.assets[0] = {
+      ...incoming.assets[0]!,
+      id: 'A',
+      name: 'house ',
+      rate_pct: '-2',
+      updated_at: '2027-01-01T00:00:00.000Z',
+    };
+    incoming.asset_values[0] = { ...incoming.asset_values[0]!, id: 'V', asset_id: 'A' };
+    incoming.asset_values.push({
+      ...incoming.asset_values[0]!,
+      id: 'V2',
+      month: '2026-04',
+      value: '1400000000',
+      source: 'check',
+    });
+    const p = planMerge(current, incoming);
+    expect(p.update.assets).toMatchObject([{ id: 'a1', rate_pct: '-2' }]);
+    expect(p.summary.asset_values).toEqual({ incoming: 2, new: 1, updated: 0, kept: 1 });
+    expect(p.insert.asset_values).toMatchObject([{ id: 'V2', asset_id: 'a1', month: '2026-04' }]);
   });
 });
 

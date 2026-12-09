@@ -1,15 +1,13 @@
-/** Timeline bars: liquid net worth with cumulative life events on top. */
-import { type DecimalString, cmp, dec, sum, toDecimalString } from './money.ts';
+/** Timeline bars: liquid net worth with illiquid assets on top, and life events as pins. */
+import { type DecimalString, cmp, dec, toDecimalString } from './money.ts';
 import { change } from './totals.ts';
 import { type Month, compareMonths } from './months.ts';
 
+/** A life event: what happened and when (a pilgrimage, a new baby). It marks the month only. */
 export interface TimelineEvent {
   id: string;
   month: Month;
   name: string;
-  category: string;
-  /** Amount in the base currency. */
-  amountBase: DecimalString;
 }
 
 export interface LoweredFloor {
@@ -23,7 +21,8 @@ export interface TimelineBar {
   month: Month;
   /** null when the month's total could not be computed (a rate is missing). */
   liquid: DecimalString | null;
-  lifeCumulative: DecimalString;
+  /** Illiquid assets (house, car…) that month, in the base currency. */
+  illiquid: DecimalString;
   events: TimelineEvent[];
   lowered: LoweredFloor[];
 }
@@ -31,38 +30,26 @@ export interface TimelineBar {
 export function timeline(input: {
   months: readonly { month: Month; total: DecimalString | null }[];
   lifeEvents: readonly TimelineEvent[];
+  /** Illiquid asset value per month in the base currency; months not listed have none. */
+  illiquid: Readonly<Record<Month, DecimalString>>;
   loweredFloors: readonly LoweredFloor[];
-}): {
-  bars: TimelineBar[];
-  max: DecimalString;
-  eventsBeforeFirst: number;
-  lifeTotal: DecimalString;
-} {
+}): { bars: TimelineBar[]; max: DecimalString; illiquidLatest: DecimalString } {
   const months = [...input.months].sort((a, b) => compareMonths(a.month, b.month));
   const events = [...input.lifeEvents].sort((a, b) => compareMonths(a.month, b.month));
-  const first = months[0]?.month;
   let max = dec('0');
   const bars = months.map((m) => {
-    // Events before the first check-in count in every month.
-    const lifeCumulative = sum(
-      events.filter((e) => compareMonths(e.month, m.month) <= 0).map((e) => e.amountBase),
-    );
-    const height = dec(m.total ?? '0').plus(dec(lifeCumulative));
+    const illiquid = input.illiquid[m.month] ?? '0';
+    const height = dec(m.total ?? '0').plus(dec(illiquid));
     if (height.greaterThan(max)) max = height;
     return {
       month: m.month,
       liquid: m.total,
-      lifeCumulative,
+      illiquid,
       events: events.filter((e) => e.month === m.month),
       lowered: input.loweredFloors.filter((l) => l.month === m.month),
     };
   });
-  return {
-    bars,
-    max: toDecimalString(max),
-    eventsBeforeFirst: first ? events.filter((e) => compareMonths(e.month, first) < 0).length : 0,
-    lifeTotal: sum(events.map((e) => e.amountBase)),
-  };
+  return { bars, max: toDecimalString(max), illiquidLatest: bars.at(-1)?.illiquid ?? '0' };
 }
 
 export interface MonthTotal {

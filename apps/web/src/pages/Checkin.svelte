@@ -31,6 +31,7 @@
   import { navigate, router } from '../lib/router/router.svelte.ts';
   import { flow } from '../lib/stores/checkin-flow.svelte.ts';
   import SelectField from '../lib/ui/SelectField.svelte';
+  import IlliquidAssetsCard from '../lib/features/IlliquidAssetsCard.svelte';
   import { classLabel, errorText, sourceLabel } from '../lib/labels.ts';
   import { fmt, m } from '../lib/i18n.ts';
 
@@ -562,6 +563,8 @@
         </div>
         <a class="xlink cancel" href="/">{m.cancel()}</a>
       </form>
+      <!-- Outside the check-in form: these values save on their own. -->
+      <IlliquidAssetsCard checksOnly />
     {/if}
   {/if}
 </section>

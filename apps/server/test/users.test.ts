@@ -141,13 +141,7 @@ describe('viewers', () => {
       version: 1,
       plans: [{ goalId: goal, option: 'save', months: 2, note: 'Still short.' }],
     });
-    await api('POST', '/life-events', {
-      month: '2026-10',
-      name: 'Roof',
-      category: 'house',
-      amount: '5000000',
-      currency: 'IDR',
-    });
+    await api('POST', '/life-events', { month: '2026-10', name: 'Roof' });
     return { goal };
   }
 
@@ -220,7 +214,7 @@ describe('viewers', () => {
       masked: true,
       total: null,
       change: { abs: '100', pct: '100' },
-      lifeEventsTotal: '0',
+      illiquidTotal: '0',
     });
     expect(summary.allocation[0]).toMatchObject({ assetClass: 'cash', value: '100', pct: 100 });
     const timeline = (await viewer('GET', '/timeline')).json();

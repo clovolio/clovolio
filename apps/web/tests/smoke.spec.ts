@@ -161,18 +161,16 @@ Total			1	`,
   await page.getByRole('button', { name: '+ Add a life event' }).click();
   await page.getByLabel('Event name').fill('House roof');
   await page.getByLabel('Year').selectOption(String(now.getUTCFullYear() - 1));
-  await page.locator('#ev-amount').fill('20,000,000');
   await page.getByRole('button', { name: 'Add event' }).click();
-  await expect(page.getByText(/before your first check-in/)).toBeVisible();
+  await expect(page.getByText(/^Added to /)).toBeVisible();
   // The event shows in the month-by-month feed.
   await expect(page.getByRole('heading', { name: 'Month by month' })).toBeVisible();
   await expect(page.getByText('House roof', { exact: true })).toBeVisible();
-  // Without an amount the event is a fact; the events list numbers it and says so.
   // The form stays open after adding.
   await page.getByLabel('Event name').fill('Family trip');
   await page.getByRole('button', { name: 'Add event' }).click();
   await expect(page.getByRole('heading', { name: 'Events', exact: true })).toBeVisible();
-  await expect(page.getByRole('cell', { name: 'Fact' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: /Family trip/ })).toBeVisible();
   // The chart is a slider: keys pick a month for the readout.
   const chart = page.getByRole('slider', { name: 'Pick a month on the chart' });
   await chart.focus();

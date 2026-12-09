@@ -12,3 +12,4 @@ export * from './import.ts';
 export * from './buy.ts';
 export * from './backup.ts';
 export * from './mask.ts';
+export * from './assets.ts';

@@ -60,10 +60,16 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
   only digits and the decimal mark.
 - Display currencies and "Show totals in"; the base currency can change without touching history.
 - Timeline with headline figures (latest total, change against last month and a year ago, the
-  all-time peak and the distance from it), a line of liquid net worth with life events added back,
+  all-time peak and the distance from it), a line of liquid net worth with illiquid assets added
+  for total net worth,
   numbered event pins, markers for lowered floors, an events list with the total that month, then a
   month-by-month list with each month's total, change, life events, lowered floors and notes; life
-  events with month, year, category and an optional amount (without one, the event is a fact).
+  events are what happened and when (a name, a month and a year, past months included).
+- Illiquid assets on the Accounts page: a house, car, business share or anything else you own but
+  can't spend soon, with the month and value you bought it at and a yearly change (each kind
+  suggests one: property +5 %, vehicle -15 %). The value follows that rate month by month; once a
+  year the check-in asks whether it still holds, and a typed value restarts the line. Assets can be
+  marked sold. They are in backups, never count in goals, and show on the timeline and dashboard.
   A readout above the chart shows the chosen month (click, tap, drag or arrow keys); the
   month-by-month list shows one year per page with a summary of that year.
 - Spreadsheet import from .xlsx, .csv or pasted rows, in long or wide layouts, with a preview,

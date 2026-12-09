@@ -46,6 +46,9 @@ const ERRORS: Record<string, () => string> = {
   rate_limited: m.err_rate_limited,
   classes_required: m.err_classes_required,
   invalid_amount: m.err_invalid_amount,
+  invalid_rate: m.err_invalid_rate,
+  invalid_month: m.err_asset_month,
+  purchase_value: m.err_purchase_value,
   platform_closed: m.err_platform_closed,
   realign_required: m.err_realign_required,
   note_required: m.err_note_required,
@@ -102,19 +105,17 @@ export function rateSourceLabel(source: string): string {
   return source;
 }
 
-export const LIFE_CATEGORIES = ['house', 'vehicle', 'pilgrimage', 'education', 'other'] as const;
-export function categoryLabel(c: string): string {
+export function assetKindLabel(k: string): string {
   return (
     (
       {
-        house: m.cat_house,
-        vehicle: m.cat_vehicle,
-        pilgrimage: m.cat_pilgrimage,
-        education: m.cat_education,
-        other: m.cat_other,
+        property: m.asset_kind_property,
+        vehicle: m.asset_kind_vehicle,
+        business: m.asset_kind_business,
+        other: m.asset_kind_other,
       } as Record<string, () => string>
-    )[c]?.() ?? c
-  );
+    )[k] ?? m.asset_kind_other
+  )();
 }
 
 /** "Indonesian Rupiah" / "Rupiah Indonesia": the browser's own currency names, no strings to keep. */

@@ -12,7 +12,7 @@ import {
   snapshotTotals,
 } from '@clovolio/core';
 import { displayCurrencies } from '../settings/repo.ts';
-import { lifeTotals } from '../timeline/service.ts';
+import { illiquidTotals } from '../timeline/service.ts';
 import { Decimal } from '../../lib/schemas.ts';
 import { requireAuth, userOf } from '../../plugins/guards.ts';
 import { findHousehold } from '../auth/repo.ts';
@@ -45,8 +45,9 @@ export async function summaryRoutes(app: FastifyInstance): Promise<void> {
             allocation: Type.Array(
               Type.Object({ assetClass: Type.String(), value: Decimal, pct: Type.Integer() }),
             ),
-            lifeEventsTotal: Decimal,
-            lifeEventsCount: Type.Integer(),
+            /** Illiquid assets (house, car…) in the latest saved month, else this month. */
+            illiquidTotal: Decimal,
+            illiquidCount: Type.Integer(),
             rates: Type.Record(Type.String(), Decimal),
             inCurrencies: Type.Array(
               Type.Object({ code: Type.String(), total: NullDecimal, changeAbs: NullDecimal }),
@@ -70,8 +71,15 @@ export async function summaryRoutes(app: FastifyInstance): Promise<void> {
         monthsBeingEdited(db, hh),
       ]);
       const base = house.base_currency;
-      const life = await lifeTotals(db, app.clovolio.prices, hh, base);
       const now = currentMonth(clock.now(), config.tz);
+      const illiquid = await illiquidTotals(
+        db,
+        app.clovolio.prices,
+        hh,
+        base,
+        saved[0]?.month ?? now,
+        saved[0]?.rates,
+      );
       const placed = holdings.map((h) => ({
         id: h.id,
         platformId: h.platform_id,
@@ -113,8 +121,8 @@ export async function summaryRoutes(app: FastifyInstance): Promise<void> {
         total: cur?.total ?? null,
         change: chg,
         allocation: cur ? allocation(cur.byClass) : [],
-        lifeEventsTotal: life.total,
-        lifeEventsCount: life.count,
+        illiquidTotal: illiquid.total,
+        illiquidCount: illiquid.count,
         rates: saved[0]?.rates ?? {},
         inCurrencies: [base, ...display].map((code) => ({
           code,

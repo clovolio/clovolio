@@ -32,6 +32,7 @@ import { priceRoutes } from './modules/prices/routes.ts';
 import { noteRoutes } from './modules/notes/routes.ts';
 import { settingsRoutes } from './modules/settings/routes.ts';
 import { lifeEventRoutes } from './modules/life-events/routes.ts';
+import { assetRoutes } from './modules/assets/routes.ts';
 import { timelineRoutes } from './modules/timeline/routes.ts';
 import { importRoutes } from './modules/import/routes.ts';
 import { buyRoutes } from './modules/buys/routes.ts';
@@ -231,6 +232,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await noteRoutes(api);
       await settingsRoutes(api);
       await lifeEventRoutes(api);
+      await assetRoutes(api);
       await timelineRoutes(api);
       await importRoutes(api);
       await buyRoutes(api);

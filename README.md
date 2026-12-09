@@ -49,7 +49,9 @@ Clovolio is for you if you are...
 - ✅ Check before buying, with an optional 48-hour cooling-off
 - ✅ Platforms and holdings in any supported currency, stablecoin, coin or gold; allocation by class
 - ✅ Live prices (CoinGecko, ExchangeRate-API, ECB rates for past months) with manual overrides
-- ✅ Timeline with headline figures, the all-time peak, life events and facts on the chart
+- ✅ Timeline with headline figures, the all-time peak, life events, and illiquid assets on top for
+  total net worth
+- ✅ Illiquid assets (house, car, business share) whose value follows a yearly rate, with a yearly check
 - ✅ Spreadsheet import (.xlsx, .csv or pasted rows; long or wide layouts)
 - ✅ Household: viewers see goals, the timeline and totals, with amounts and notes only if you allow
 - ✅ Reminders by email and web push

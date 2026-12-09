@@ -27,6 +27,8 @@ const TABLES = [
   'goal_plans',
   'notes',
   'life_events',
+  'assets',
+  'asset_values',
   'buys',
   'display_currencies',
   'household_settings',

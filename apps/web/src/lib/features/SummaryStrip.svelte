@@ -61,15 +61,15 @@
       {/if}
     </div>
   </div>
-  {#if counts || s.lifeEventsCount > 0}
+  {#if counts || s.illiquidCount > 0}
     <p class="foot">
-      {counts}{#if counts && s.lifeEventsCount > 0}&nbsp;·{/if}
-      {#if s.lifeEventsCount > 0}<a href="/timeline">
+      {counts}{#if counts && s.illiquidCount > 0}&nbsp;·{/if}
+      {#if s.illiquidCount > 0}<a href="/timeline">
           {s.masked
-            ? m.life_events_count({ count: String(s.lifeEventsCount) })
-            : m.life_invested_line({
-                amount: fmt.money(s.lifeEventsTotal, s.baseCurrency),
-                count: String(s.lifeEventsCount),
+            ? m.illiquid_count({ count: String(s.illiquidCount) })
+            : m.illiquid_line({
+                amount: fmt.money(s.illiquidTotal, s.baseCurrency),
+                count: String(s.illiquidCount),
               })}
         </a>{/if}
     </p>

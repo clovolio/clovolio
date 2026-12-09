@@ -160,9 +160,25 @@ export interface LifeEventsTable extends Domain {
   id: string;
   month: string;
   name: string;
-  category: string;
-  amount: string;
+}
+
+export interface AssetsTable extends Domain {
+  id: string;
+  name: string;
+  kind: string;
   currency: string;
+  rate_pct: string;
+  acquired_month: string;
+  sold_month: string | null;
+  sort: Generated<number>;
+}
+
+export interface AssetValuesTable extends Domain {
+  id: string;
+  asset_id: string;
+  month: string;
+  value: string;
+  source: 'purchase' | 'check' | 'typed';
 }
 
 export interface BuysTable extends Domain {
@@ -246,6 +262,8 @@ export interface Database {
   goal_plans: GoalPlansTable;
   notes: NotesTable;
   life_events: LifeEventsTable;
+  assets: AssetsTable;
+  asset_values: AssetValuesTable;
   buys: BuysTable;
   display_currencies: DisplayCurrenciesTable;
   household_settings: HouseholdSettingsTable;

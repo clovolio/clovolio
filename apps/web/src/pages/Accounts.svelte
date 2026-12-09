@@ -10,6 +10,7 @@
   import AllocationBars from '../lib/features/AllocationBars.svelte';
   import AddHoldingForm from '../lib/features/AddHoldingForm.svelte';
   import AddPlatformForm from '../lib/features/AddPlatformForm.svelte';
+  import IlliquidAssetsCard from '../lib/features/IlliquidAssetsCard.svelte';
   import { api, unwrap } from '../lib/api/client.ts';
   import type { Holding, Platform } from '../lib/api/types.ts';
   import { Loader } from '../lib/loader.svelte.ts';
@@ -216,6 +217,7 @@
         {/if}
         <a class="implink" href="/import">{m.import_link()}</a>
       </div>
+      <IlliquidAssetsCard />
     {/if}
   {/if}
 </section>

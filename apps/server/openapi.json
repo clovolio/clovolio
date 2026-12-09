@@ -4303,8 +4303,8 @@
                     "total",
                     "change",
                     "allocation",
-                    "lifeEventsTotal",
-                    "lifeEventsCount",
+                    "illiquidTotal",
+                    "illiquidCount",
                     "rates",
                     "inCurrencies",
                     "masked"
@@ -4379,13 +4379,13 @@
                         }
                       }
                     },
-                    "lifeEventsTotal": {
+                    "illiquidTotal": {
                       "type": "string",
                       "pattern": "^-?\\d+(\\.\\d+)?$",
                       "maxLength": 64,
                       "description": "Decimal string"
                     },
-                    "lifeEventsCount": {
+                    "illiquidCount": {
                       "type": "integer"
                     },
                     "rates": {
@@ -5328,15 +5328,7 @@
                       "type": "array",
                       "items": {
                         "type": "object",
-                        "required": [
-                          "id",
-                          "month",
-                          "name",
-                          "category",
-                          "amount",
-                          "currency",
-                          "version"
-                        ],
+                        "required": ["id", "month", "name", "version"],
                         "properties": {
                           "id": {
                             "type": "string"
@@ -5345,18 +5337,6 @@
                             "type": "string"
                           },
                           "name": {
-                            "type": "string"
-                          },
-                          "category": {
-                            "enum": ["house", "vehicle", "pilgrimage", "education", "other"]
-                          },
-                          "amount": {
-                            "type": "string",
-                            "pattern": "^-?\\d+(\\.\\d+)?$",
-                            "maxLength": 64,
-                            "description": "Decimal string"
-                          },
-                          "currency": {
                             "type": "string"
                           },
                           "version": {
@@ -5380,7 +5360,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["month", "name", "category", "amount", "currency"],
+                "required": ["month", "name"],
                 "properties": {
                   "month": {
                     "type": "string",
@@ -5391,36 +5371,6 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 120
-                  },
-                  "category": {
-                    "enum": ["house", "vehicle", "pilgrimage", "education", "other"]
-                  },
-                  "amount": {
-                    "type": "string",
-                    "maxLength": 64
-                  },
-                  "currency": {
-                    "enum": [
-                      "IDR",
-                      "USD",
-                      "SGD",
-                      "EUR",
-                      "JPY",
-                      "MYR",
-                      "AUD",
-                      "SAR",
-                      "GBP",
-                      "CNY",
-                      "USDT",
-                      "USDC",
-                      "BTC",
-                      "ETH",
-                      "SOL",
-                      "PAXG",
-                      "XAUT",
-                      "GOLDG",
-                      "XAU"
-                    ]
                   }
                 }
               }
@@ -5497,36 +5447,6 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 120
-                  },
-                  "category": {
-                    "enum": ["house", "vehicle", "pilgrimage", "education", "other"]
-                  },
-                  "amount": {
-                    "type": "string",
-                    "maxLength": 64
-                  },
-                  "currency": {
-                    "enum": [
-                      "IDR",
-                      "USD",
-                      "SGD",
-                      "EUR",
-                      "JPY",
-                      "MYR",
-                      "AUD",
-                      "SAR",
-                      "GBP",
-                      "CNY",
-                      "USDT",
-                      "USDC",
-                      "BTC",
-                      "ETH",
-                      "SOL",
-                      "PAXG",
-                      "XAUT",
-                      "GOLDG",
-                      "XAU"
-                    ]
                   }
                 }
               }
@@ -5704,6 +5624,655 @@
         }
       }
     },
+    "/api/v1/assets": {
+      "get": {
+        "tags": ["assets"],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["baseCurrency", "month", "totalBase", "items"],
+                  "properties": {
+                    "baseCurrency": {
+                      "type": "string"
+                    },
+                    "month": {
+                      "type": "string"
+                    },
+                    "totalBase": {
+                      "type": "string",
+                      "pattern": "^-?\\d+(\\.\\d+)?$",
+                      "maxLength": 64,
+                      "description": "Decimal string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "name",
+                          "kind",
+                          "currency",
+                          "ratePct",
+                          "acquiredMonth",
+                          "soldMonth",
+                          "version",
+                          "value",
+                          "valueBase",
+                          "checkDue",
+                          "values"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "enum": ["property", "vehicle", "business", "other"]
+                          },
+                          "currency": {
+                            "type": "string"
+                          },
+                          "ratePct": {
+                            "type": "string",
+                            "pattern": "^-?\\d+(\\.\\d+)?$",
+                            "maxLength": 64,
+                            "description": "Decimal string"
+                          },
+                          "acquiredMonth": {
+                            "type": "string"
+                          },
+                          "soldMonth": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "value": {
+                            "type": "string",
+                            "pattern": "^-?\\d+(\\.\\d+)?$",
+                            "maxLength": 64,
+                            "description": "Decimal string",
+                            "nullable": true
+                          },
+                          "valueBase": {
+                            "type": "string",
+                            "pattern": "^-?\\d+(\\.\\d+)?$",
+                            "maxLength": 64,
+                            "description": "Decimal string",
+                            "nullable": true
+                          },
+                          "checkDue": {
+                            "type": "boolean"
+                          },
+                          "values": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": ["month", "value", "source"],
+                              "properties": {
+                                "month": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "pattern": "^-?\\d+(\\.\\d+)?$",
+                                  "maxLength": 64,
+                                  "description": "Decimal string"
+                                },
+                                "source": {
+                                  "enum": ["purchase", "check", "typed"]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["assets"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "kind", "currency", "acquiredMonth", "value"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "kind": {
+                    "enum": ["property", "vehicle", "business", "other"]
+                  },
+                  "currency": {
+                    "enum": [
+                      "IDR",
+                      "USD",
+                      "SGD",
+                      "EUR",
+                      "JPY",
+                      "MYR",
+                      "AUD",
+                      "SAR",
+                      "GBP",
+                      "CNY",
+                      "USDT",
+                      "USDC",
+                      "BTC",
+                      "ETH",
+                      "SOL",
+                      "PAXG",
+                      "XAUT",
+                      "GOLDG",
+                      "XAU"
+                    ]
+                  },
+                  "ratePct": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d+)?$",
+                    "maxLength": 64,
+                    "description": "Decimal string"
+                  },
+                  "acquiredMonth": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                    "description": "YYYY-MM"
+                  },
+                  "value": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d+)?$",
+                    "maxLength": 64
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["id"],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assets/{id}": {
+      "patch": {
+        "tags": ["assets"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["version"],
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "kind": {
+                    "enum": ["property", "vehicle", "business", "other"]
+                  },
+                  "ratePct": {
+                    "type": "string",
+                    "pattern": "^-?\\d+(\\.\\d+)?$",
+                    "maxLength": 64,
+                    "description": "Decimal string"
+                  },
+                  "soldMonth": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                    "description": "YYYY-MM",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ok"],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [true]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["assets"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ok"],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [true]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assets/{id}/values/{month}": {
+      "put": {
+        "tags": ["assets"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["value", "source"],
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d+)?$",
+                    "maxLength": 64
+                  },
+                  "source": {
+                    "enum": ["check", "typed"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "in": "path",
+            "name": "month",
+            "required": true,
+            "description": "YYYY-MM"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ok"],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [true]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["assets"],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "in": "path",
+            "name": "month",
+            "required": true,
+            "description": "YYYY-MM"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ok"],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [true]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/timeline": {
       "get": {
         "tags": ["timeline"],
@@ -5714,15 +6283,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "baseCurrency",
-                    "bars",
-                    "max",
-                    "eventsBeforeFirst",
-                    "lifeTotal",
-                    "unconverted",
-                    "masked"
-                  ],
+                  "required": ["baseCurrency", "bars", "max", "illiquidLatest", "masked"],
                   "properties": {
                     "baseCurrency": {
                       "type": "string"
@@ -5731,7 +6292,7 @@
                       "type": "array",
                       "items": {
                         "type": "object",
-                        "required": ["month", "liquid", "lifeCumulative", "events", "lowered"],
+                        "required": ["month", "liquid", "illiquid", "events", "lowered"],
                         "properties": {
                           "month": {
                             "type": "string"
@@ -5743,7 +6304,7 @@
                             "description": "Decimal string",
                             "nullable": true
                           },
-                          "lifeCumulative": {
+                          "illiquid": {
                             "type": "string",
                             "pattern": "^-?\\d+(\\.\\d+)?$",
                             "maxLength": 64,
@@ -5753,7 +6314,7 @@
                             "type": "array",
                             "items": {
                               "type": "object",
-                              "required": ["id", "month", "name", "category", "amountBase"],
+                              "required": ["id", "month", "name"],
                               "properties": {
                                 "id": {
                                   "type": "string"
@@ -5763,15 +6324,6 @@
                                 },
                                 "name": {
                                   "type": "string"
-                                },
-                                "category": {
-                                  "type": "string"
-                                },
-                                "amountBase": {
-                                  "type": "string",
-                                  "pattern": "^-?\\d+(\\.\\d+)?$",
-                                  "maxLength": 64,
-                                  "description": "Decimal string"
                                 }
                               }
                             }
@@ -5812,20 +6364,11 @@
                       "maxLength": 64,
                       "description": "Decimal string"
                     },
-                    "eventsBeforeFirst": {
-                      "type": "integer"
-                    },
-                    "lifeTotal": {
+                    "illiquidLatest": {
                       "type": "string",
                       "pattern": "^-?\\d+(\\.\\d+)?$",
                       "maxLength": 64,
                       "description": "Decimal string"
-                    },
-                    "unconverted": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
                     },
                     "masked": {
                       "type": "boolean"

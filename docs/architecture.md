@@ -50,7 +50,8 @@ browser ──► Fastify: security (helmet CSP, rate limit, CSRF header) ─►
   (ADR-0004).
 - Main tables: `households`, `users`, `sessions`, `invites`, `recovery_codes`, `platforms`,
   `holdings`, `checkins` (+ `checkin_values`, `checkin_rates`, `checkin_moves`), `goals`
-  (+ `goal_classes`, `goal_history`, `goal_plans`), `notes`, `life_events`, `buys`,
+  (+ `goal_classes`, `goal_history`, `goal_plans`), `notes`, `life_events`, `assets`
+  (+ `asset_values`), `buys`,
   `display_currencies`, `household_settings`, `import_profiles`, `price_cache`,
   `push_subscriptions`, `ai_summaries`, `audit_log`, `kv`.
 - Migrations are portable (TEXT and INTEGER only), run on start, and are never edited after a
@@ -73,8 +74,11 @@ browser ──► Fastify: security (helmet CSP, rate limit, CSRF header) ─►
   that becomes a lesson) → save, which freezes the month.
 - **Buy check:** what a buy does to the floors that count the paying class, against the latest
   check-in; optional 48-hour cooling-off.
-- **Timeline:** headline figures (change, peak), liquid net worth per saved month with cumulative
-  life events on top, and numbered event pins; a life event without an amount is a plain fact.
+- **Timeline:** headline figures (change, peak), liquid net worth per saved month with illiquid
+  assets on top (total net worth), and numbered life-event pins; a life event is a name and a month.
+- **Illiquid assets:** a house, car or business share with recorded values (purchase, yearly checks,
+  typed values) and a yearly rate; between records the value follows the rate month by month (core
+  `assetValueAt`). A check is due when the latest value is a year old. Goals never count them.
 - **Import:** a sheet (long or wide layout) is parsed in core, previewed, then committed as
   "imported" months.
 - **Backup:** one JSON file with every table, AES-256-GCM encrypted by default with an Argon2id
@@ -86,7 +90,8 @@ browser ──► Fastify: security (helmet CSP, rate limit, CSRF header) ─►
 - Owners can do everything; viewers read goals, goal history, timeline and totals.
 - When the owner hides amounts, the server sends percentages of a reference instead of amounts
   (`masked: true`); notes and lessons are sent only when shared. Nothing hidden reaches the browser.
-- Platforms, check-ins, buys, life events, users, backups and AI summaries are owner-only.
+- Platforms, check-ins, buys, life events, illiquid assets, users, backups and AI summaries are
+  owner-only.
 
 ## Security
 

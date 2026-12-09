@@ -27,18 +27,32 @@ Mappings can be saved for next time.
 
 **Timeline** opens with the latest total, the change against last month and a year ago, the
 all-time peak and how far you are from it. The chart draws liquid net worth month by month, and a
-dashed line adds back money you put into **life events** (a house canopy, a car, a pilgrimage,
-school fees), so a dip that paid for something important reads as what it was. Markers show months
-where a floor was lowered.
+dashed line adds your **illiquid assets** (a house, a car, a business share) for total net worth,
+so a dip that paid for something you still own reads as what it was. Markers show months where a
+floor was lowered.
 
 Each month with life events gets a numbered pin; the **Events** list uses the same numbers and shows
 the total that month. Select a pin to jump to that month. Above the chart, a readout shows one month's liquid net
-worth and money put into life; click, tap or drag across the chart, or use the arrow keys on it, to
+worth, illiquid assets and total net worth; click, tap or drag across the chart, or use the arrow keys on it, to
 pick another month. **Month by month** shows one year at a time with a short summary of that year;
 use the year buttons, or the links at the bottom, to change years.
 
-Life events can be in the past, with a month, year, category and amount. Leave the amount empty to
-record a fact, such as a trip or a new baby: it marks the month without counting any money.
+Life events mark the months that explain a change: a pilgrimage, school fees, a trip, a new baby.
+An event is what happened and when: a name, a month and a year, past months included. Money you
+spent is already in your liquid net worth, and what you own (a house, a car) is an illiquid asset.
+
+## Illiquid assets
+
+**Accounts** lists your illiquid assets: things you own but can't spend soon, such as a house (land
+and building together), a car or a share in a business. Add one with the month you bought it (or a
+month you know its value), that value and a yearly change: below zero loses value (a car, -15 %),
+above zero gains (property, 5 %). Each kind suggests a rate; you can set any rate.
+
+Between recorded values, an asset's value changes month by month at its yearly rate. Once a year,
+the check-in and Accounts ask whether it is still worth about the same: keep it, or type what it is
+worth now (an appraisal, the tax value, an offer); the line restarts from there. Mark an asset sold
+in the month you sold it; the money then shows up in your liquid accounts. Goals never count
+illiquid assets.
 
 ## Notes and lessons
 

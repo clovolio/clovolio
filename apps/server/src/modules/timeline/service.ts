@@ -1,26 +1,17 @@
-/** Timeline and life-event totals, computed in core from saved check-ins. */
+/** Timeline (liquid, illiquid assets, life events) and illiquid totals, computed in core. */
 import type { Kysely } from 'kysely';
-import {
-  type AssetClass,
-  MissingRateError,
-  cmp,
-  convert,
-  isZero,
-  mergeRates,
-  snapshotTotals,
-  sum,
-  timeline,
-} from '@clovolio/core';
+import { type AssetClass, MissingRateError, cmp, snapshotTotals, timeline } from '@clovolio/core';
 import type { Database } from '@clovolio/db';
 import { findHousehold } from '../auth/repo.ts';
 import { listHoldings } from '../platforms/repo.ts';
-import { getSnapshot, savedSnapshots } from '../checkins/repo.ts';
+import { savedSnapshots } from '../checkins/repo.ts';
+import { illiquidByMonth, loadAssets, valueAt } from '../assets/service.ts';
 import type { PriceService } from '../prices/service.ts';
 
 type Db = Kysely<Database>;
 
 export async function buildTimeline(db: Db, prices: PriceService, householdId: string) {
-  const [hh, holdings, saved, events, history, cache] = await Promise.all([
+  const [hh, holdings, saved, events, history, cache, assets] = await Promise.all([
     findHousehold(db, householdId),
     listHoldings(db, householdId),
     savedSnapshots(db, householdId),
@@ -39,6 +30,7 @@ export async function buildTimeline(db: Db, prices: PriceService, householdId: s
       .where('goal_history.field', '=', 'amount')
       .execute(),
     prices.cachedRates(),
+    loadAssets(db, householdId),
   ]);
   const base = hh.base_currency;
   const placed = holdings.map((h) => ({
@@ -58,58 +50,37 @@ export async function buildTimeline(db: Db, prices: PriceService, householdId: s
     }
     months.push({ month: s.month, total });
   }
-  // Life events convert with their own month's frozen rates when that month was saved, else the cache.
-  const lifeEvents = [];
-  const unconverted: string[] = [];
-  for (const e of events) {
-    try {
-      lifeEvents.push({
-        id: e.id,
-        month: e.month,
-        name: e.name,
-        category: e.category,
-        amountBase: convert(
-          e.amount,
-          e.currency,
-          base,
-          mergeRates(cache, snaps.get(e.month)?.rates),
-        ),
-      });
-    } catch (err) {
-      if (!(err instanceof MissingRateError)) throw err;
-      unconverted.push(e.id);
-    }
-  }
+  const illiquid = illiquidByMonth(
+    assets,
+    months.map((m) => m.month),
+    base,
+    (m) => snaps.get(m)?.rates,
+    cache,
+  );
+  const lifeEvents = events.map((e) => ({ id: e.id, month: e.month, name: e.name }));
   // Lowered floors show as markers.
   const loweredFloors = history
     .filter(
       (h) => h.kind === 'floor' && h.old_value && h.new_value && cmp(h.new_value, h.old_value) < 0,
     )
     .map((h) => ({ month: h.month, goalName: h.name, from: h.old_value!, to: h.new_value! }));
-  return { baseCurrency: base, ...timeline({ months, lifeEvents, loweredFloors }), unconverted };
+  return {
+    baseCurrency: base,
+    ...timeline({ months, lifeEvents, illiquid, loweredFloors }),
+  };
 }
 
-/** Total and count of life events in the base currency (for the summary strip). */
-export async function lifeTotals(db: Db, prices: PriceService, householdId: string, base: string) {
-  const [events, cache] = await Promise.all([
-    db
-      .selectFrom('life_events')
-      .select(['month', 'amount', 'currency'])
-      .where('household_id', '=', householdId)
-      .execute(),
-    prices.cachedRates(),
-  ]);
-  const parts: string[] = [];
-  const monthRates = new Map<string, Record<string, string>>();
-  for (const e of events) {
-    if (e.currency !== base && !monthRates.has(e.month))
-      monthRates.set(e.month, (await getSnapshot(db, householdId, e.month))?.rates ?? {});
-    try {
-      parts.push(convert(e.amount, e.currency, base, mergeRates(cache, monthRates.get(e.month))));
-    } catch (err) {
-      if (!(err instanceof MissingRateError)) throw err;
-    }
-  }
-  // Facts (amount 0) mark a month but are not money put into life.
-  return { total: sum(parts), count: events.filter((e) => !isZero(e.amount)).length };
+/** Illiquid assets held in a month, in the base currency, and how many (for the summary strip). */
+export async function illiquidTotals(
+  db: Db,
+  prices: PriceService,
+  householdId: string,
+  base: string,
+  month: string,
+  monthRates: Record<string, string> | undefined,
+) {
+  const [assets, cache] = await Promise.all([loadAssets(db, householdId), prices.cachedRates()]);
+  const held = assets.filter((a) => valueAt(a, month) !== null);
+  const total = illiquidByMonth(held, [month], base, () => monthRates, cache)[month] ?? '0';
+  return { total, count: held.length };
 }
