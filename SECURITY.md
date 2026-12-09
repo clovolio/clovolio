@@ -2,9 +2,9 @@
 
 ## Reporting a vulnerability
 
-Please report vulnerabilities privately by email to **security@clovolio.example** (placeholder
-until the project's domain is set up) or through GitHub's private vulnerability reporting.
-Do not open a public issue.
+Please report vulnerabilities privately through GitHub's private vulnerability reporting:
+[report a vulnerability](https://github.com/clovolio/clovolio/security/advisories/new) (the repository's **Security** tab → **Report a vulnerability**).
+Only the maintainers see the report. Do not open a public issue.
 
 We aim to acknowledge reports within 3 working days and to ship a fix or mitigation for
 confirmed issues within 30 days, sooner for critical ones.
