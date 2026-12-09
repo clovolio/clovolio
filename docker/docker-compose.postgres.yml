@@ -1,11 +1,9 @@
 # Clovolio with Postgres. Set POSTGRES_PASSWORD and SESSION_SECRET in .env.
 #   docker compose -f docker/docker-compose.postgres.yml up -d
+# Uses the published image; :1 follows the latest 1.x release (pin :1.0.0 for an exact version).
 services:
   clovolio:
-    image: clovolio:local
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile
+    image: ghcr.io/clovolio/clovolio:1
     env_file:
       - path: ../.env
         required: false

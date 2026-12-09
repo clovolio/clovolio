@@ -11,7 +11,7 @@ and easy to upgrade. It assumes a Linux host with Docker and Docker Compose v2.2
 ## 1. Install
 
 ```sh
-git clone <your copy of the repository> clovolio && cd clovolio
+git clone https://github.com/clovolio/clovolio.git && cd clovolio
 cp .env.example .env
 openssl rand -hex 32        # paste the result as SESSION_SECRET in .env
 docker compose -f docker/docker-compose.yml up -d
@@ -148,8 +148,9 @@ For Postgres you can also use `pg_dump` for whole-database backups.
 ## 7. Upgrades
 
 ```sh
-git pull                     # or change the image tag once images are published
-docker compose -f docker/docker-compose.yml up -d --build
+git pull                     # newer compose files and docs
+docker compose -f docker/docker-compose.yml pull
+docker compose -f docker/docker-compose.yml up -d
 ```
 
 Migrations run on start. Before they change an existing SQLite database, Clovolio writes a copy

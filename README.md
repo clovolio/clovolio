@@ -83,9 +83,10 @@ See [docs/architecture.md](docs/architecture.md) and the decision records in [do
 ## Self-hosting
 
 Requirements: Docker with Compose v2.24+, on amd64 or arm64 (32-bit arm/v7 is not supported). The
-compose file builds the image from this repository.
+compose file runs the published image `ghcr.io/clovolio/clovolio:1`, signed with cosign.
 
 ```sh
+git clone https://github.com/clovolio/clovolio.git && cd clovolio
 cp .env.example .env
 # set SESSION_SECRET in .env, e.g. openssl rand -hex 32
 docker compose -f docker/docker-compose.yml up -d

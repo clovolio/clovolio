@@ -1,13 +1,11 @@
 # Clovolio with SQLite in a volume.
 #   cp .env.example .env        # then set SESSION_SECRET (openssl rand -hex 32)
 #   docker compose -f docker/docker-compose.yml up -d
-# Until images are published this builds locally; then it will use the published image.
+# Uses the published image; :1 follows the latest 1.x release (pin :1.0.0 for an exact version).
+# To build from this checkout instead, use docker-compose.build.yml.
 services:
   clovolio:
-    image: clovolio:local
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile
+    image: ghcr.io/clovolio/clovolio:1
     env_file:
       - path: ../.env
         required: false

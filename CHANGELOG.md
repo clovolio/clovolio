@@ -6,6 +6,12 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The compose files run the published image `ghcr.io/clovolio/clovolio:1` instead of building
+  from source; `docker/docker-compose.build.yml` still builds from a checkout. Upgrades are
+  `docker compose pull` then `up -d`.
+
 ## [1.0.0] - 2026-12-09
 
 The first release of the self-hosted edition.
