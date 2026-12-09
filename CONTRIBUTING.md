@@ -13,11 +13,12 @@ Thanks for helping with Clovolio.
 - Run `pnpm lint && pnpm typecheck && pnpm test` before opening a pull request.
 - User-facing changes get a line in `CHANGELOG.md` under "Unreleased".
 
-## Contributor License Agreement
+## License of contributions
 
-Before your first pull request is merged, you sign a Contributor License Agreement (CLA) once,
-through the CLA Assistant bot. The CLA lets the project relicense contributions, which keeps a
-hosted edition possible alongside this AGPL-3.0 code. You keep the copyright to your work.
+By opening a pull request you agree that your contribution is licensed under the project's
+license, [AGPL-3.0-only](LICENSE), the same terms you received the code under. You keep the
+copyright to your work. There is no Contributor License Agreement (CLA) for now; if one is ever
+introduced, it will apply only to contributions made after that.
 
 ## Code of conduct
 

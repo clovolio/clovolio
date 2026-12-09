@@ -21,7 +21,8 @@ goal is still safe. This repo is the open source, self-hosted edition (AGPL-3.0)
   `created_at`, `updated_at`, `version`; amounts and rates are decimal strings.
 - Design: "Emas Terang" tokens as CSS variables in `apps/web/src/styles/tokens.css`;
   Plus Jakarta Sans self-hosted; no third-party font or CDN calls; `--text-4` is `#646B7D`.
-- License AGPL-3.0 with a CLA. Packages are workspace-internal; publish nothing.
+- License AGPL-3.0-only, inbound = outbound; no CLA for now (ADR-0007). Packages are
+  workspace-internal; publish nothing.
 
 ## Commands
 

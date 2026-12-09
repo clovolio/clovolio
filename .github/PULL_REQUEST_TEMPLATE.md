@@ -13,4 +13,4 @@
 - [ ] No money math outside `packages/core`
 - [ ] UI strings in both `en.json` and `id.json`
 - [ ] CHANGELOG updated for user-facing changes
-- [ ] I have signed the CLA
+- [ ] I agree that this contribution is licensed under AGPL-3.0-only
