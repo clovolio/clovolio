@@ -18,6 +18,8 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
   (and back) between pages, loading placeholders shimmer and floor bars grow in. All of it is off
   when the system asks for reduced motion, and browsers without View Transitions switch pages as
   before.
+- The browser tab shows the full Clovolio app icon (navy square, white C, gold line), clear on light
+  and dark tabs.
 - Floor and target goals by asset class, in BTC units or in stablecoins (USDT); targets can have a
   date, with the monthly amount needed and whether last month kept pace. Goal history keeps every
   change to an amount, date or classes with the month and an optional reason.
