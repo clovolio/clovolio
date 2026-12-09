@@ -6,11 +6,9 @@
 
 **Goal-first net worth tracker you host yourself**
 
-[User guide](docs/guide/README.md) | [Self-hosting](docs/self-hosting.md) |
-[Architecture](docs/architecture.md) | [Contributing](CONTRIBUTING.md) | [Security](SECURITY.md)
+[User guide](docs/guide/README.md) | [Self-hosting](docs/self-hosting.md) | [Releases](https://github.com/clovolio/clovolio/releases) | [Architecture](docs/architecture.md) | [Contributing](CONTRIBUTING.md) | [Security](SECURITY.md)
 
-[![CI](https://github.com/clovolio/clovolio/actions/workflows/ci.yml/badge.svg)](https://github.com/clovolio/clovolio/actions/workflows/ci.yml)
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+[![CI](https://github.com/clovolio/clovolio/actions/workflows/ci.yml/badge.svg)](https://github.com/clovolio/clovolio/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/clovolio/clovolio)](https://github.com/clovolio/clovolio/releases/latest) [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
 </div>
 
@@ -92,6 +90,10 @@ cp .env.example .env
 docker compose -f docker/docker-compose.yml up -d
 ```
 
+`:1` follows the latest 1.x release; pin `:1.0.0` in the compose file to stay on an exact
+version. The [self-hosting guide](docs/self-hosting.md#verify-the-image-optional) shows how to
+verify the image signature.
+
 Open http://localhost:3000 and complete the setup. Put Clovolio behind a reverse proxy with HTTPS
 (for example Caddy) before using it over a network. To use Postgres (17) instead of SQLite, use
 `docker/docker-compose.postgres.yml` and set `POSTGRES_PASSWORD`.
@@ -142,8 +144,16 @@ off in practice, so reset it for each user with `reset-totp`.
 
 ### Upgrading
 
-Back up the `/data` volume, pull the new version and restart; migrations run on start, and a copy
-of the database is kept before every upgrade that migrates it.
+Read the [release notes](https://github.com/clovolio/clovolio/releases) first, back up, then:
+
+```sh
+git pull
+docker compose -f docker/docker-compose.yml pull
+docker compose -f docker/docker-compose.yml up -d
+```
+
+Migrations run on start, and with SQLite a copy of the database is kept before every upgrade
+that migrates it.
 
 ## Development
 

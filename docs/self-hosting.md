@@ -24,6 +24,28 @@ Keep `SESSION_SECRET` safe and stable. It signs sessions and encrypts two-step l
 changing it logs everyone out and stops two-step codes from verifying (see
 [Recovering access](#7-recovering-access)).
 
+### Which version you run
+
+The compose files use `ghcr.io/clovolio/clovolio:1`, which follows the latest 1.x release. To
+stay on an exact version, change the tag to one from the
+[releases page](https://github.com/clovolio/clovolio/releases), for example
+`ghcr.io/clovolio/clovolio:1.0.0`. **Settings → Server** shows the version you are running.
+
+### Verify the image (optional)
+
+Release images are signed in GitHub Actions with keyless cosign. With cosign 3 or newer:
+
+```sh
+cosign verify ghcr.io/clovolio/clovolio:1.0.0 \
+  --certificate-identity-regexp '^https://github\.com/clovolio/clovolio/\.github/workflows/release\.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+### Build from source
+
+To build the image from your checkout instead (for changes of your own), use
+`docker compose -f docker/docker-compose.build.yml up -d --build`.
+
 ### SQLite or Postgres
 
 SQLite (the default) keeps everything in one file in the `clovolio-data` volume and suits a
@@ -147,6 +169,10 @@ For Postgres you can also use `pg_dump` for whole-database backups.
 
 ## 7. Upgrades
 
+Read the [release notes](https://github.com/clovolio/clovolio/releases) for the new version
+first, and make a backup. With the `:1` tag, `pull` fetches the latest 1.x release; with a pinned
+tag, change it to the new version first.
+
 ```sh
 git pull                     # newer compose files and docs
 docker compose -f docker/docker-compose.yml pull
@@ -159,7 +185,8 @@ logs a reminder to run `pg_dump` first. After a major upgrade owners see a banne
 download a backup.
 
 To go back after a failed upgrade with SQLite: stop the container, copy the `clovolio-before-…`
-file over `/data/clovolio.db`, and start the previous version.
+file over `/data/clovolio.db`, set the previous version's exact tag in the compose file (for
+example `:1.0.0`), and start it.
 
 ## 8. Recovering access
 

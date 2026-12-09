@@ -13,7 +13,8 @@ body:
     id: version
     attributes:
       label: Clovolio version
-      placeholder: 0.1.0
+      description: Settings → Server shows it, for example 1.0.0.
+      placeholder: 1.0.0
     validations:
       required: true
   - type: dropdown

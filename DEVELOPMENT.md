@@ -86,3 +86,19 @@ CI fails when the committed spec or types are stale.
 
 UI strings live in `apps/web/messages/en.json` and `id.json` (Paraglide). Add every key to both
 files; a test checks that the keys and placeholders match. Indonesian uses the casual "kamu".
+
+## Releasing
+
+Versions follow Semantic Versioning; 1.x releases are drop-in upgrades.
+
+1. Move the `## [Unreleased]` entries in `CHANGELOG.md` under `## [x.y.z] - YYYY-MM-DD`, add the
+   compare links at the bottom, and set the version in every `package.json`.
+2. If the release has new migrations, add `'x.y.z': '<last migration>'` to
+   `packages/db/src/migrations/released.ts` and their hashes to `checksums.json` (see
+   [Database migrations](#database-migrations)).
+3. Run `pnpm lint && pnpm typecheck && pnpm test`, commit (`chore(release): x.y.z`), push, and
+   wait for CI.
+4. Tag the commit `vx.y.z` and push the tag. The release workflow builds the amd64 and arm64
+   image, pushes `x.y.z`, `x.y` and `x` (and `latest`) to `ghcr.io/clovolio/clovolio`, and signs
+   it with keyless cosign.
+5. Create the GitHub release from the tag with that version's changelog section.
