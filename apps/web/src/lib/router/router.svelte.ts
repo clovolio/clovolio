@@ -2,6 +2,7 @@
  * A small History API router. Routes come from a code-defined table so
  * downstream builds can add pages from packages.
  */
+import { tick } from 'svelte';
 import { compile, match } from './match.ts';
 import type { RouteDef } from './types.ts';
 
@@ -24,9 +25,11 @@ class RouterState {
     window.addEventListener('popstate', (e) => {
       this.scroll.set(this.key, window.scrollY);
       this.key = (e.state as { k?: number } | null)?.k ?? Date.now();
-      this.sync();
       const y = this.scroll.get(this.key) ?? 0;
-      requestAnimationFrame(() => window.scrollTo(0, y));
+      this.transition(() => {
+        this.sync();
+        requestAnimationFrame(() => window.scrollTo(0, y));
+      });
     });
     document.addEventListener('click', (e) => this.onClick(e));
     this.sync();
@@ -49,8 +52,32 @@ class RouterState {
       '',
       url.pathname + url.search + url.hash,
     );
-    this.sync();
-    if (!opts.replace) window.scrollTo(0, 0);
+    this.transition(() => {
+      this.sync();
+      if (!opts.replace) window.scrollTo(0, 0);
+    });
+  }
+
+  /**
+   * Page changes cross-fade (and shared elements such as the net worth card move) with the View
+   * Transitions API where the browser has it and the user has not asked for less motion.
+   */
+  private transition(update: () => void) {
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => Promise<void>) => { ready: Promise<void> };
+    };
+    if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      update();
+      return;
+    }
+    // The new state is captured right away (a page whose code is still loading shows its
+    // placeholder, then fades in): waiting for it would freeze the old page on screen.
+    const t = doc.startViewTransition(async () => {
+      update();
+      await tick();
+    });
+    // A quick second navigation skips the running transition; the page itself is fine.
+    t.ready.catch(() => {});
   }
 
   private sync() {

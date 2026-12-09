@@ -258,6 +258,21 @@
     inset: 0 auto 0 0;
     border-radius: 5px;
     background: var(--gold);
+    transform-origin: left;
+    animation: grow 800ms var(--ease-fill) both;
+  }
+  .fbar .tick {
+    animation: appear 300ms 500ms ease-out both;
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
   }
   .fbar.short .fill {
     background: var(--bad);

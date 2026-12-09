@@ -98,6 +98,23 @@ h2 {
     gap: 10px;
   }
 }
+/* Page changes (View Transitions): a quick cross-fade, and the net worth card glides between the
+   Goals summary and the sidebar. The router skips these when less motion is asked for. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+::view-transition-group(networth) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(networth),
+::view-transition-new(networth) {
+  /* Both snapshots keep their shape while the box moves; the text cross-fades. */
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

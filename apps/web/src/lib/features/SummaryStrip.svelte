@@ -78,6 +78,8 @@
 
 <style>
   .sum {
+    /* Shared with the sidebar card: they morph into each other between pages. */
+    view-transition-name: networth;
     background: var(--ink);
     color: var(--on-ink);
     border-radius: var(--r-card);

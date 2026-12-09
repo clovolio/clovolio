@@ -6,8 +6,25 @@
 ></span>
 
 <style>
+  /* A soft light sweep while content loads (off with reduced motion). */
   .sk {
     display: block;
-    background: var(--tint);
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        color-mix(in srgb, var(--surface) 55%, transparent) 50%,
+        transparent 100%
+      )
+      no-repeat var(--tint);
+    background-size: 50% 100%;
+    animation: sweep 1.3s ease-in-out infinite;
+  }
+  @keyframes sweep {
+    from {
+      background-position: -100% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
   }
 </style>

@@ -14,6 +14,10 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
   change against last month. Floor cards lead with the money above the floor and mark the floor on
   the bar; long class lists read as "4 classes". Phones keep net worth in the header with a small
   currency menu, so the goals start higher. Password fields have Show / Hide.
+- Smoother motion: pages cross-fade, the net worth summary on Goals glides into the sidebar card
+  (and back) between pages, loading placeholders shimmer and floor bars grow in. All of it is off
+  when the system asks for reduced motion, and browsers without View Transitions switch pages as
+  before.
 - Floor and target goals by asset class, in BTC units or in stablecoins (USDT); targets can have a
   date, with the monthly amount needed and whether last month kept pace. Goal history keeps every
   change to an amount, date or classes with the month and an optional reason.

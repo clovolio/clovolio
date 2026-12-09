@@ -37,6 +37,10 @@
 </div>
 
 <style>
+  /* Shared with the Goals summary: they morph into each other between pages. */
+  .nw.side {
+    view-transition-name: networth;
+  }
   .nw {
     position: relative;
     overflow: hidden;
