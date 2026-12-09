@@ -240,7 +240,10 @@ export function importService(app: FastifyInstance) {
           .filter((v) => !dec(v.amount).isZero())
           .map((v) => unitOf.get(`${v.platform.toLowerCase()}|${v.holding.toLowerCase()}`)!);
         const need = requiredRateUnits(units, ctx.base);
-        const history = need.length
+        // A month held only in the base currency needs no rate for its total, but keeps the base
+        // rate when one is found, as a check-in does, so it can be shown in other currencies.
+        const keep = need.length || ctx.base === 'USD' ? need : [ctx.base];
+        const history = keep.length
           ? await prices.history(m.month, allUnits)
           : { rates: {}, sources: {} };
         const typed = opts.rates[m.month] ?? {};
@@ -249,7 +252,7 @@ export function importService(app: FastifyInstance) {
         const usdPerBase = ctx.base === 'USD' ? '1' : (typedBase ?? history.rates[ctx.base]);
         const rates: Record<string, string> = {};
         const sources: Record<string, 'history' | 'manual'> = {};
-        for (const u of need) {
+        for (const u of keep) {
           const manual =
             u === ctx.base
               ? typedBase

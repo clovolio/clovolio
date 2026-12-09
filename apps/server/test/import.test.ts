@@ -175,6 +175,19 @@ describe('import', () => {
     expect((await api('GET', '/checkins/2026-04')).json().rates.BTC).toBe('80000');
   });
 
+  it('keeps the base currency rate for months held only in the base currency', async () => {
+    // Totals need no rate here, but showing them in another currency does, as for a check-in.
+    const rows = await parsed(
+      'Month,Platform,Holding,Amount,Unit\nOct 2026,BCA,Tahapan,"20,000,000",IDR\n',
+    );
+    expect((await api('POST', '/import/commit', { rows, mapping })).json().imported).toEqual([
+      '2026-10',
+    ]);
+    const oct = (await api('GET', '/checkins/2026-10')).json();
+    expect(oct.rates).toEqual({ IDR: '0.0000625' });
+    expect(oct.rateSources).toEqual({ IDR: 'history' });
+  });
+
   it('a rate typed for a month wins over that month’s history', async () => {
     const rows = await parsed();
     await api('POST', '/import/commit', {
