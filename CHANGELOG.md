@@ -2,11 +2,13 @@
 
 All notable changes are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
-[Semantic Versioning](https://semver.org/). The first public release will be 1.0.0.
+[Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-Everything below ships together as 1.0.0, the first release of the self-hosted edition.
+## [1.0.0] - 2026-12-09
+
+The first release of the self-hosted edition.
 
 ### Goals and check-ins
 
@@ -123,3 +125,6 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
   in the repository was touched, `node_modules` included, on Windows).
 - Extension API: `buildApp` plugins, features, migration folders, price providers, notifiers and
   platform sources; `mountApp` routes and UI slots (ADR-0005).
+
+[Unreleased]: https://github.com/clovolio/clovolio/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/clovolio/clovolio/releases/tag/v1.0.0

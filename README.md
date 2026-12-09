@@ -24,9 +24,6 @@ and Bahasa Indonesia.
   <img src="docs/images/goals.png" alt="Goals page: liquid net worth, floors and targets" width="860" />
 </div>
 
-> **Status:** pre-release. The first release will be **1.0.0**; until then, details may still
-> change.
-
 ## Why Clovolio?
 
 Clovolio is for you if you are...
