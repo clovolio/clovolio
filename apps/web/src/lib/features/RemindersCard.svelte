@@ -40,7 +40,10 @@
   async function registration() {
     return (await navigator.serviceWorker.getRegistration()) ?? null;
   }
-  if (supported)
+  // A subscription can only exist once notifications are allowed, so the push service is only
+  // asked then. (Asking a browser without one, such as the WebKit build used in tests, reloads
+  // the page.)
+  if (supported && Notification.permission === 'granted')
     void registration()
       .then(async (reg) => {
         pushOn = !!(await reg?.pushManager.getSubscription());

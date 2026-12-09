@@ -34,6 +34,9 @@ test('login page has no WCAG A/AA violations', async ({ page }) => {
 for (const path of PAGES) {
   test(`${path} has no WCAG A/AA violations`, async ({ page }) => {
     await login(page);
+    // Let Goals (where login lands) finish loading: WebKit reports requests cut off by the next
+    // navigation as console errors ("… due to access control checks").
+    await page.waitForLoadState('networkidle');
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
     await page.waitForLoadState('networkidle');
