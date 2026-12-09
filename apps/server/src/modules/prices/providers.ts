@@ -13,6 +13,7 @@ export const COINGECKO_IDS: Record<string, string> = {
   ETH: 'ethereum',
   SOL: 'solana',
   PAXG: 'pax-gold',
+  XAUT: 'tether-gold',
   USDT: 'tether',
   USDC: 'usd-coin',
 };

@@ -12,8 +12,8 @@ Go to **Accounts**. A **platform** is where money sits: a bank, a broker, an exc
 or "personal" for cash at home or money someone owes you. Each platform holds one or more
 **holdings**, and each holding has:
 
-- a **unit**: a currency (IDR, USD, SGD…), a stablecoin (USDT, USDC), a coin (BTC, ETH…) or gold
-  in grams;
+- a **unit**: a currency (IDR, USD, SGD…), a stablecoin (USDT, USDC), a coin (BTC, ETH…), a gold token
+  (PAXG, XAUT) or gold in grams or troy ounces;
 - an **asset class**: cash and money market, bonds, stocks, gold, stablecoins, crypto, or
   receivables.
 

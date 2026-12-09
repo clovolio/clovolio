@@ -46,6 +46,9 @@ describe('formatMoney other units', () => {
     expect(formatMoney('0.12345678', 'BTC', 'id')).toBe('0,12345678 BTC');
     expect(formatMoney('12.5', 'GOLDG', 'en')).toBe('12.5 g gold');
     expect(formatMoney('12.5', 'GOLDG', 'id')).toBe('12,5 g emas');
+    expect(formatMoney('1.25', 'XAU', 'en')).toBe('1.25 oz gold');
+    expect(formatMoney('1.25', 'XAU', 'id')).toBe('1,25 oz emas');
+    expect(formatMoney('0.5', 'XAUT', 'en')).toBe('0.5 XAUT');
   });
 });
 

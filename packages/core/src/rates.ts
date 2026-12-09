@@ -19,7 +19,7 @@ export class MissingRateError extends Error {
 
 function rateOf(unit: string, rates: UsdRates): DecimalString {
   if (unit === 'USD') return rates.USD ?? '1';
-  const r = rates[unit];
+  const r = rates[unit] ?? (unit === 'XAU' ? troyOunceRate(rates) : undefined);
   if (r === undefined || isZero(r)) throw new MissingRateError(unit);
   return r;
 }
@@ -72,6 +72,14 @@ export function requiredRateUnits(unitsInUse: readonly string[], base: string): 
 
 /** Grams in one troy ounce (PAXG is 1 troy oz of gold). */
 export const GRAMS_PER_TROY_OUNCE = '31.1034768';
+
+/** usd_per_unit of a troy ounce (XAU) from PAXG or XAUT (one ounce each), else from gold grams. */
+function troyOunceRate(rates: UsdRates): DecimalString | undefined {
+  const coin = rates.PAXG ?? rates.XAUT;
+  if (coin) return coin;
+  if (rates.GOLDG) return toDecimalString(dec(rates.GOLDG).times(dec(GRAMS_PER_TROY_OUNCE)));
+  return undefined;
+}
 
 /** usd_per_unit of GOLDG (1 g of gold) from the PAXG price. */
 export function goldGramFromPaxg(usdPerPaxg: DecimalString): DecimalString {

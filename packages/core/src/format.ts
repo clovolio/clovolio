@@ -74,6 +74,8 @@ export function formatMoney(
     body = `${fixed(abs, opts.compact ? 0 : info.decimals, locale)} ${unit}`;
   } else if (unit === 'GOLDG') {
     body = `${trimmed(abs, 2, locale)} g ${locale === 'id' ? 'emas' : 'gold'}`;
+  } else if (unit === 'XAU') {
+    body = `${trimmed(abs, 4, locale)} oz ${locale === 'id' ? 'emas' : 'gold'}`;
   } else {
     body = `${trimmed(abs, info.decimals, locale)} ${unit}`;
   }

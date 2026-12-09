@@ -1,6 +1,13 @@
 /** Buy check: does paying for this from a class or holding break a floor? */
 import { type DecimalString, cmp, dec, sub, sum, toDecimalString } from './money.ts';
-import { type GoalSpec, type HoldingRef, type SnapshotInput, goalUnit, measure } from './goals.ts';
+import {
+  GOLD_UNITS,
+  type GoalSpec,
+  type HoldingRef,
+  type SnapshotInput,
+  goalUnit,
+  measure,
+} from './goals.ts';
 import { convert } from './rates.ts';
 import type { AssetClass } from './units.ts';
 
@@ -36,6 +43,8 @@ function counts(
 ): boolean {
   if (spec.measure === 'btc') return h?.unit === 'BTC';
   if (spec.measure === 'stable_usdt') return cls === 'stable';
+  // Gold by weight: a holding in a gold unit; paying from the gold class as a whole counts too.
+  if (spec.measure === 'gold_oz') return h ? GOLD_UNITS.includes(h.unit) : cls === 'gold';
   return spec.classes.includes(cls);
 }
 

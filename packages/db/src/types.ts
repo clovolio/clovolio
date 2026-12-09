@@ -115,7 +115,7 @@ export interface GoalsTable extends Domain {
   id: string;
   name: string;
   kind: 'floor' | 'target';
-  measure: 'classes' | 'btc' | 'stable_usdt';
+  measure: 'classes' | 'btc' | 'stable_usdt' | 'gold_oz';
   currency: string;
   amount: string;
   target_month: string | null;

@@ -37,9 +37,11 @@
       ? m.measure_btc()
       : goal.measure === 'stable_usdt'
         ? m.measure_stable()
-        : goal.classes.length > 2
-          ? m.n_classes({ count: String(goal.classes.length) })
-          : classList,
+        : goal.measure === 'gold_oz'
+          ? m.measure_gold()
+          : goal.classes.length > 2
+            ? m.n_classes({ count: String(goal.classes.length) })
+            : classList,
   );
   const kindLabel = $derived(`${isFloor ? m.goal_floor() : m.goal_target()} · ${tracks}`);
   const status = $derived(

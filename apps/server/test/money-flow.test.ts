@@ -428,3 +428,33 @@ describe('check-in, goals and summary', () => {
     expect(plats.items[0].holdings[0]).toMatchObject({ amount: '25000000', baseValue: '25000000' });
   });
 });
+
+describe('gold goals', () => {
+  it('counts PAXG, XAUT and gold grams by weight in troy ounces', async () => {
+    const ex = await platform('Exchange', 'exchange');
+    const paxg = await holding(ex, { name: 'PAXG', unit: 'PAXG', assetClass: 'gold' });
+    const xaut = await holding(ex, { name: 'XAUT', unit: 'XAUT', assetClass: 'gold' });
+    const bar = await holding(ex, { name: 'Antam', unit: 'GOLDG', assetClass: 'gold' });
+    const g = await api('POST', '/goals', {
+      name: 'Two ounces',
+      kind: 'target',
+      measure: 'gold_oz',
+      amount: '2',
+    });
+    expect(g.statusCode, g.body).toBe(201);
+    const d = await api('PUT', '/checkins/2026-12/draft', {
+      values: { [paxg]: '0.5', [xaut]: '0.5', [bar]: '31.1035' },
+      rates: { IDR: '0.0000625', PAXG: '4000', XAUT: '3990', GOLDG: '128.6' },
+    });
+    expect(d.statusCode, d.body).toBe(200);
+    expect((await api('POST', '/checkins/2026-12/save', { version: 1 })).statusCode).toBe(200);
+    const goal = (await api('GET', '/goals')).json().items[0];
+    expect(goal).toMatchObject({
+      measure: 'gold_oz',
+      currency: 'XAU',
+      evaluation: { status: 'reached', unit: 'XAU' },
+    });
+    // 31.1035 g is a hair over one troy ounce (31.1034768 g).
+    expect(goal.evaluation.current.startsWith('2.0000007')).toBe(true);
+  });
+});

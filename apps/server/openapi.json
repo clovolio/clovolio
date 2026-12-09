@@ -1566,7 +1566,9 @@
                       "ETH",
                       "SOL",
                       "PAXG",
-                      "GOLDG"
+                      "XAUT",
+                      "GOLDG",
+                      "XAU"
                     ]
                   },
                   "assetClass": {
@@ -3104,7 +3106,7 @@
                             "enum": ["floor", "target"]
                           },
                           "measure": {
-                            "enum": ["classes", "btc", "stable_usdt"]
+                            "enum": ["classes", "btc", "stable_usdt", "gold_oz"]
                           },
                           "classes": {
                             "type": "array",
@@ -3552,6 +3554,10 @@
                               {
                                 "type": "string",
                                 "enum": ["stable_usdt"]
+                              },
+                              {
+                                "type": "string",
+                                "enum": ["gold_oz"]
                               }
                             ]
                           },
@@ -3772,6 +3778,10 @@
                       {
                         "type": "string",
                         "enum": ["stable_usdt"]
+                      },
+                      {
+                        "type": "string",
+                        "enum": ["gold_oz"]
                       }
                     ]
                   },
@@ -3800,7 +3810,9 @@
                       "ETH",
                       "SOL",
                       "PAXG",
-                      "GOLDG"
+                      "XAUT",
+                      "GOLDG",
+                      "XAU"
                     ]
                   },
                   "amount": {
@@ -3909,6 +3921,10 @@
                       {
                         "type": "string",
                         "enum": ["stable_usdt"]
+                      },
+                      {
+                        "type": "string",
+                        "enum": ["gold_oz"]
                       }
                     ]
                   },
@@ -3937,7 +3953,9 @@
                       "ETH",
                       "SOL",
                       "PAXG",
-                      "GOLDG"
+                      "XAUT",
+                      "GOLDG",
+                      "XAU"
                     ]
                   },
                   "amount": {
@@ -4596,7 +4614,9 @@
                 "ETH",
                 "SOL",
                 "PAXG",
-                "GOLDG"
+                "XAUT",
+                "GOLDG",
+                "XAU"
               ]
             },
             "in": "path",
@@ -4672,7 +4692,9 @@
                 "ETH",
                 "SOL",
                 "PAXG",
-                "GOLDG"
+                "XAUT",
+                "GOLDG",
+                "XAU"
               ]
             },
             "in": "path",
@@ -5111,7 +5133,9 @@
                         "ETH",
                         "SOL",
                         "PAXG",
-                        "GOLDG"
+                        "XAUT",
+                        "GOLDG",
+                        "XAU"
                       ]
                     },
                     "maxItems": 4,
@@ -5393,7 +5417,9 @@
                       "ETH",
                       "SOL",
                       "PAXG",
-                      "GOLDG"
+                      "XAUT",
+                      "GOLDG",
+                      "XAU"
                     ]
                   }
                 }
@@ -5497,7 +5523,9 @@
                       "ETH",
                       "SOL",
                       "PAXG",
-                      "GOLDG"
+                      "XAUT",
+                      "GOLDG",
+                      "XAU"
                     ]
                   }
                 }

@@ -41,7 +41,7 @@ Clovolio is for you if you are...
 
 ## Features
 
-- ✅ Floor and target goals by asset class, in BTC units or in stablecoins (USDT)
+- ✅ Floor and target goals by asset class, in BTC units, in stablecoins (USDT) or in gold by weight
 - ✅ A coach line that says whether every floor is safe; dated targets show the monthly amount needed
 - ✅ Monthly check-in prefilled from last month, with live conversion and each month's rates frozen
 - ✅ Review and realign: every broken floor gets a plan and a note you will see again

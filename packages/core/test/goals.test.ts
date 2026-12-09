@@ -62,6 +62,22 @@ describe('measure', () => {
       measure(floor({ measure: 'stable_usdt', classes: [], currency: 'USDT' }), holdings, snap),
     ).toBe('2000');
   });
+  it('counts gold by weight in troy ounces, whatever the class', () => {
+    const gold: HoldingRef[] = [
+      { id: 'paxg', assetClass: 'gold', unit: 'PAXG' },
+      { id: 'xaut', assetClass: 'crypto', unit: 'XAUT' },
+      { id: 'bar', assetClass: 'gold', unit: 'GOLDG' },
+      { id: 'oz', assetClass: 'gold', unit: 'XAU' },
+      { id: 'btc', assetClass: 'crypto', unit: 'BTC' },
+    ];
+    const s = {
+      values: { paxg: '0.3', xaut: '0.2', bar: '31.1034768', oz: '0.5', btc: '1' },
+      rates: {},
+    };
+    const g = floor({ measure: 'gold_oz', classes: [], currency: 'XAU', amount: '1' });
+    expect(measure(g, gold, s)).toBe('2');
+    expect(evaluateGoal({ ...g, kind: 'target' }, gold, s).status).toBe('reached');
+  });
   it('ignores holdings not in the snapshot', () => {
     expect(
       measure(floor(), [...holdings, { id: 'gone', assetClass: 'cash', unit: 'IDR' }], snap),
@@ -71,6 +87,7 @@ describe('measure', () => {
     expect(goalUnit(floor())).toBe('IDR');
     expect(goalUnit(floor({ measure: 'btc' }))).toBe('BTC');
     expect(goalUnit(floor({ measure: 'stable_usdt' }))).toBe('USDT');
+    expect(goalUnit(floor({ measure: 'gold_oz' }))).toBe('XAU');
   });
 });
 

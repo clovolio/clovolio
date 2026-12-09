@@ -92,6 +92,13 @@ describe('gold and rate layers', () => {
     const { goldGramFromPaxg } = await import('../src/rates.ts');
     expect(goldGramFromPaxg('3110.34768')).toBe('100');
   });
+  it('prices a troy ounce of gold from PAXG, XAUT or gold grams when it has no rate', () => {
+    expect(convert('2', 'XAU', 'USD', { PAXG: '4000' })).toBe('8000');
+    expect(convert('2', 'XAU', 'USD', { XAUT: '3990' })).toBe('7980');
+    expect(convert('1', 'XAU', 'USD', { GOLDG: '100' })).toBe('3110.34768');
+    expect(convert('1', 'XAU', 'USD', { XAU: '4100', PAXG: '4000' })).toBe('4100');
+    expect(() => convert('1', 'XAU', 'USD', { BTC: '90000' })).toThrow(MissingRateError);
+  });
   it('merges rate layers, later layers win, empty values ignored', async () => {
     const { mergeRates } = await import('../src/rates.ts');
     expect(mergeRates({ A: '1', B: '2' }, { B: '3', C: '' }, undefined, { D: '4' })).toEqual({

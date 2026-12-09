@@ -229,7 +229,7 @@ export async function checkinRoutes(app: FastifyInstance): Promise<void> {
                 id: Type.String(),
                 name: Type.String(),
                 kind: Type.Enum(['floor', 'target']),
-                measure: Type.Enum(['classes', 'btc', 'stable_usdt']),
+                measure: Type.Enum(['classes', 'btc', 'stable_usdt', 'gold_oz']),
                 classes: Type.Array(AssetClassT),
                 currency: Type.String(),
                 amount: Decimal,

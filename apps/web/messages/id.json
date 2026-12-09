@@ -104,6 +104,7 @@
   "goal_no_data_line": "Muncul setelah check-in pertamamu.",
   "measure_btc": "Bitcoin (satuan BTC)",
   "measure_stable": "Stablecoin (dalam USDT)",
+  "measure_gold": "Emas menurut berat (troy oz)",
   "progress_of": "Kemajuan {name}",
   "edit_goal_named": "Ubah {name}",
   "goal_new_title": "Tujuan baru",

@@ -19,7 +19,7 @@
   const id = $derived(params.id);
   const isNew = $derived(!params.id);
 
-  type Measure = 'classes' | 'btc' | 'stable_usdt';
+  type Measure = 'classes' | 'btc' | 'stable_usdt' | 'gold_oz';
   let goal = $state<Goal | null>(null);
   let loadError = $state<string | null>(null);
   let loading = $state(untrack(() => !!params.id));
@@ -92,7 +92,15 @@
   }
   if (untrack(() => !!params.id)) void load();
 
-  const unit = $derived(measure === 'btc' ? 'BTC' : measure === 'stable_usdt' ? 'USDT' : currency);
+  const unit = $derived(
+    measure === 'btc'
+      ? 'BTC'
+      : measure === 'stable_usdt'
+        ? 'USDT'
+        : measure === 'gold_oz'
+          ? 'XAU'
+          : currency,
+  );
   const currencies = $derived([
     ...new Set([app.me?.household.baseCurrency ?? 'IDR', ...fiatUnits()]),
   ]);
@@ -187,7 +195,7 @@
         <fieldset>
           <legend>{m.tracks()}</legend>
           <div class="opts">
-            {#each [['classes', m.tracks_classes()], ['btc', m.measure_btc()], ['stable_usdt', m.measure_stable()]] as [v, label] (v)}
+            {#each [['classes', m.tracks_classes()], ['btc', m.measure_btc()], ['stable_usdt', m.measure_stable()], ['gold_oz', m.measure_gold()]] as [v, label] (v)}
               <label class="radio-row">
                 <input type="radio" name="measure" value={v} bind:group={measure} />
                 {label}

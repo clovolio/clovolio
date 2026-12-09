@@ -78,7 +78,7 @@ export class PriceService {
       this.db.selectFrom('display_currencies').select('code as unit').distinct().execute(),
     ]);
     const units = new Set([...h, ...b, ...d].map((r) => r.unit));
-    if (units.has('GOLDG')) units.add('PAXG');
+    if (units.has('GOLDG') || units.has('XAU')) units.add('PAXG');
     units.delete('USD');
     return [...units].sort();
   }
@@ -109,6 +109,7 @@ export class PriceService {
       ? [
           ...quotes,
           { unit: 'GOLDG', usdPerUnit: goldGramFromPaxg(paxg.usdPerUnit), source: 'derived-paxg' },
+          { unit: 'XAU', usdPerUnit: paxg.usdPerUnit, source: 'derived-paxg' },
         ]
       : quotes;
     for (const q of all) {
@@ -260,7 +261,9 @@ export class PriceService {
       const today = this.clock.now().toISOString().slice(0, 10);
       const date = lastDay < today ? lastDay : today;
       const want =
-        missing.includes('GOLDG') && !missing.includes('PAXG') ? [...missing, 'PAXG'] : missing;
+        (missing.includes('GOLDG') || missing.includes('XAU')) && !missing.includes('PAXG')
+          ? [...missing, 'PAXG']
+          : missing;
       const answered = new Set<string>();
       for (const p of this.providers) {
         if (!p.history) continue;
@@ -276,8 +279,11 @@ export class PriceService {
           this.log.warn({ provider: p.id, err: (e as Error).message }, 'rate history failed');
         }
       }
-      // Gold per gram comes from PAXG, so it was answered when PAXG was.
-      if (answered.has('PAXG')) answered.add('GOLDG');
+      // Gold per gram and per ounce come from PAXG, so they were answered when PAXG was.
+      if (answered.has('PAXG')) {
+        answered.add('GOLDG');
+        answered.add('XAU');
+      }
       // Only units some source could answer for count as tried; unsupported ones are asked again.
       const at = this.clock.now().toISOString();
       for (const u of want) if (answered.has(u) && !known.rates[u]) tried[u] = at;
@@ -285,6 +291,10 @@ export class PriceService {
       if (known.rates.PAXG && !known.rates.GOLDG) {
         known.rates.GOLDG = goldGramFromPaxg(known.rates.PAXG);
         known.sources.GOLDG = 'derived-paxg';
+      }
+      if (known.rates.PAXG && !known.rates.XAU) {
+        known.rates.XAU = known.rates.PAXG;
+        known.sources.XAU = 'derived-paxg';
       }
       await kvSet(this.db, key, JSON.stringify(known), this.clock.now().toISOString());
     }

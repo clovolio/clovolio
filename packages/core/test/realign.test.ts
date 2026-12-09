@@ -216,6 +216,28 @@ describe('more realign cases', () => {
     expect(o.move.holdingId).toBe('bca');
     expect(o.save.perMonth).toBe('333.34');
   });
+  it('moves into a gold floor (troy ounces) from a holding that is not a gold unit', () => {
+    const goal: GoalSpec = {
+      kind: 'floor',
+      measure: 'gold_oz',
+      classes: [],
+      currency: 'XAU',
+      amount: '1',
+    };
+    const hs = [...holdings, { id: 'paxg', assetClass: 'gold' as const, unit: 'PAXG' }];
+    const o = realignOptions({
+      goal,
+      current: '0.5',
+      holdings: hs,
+      values: { ...values, paxg: '0.5' },
+      rates: { ...rates, PAXG: '4000' },
+      base: 'IDR',
+      month: '2026-12',
+    });
+    // The gold held in rupiah at Pluang is not a gold unit, so it can be moved in.
+    expect(o.move.holdingId).toBe('bca');
+    expect(o.save.perMonth).toBe('0.1667');
+  });
   it('names the unknown destination holding', () => {
     expect(() =>
       classifyMoves(

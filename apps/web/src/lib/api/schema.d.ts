@@ -1028,7 +1028,9 @@ export interface paths {
               | 'ETH'
               | 'SOL'
               | 'PAXG'
-              | 'GOLDG';
+              | 'XAUT'
+              | 'GOLDG'
+              | 'XAU';
             /** @enum {unknown} */
             assetClass?: 'cash' | 'bonds' | 'stocks' | 'gold' | 'stable' | 'crypto' | 'receivables';
             tag?: string | null;
@@ -1795,7 +1797,7 @@ export interface paths {
                 /** @enum {unknown} */
                 kind: 'floor' | 'target';
                 /** @enum {unknown} */
-                measure: 'classes' | 'btc' | 'stable_usdt';
+                measure: 'classes' | 'btc' | 'stable_usdt' | 'gold_oz';
                 classes: (
                   'cash' | 'bonds' | 'stocks' | 'gold' | 'stable' | 'crypto' | 'receivables'
                 )[];
@@ -1967,7 +1969,7 @@ export interface paths {
                 id: string;
                 name: string;
                 kind: 'floor' | 'target';
-                measure: 'classes' | 'btc' | 'stable_usdt';
+                measure: 'classes' | 'btc' | 'stable_usdt' | 'gold_oz';
                 classes: (
                   'cash' | 'bonds' | 'stocks' | 'gold' | 'stable' | 'crypto' | 'receivables'
                 )[];
@@ -2036,7 +2038,7 @@ export interface paths {
           'application/json': {
             name: string;
             kind: 'floor' | 'target';
-            measure: 'classes' | 'btc' | 'stable_usdt';
+            measure: 'classes' | 'btc' | 'stable_usdt' | 'gold_oz';
             classes?: (
               'cash' | 'bonds' | 'stocks' | 'gold' | 'stable' | 'crypto' | 'receivables'
             )[];
@@ -2058,7 +2060,9 @@ export interface paths {
               | 'ETH'
               | 'SOL'
               | 'PAXG'
-              | 'GOLDG';
+              | 'XAUT'
+              | 'GOLDG'
+              | 'XAU';
             amount: string;
             /** @description YYYY-MM */
             targetMonth?: string | null;
@@ -2184,7 +2188,7 @@ export interface paths {
             version: number;
             name?: string;
             kind?: 'floor' | 'target';
-            measure?: 'classes' | 'btc' | 'stable_usdt';
+            measure?: 'classes' | 'btc' | 'stable_usdt' | 'gold_oz';
             classes?: (
               'cash' | 'bonds' | 'stocks' | 'gold' | 'stable' | 'crypto' | 'receivables'
             )[];
@@ -2206,7 +2210,9 @@ export interface paths {
               | 'ETH'
               | 'SOL'
               | 'PAXG'
-              | 'GOLDG';
+              | 'XAUT'
+              | 'GOLDG'
+              | 'XAU';
             amount?: string;
             /** @description YYYY-MM */
             targetMonth?: string | null;
@@ -2538,7 +2544,9 @@ export interface paths {
             | 'ETH'
             | 'SOL'
             | 'PAXG'
-            | 'GOLDG';
+            | 'XAUT'
+            | 'GOLDG'
+            | 'XAU';
         };
         cookie?: never;
       };
@@ -2602,7 +2610,9 @@ export interface paths {
             | 'ETH'
             | 'SOL'
             | 'PAXG'
-            | 'GOLDG';
+            | 'XAUT'
+            | 'GOLDG'
+            | 'XAU';
         };
         cookie?: never;
       };
@@ -2928,7 +2938,9 @@ export interface paths {
               | 'ETH'
               | 'SOL'
               | 'PAXG'
+              | 'XAUT'
               | 'GOLDG'
+              | 'XAU'
             )[];
           };
         };
@@ -3152,7 +3164,9 @@ export interface paths {
               | 'ETH'
               | 'SOL'
               | 'PAXG'
-              | 'GOLDG';
+              | 'XAUT'
+              | 'GOLDG'
+              | 'XAU';
           };
         };
       };
@@ -3280,7 +3294,9 @@ export interface paths {
               | 'ETH'
               | 'SOL'
               | 'PAXG'
-              | 'GOLDG';
+              | 'XAUT'
+              | 'GOLDG'
+              | 'XAU';
           };
         };
       };

@@ -21,6 +21,7 @@ const Measure = Type.Union([
   Type.Literal('classes'),
   Type.Literal('btc'),
   Type.Literal('stable_usdt'),
+  Type.Literal('gold_oz'),
 ]);
 const NullDecimal = Type.Union([Decimal, Type.Null()]);
 

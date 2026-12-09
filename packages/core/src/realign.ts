@@ -1,6 +1,6 @@
 /** Realign options for a broken floor and money moves in a check-in */
 import { type DecimalString, dec, toDecimalString } from './money.ts';
-import { type GoalSpec, goalUnit } from './goals.ts';
+import { GOLD_UNITS, type GoalSpec, goalUnit } from './goals.ts';
 import { addMonths, monthsBetween, type Month } from './months.ts';
 import { MissingRateError, type UsdRates, convert } from './rates.ts';
 import type { AssetClass } from './units.ts';
@@ -33,6 +33,7 @@ export interface RealignOptions {
 function counts(goal: GoalSpec, h: { assetClass: AssetClass; unit: string }): boolean {
   if (goal.measure === 'btc') return h.unit === 'BTC';
   if (goal.measure === 'stable_usdt') return h.assetClass === 'stable';
+  if (goal.measure === 'gold_oz') return GOLD_UNITS.includes(h.unit);
   return goal.classes.includes(h.assetClass);
 }
 

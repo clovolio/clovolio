@@ -20,7 +20,8 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
   before.
 - The browser tab shows the full Clovolio app icon (navy square, white C, gold line), clear on light
   and dark tabs.
-- Floor and target goals by asset class, in BTC units or in stablecoins (USDT); targets can have a
+- Floor and target goals by asset class, in BTC units, in stablecoins (USDT) or in gold by weight
+  (troy ounces: PAXG and XAUT count one ounce each, gold grams by weight); targets can have a
   date, with the monthly amount needed and whether last month kept pace. Goal history keeps every
   change to an amount, date or classes with the month and an optional reason.
 - Monthly check-in prefilled from last month, in one compact list with last month's value next to
@@ -52,7 +53,8 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
   then every platform and holding in one list, with rarer actions in a menu per row.
 - Live prices: CoinGecko Demo key for coins (one batched call, at most every 30 minutes, only while
   the app is in use), daily fiat rates from ExchangeRate-API, ECB reference rates for past months,
-  gold per gram from PAXG, and manual overrides. Coin prices carry a "Price data by CoinGecko"
+  XAUT (Tether Gold) through CoinGecko, gold per gram and per troy ounce from PAXG, and manual
+  overrides. Coin prices carry a "Price data by CoinGecko"
   credit where they are shown.
 - Amount fields group digits as you type ("1,500,000.5", in Indonesian "1.500.000,5") and accept
   only digits and the decimal mark.

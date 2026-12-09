@@ -16,7 +16,9 @@
       ? m.measure_btc()
       : goal.measure === 'stable_usdt'
         ? m.measure_stable()
-        : goal.classes.map((c) => classLabel(c as AssetClass)).join(' + '),
+        : goal.measure === 'gold_oz'
+          ? m.measure_gold()
+          : goal.classes.map((c) => classLabel(c as AssetClass)).join(' + '),
   );
   const status = $derived(
     e.broken

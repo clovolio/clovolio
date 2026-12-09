@@ -33,6 +33,41 @@ const goals: { id: string; name: string; spec: GoalSpec }[] = [
   },
 ];
 
+describe('buyCheck with a gold floor', () => {
+  const gold = [...holdings, { id: 'paxg', assetClass: 'gold' as const, unit: 'PAXG' }];
+  const goldSnap = {
+    values: { ...snap.values, paxg: '0.6' },
+    rates: { ...snap.rates, PAXG: '4000' },
+  };
+  const goldFloor = {
+    id: 'g4',
+    name: 'Half an ounce',
+    spec: { kind: 'floor', measure: 'gold_oz', classes: [], currency: 'XAU', amount: '0.5' },
+  } as const;
+  it('counts paying from a gold unit, priced through PAXG', () => {
+    const r = buyCheck({
+      goals: [goldFloor],
+      holdings: gold,
+      snapshot: goldSnap,
+      paysFrom: { holdingId: 'paxg' },
+      amount: '800',
+      unit: 'USD',
+    });
+    expect(r.affected[0]).toMatchObject({ unit: 'XAU', have: '0.6', after: '0.4', breaks: true });
+  });
+  it('leaves it out when paying from cash', () => {
+    const r = buyCheck({
+      goals: [goldFloor],
+      holdings: gold,
+      snapshot: goldSnap,
+      paysFrom: { assetClass: 'cash' },
+      amount: '3000000',
+      unit: 'IDR',
+    });
+    expect(r.affected).toEqual([]);
+  });
+});
+
 describe('buyCheck', () => {
   it('stays above the floor and says what is left', () => {
     const r = buyCheck({

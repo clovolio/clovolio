@@ -61,7 +61,8 @@ browser ──► Fastify: security (helmet CSP, rate limit, CSRF header) ─►
 - All money math happens in `packages/core` with decimal.js. No `parseFloat`, no `Number()` on
   amounts, no SQL sums; `pnpm check:money` enforces this (`// not money` marks safe conversions).
 - Core is test-first with 100 % line coverage.
-- Goals measure by asset class (in a fiat currency), in BTC units, or in stablecoins (USDT).
+- Goals measure by asset class (in a fiat currency), in BTC units, in stablecoins (USDT), or gold
+  by weight in troy ounces (PAXG, XAUT and XAU count one ounce each; gold grams by weight).
 - Formatting (`en`, `id`): compact amounts on summaries ("Rp 161M" in English, "Rp 161 jt" in Indonesian), full
   amounts in inputs. English copy is plain English; translations may keep familiar English words.
 
@@ -111,7 +112,7 @@ once in `kv`, so a restart never sends it twice. Run one instance per database.
 
 Providers implement a small interface (`supports`, `fetch`, optional `history`): CoinGecko (Demo
 key) for coins, ExchangeRate-API daily for fiat, Frankfurter (ECB) for past months, gold per gram
-from PAXG. One shared server cache; manual rates override.
+and per troy ounce (XAU) from PAXG. One shared server cache; manual rates override.
 
 ## Web app
 

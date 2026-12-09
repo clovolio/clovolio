@@ -31,7 +31,10 @@ export const UNITS: Readonly<Record<string, UnitInfo>> = Object.freeze({
   ETH: u('ETH', 'coin', 8),
   SOL: u('SOL', 'coin', 6),
   PAXG: u('PAXG', 'coin', 6),
+  XAUT: u('XAUT', 'coin', 6),
   GOLDG: u('GOLDG', 'metal', 4),
+  /** One troy ounce of gold; PAXG and XAUT are each backed by one. */
+  XAU: u('XAU', 'metal', 4),
 });
 
 export type UnitCode = keyof typeof UNITS & string;

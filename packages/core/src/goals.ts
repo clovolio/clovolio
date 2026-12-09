@@ -1,19 +1,22 @@
 /** Goal measures and evaluation. */
 import { type DecimalString, cmp, dec, percent, sub, sum, toDecimalString } from './money.ts';
-import { type UsdRates, convert } from './rates.ts';
+import { GRAMS_PER_TROY_OUNCE, type UsdRates, convert } from './rates.ts';
 import type { AssetClass } from './units.ts';
 
 export type GoalKind = 'floor' | 'target';
-export type GoalMeasure = 'classes' | 'btc' | 'stable_usdt';
+export type GoalMeasure = 'classes' | 'btc' | 'stable_usdt' | 'gold_oz';
 export const GOAL_KINDS: readonly GoalKind[] = ['floor', 'target'];
-export const GOAL_MEASURES: readonly GoalMeasure[] = ['classes', 'btc', 'stable_usdt'];
+export const GOAL_MEASURES: readonly GoalMeasure[] = ['classes', 'btc', 'stable_usdt', 'gold_oz'];
+
+/** Gold units counted by weight; each is one troy ounce except GOLDG (one gram). */
+export const GOLD_UNITS: readonly string[] = ['XAU', 'PAXG', 'XAUT', 'GOLDG'];
 
 export interface GoalSpec {
   kind: GoalKind;
   measure: GoalMeasure;
   /** Used when measure = 'classes' (one or more). */
   classes: readonly AssetClass[];
-  /** Fiat code for 'classes'; 'BTC' for 'btc'; 'USDT' for 'stable_usdt'. */
+  /** Fiat code for 'classes'; 'BTC' for 'btc'; 'USDT' for 'stable_usdt'; 'XAU' for 'gold_oz'. */
   currency: string;
   amount: DecimalString;
 }
@@ -52,6 +55,7 @@ export interface GoalEvaluation {
 export function goalUnit(goal: Pick<GoalSpec, 'measure' | 'currency'>): string {
   if (goal.measure === 'btc') return 'BTC';
   if (goal.measure === 'stable_usdt') return 'USDT';
+  if (goal.measure === 'gold_oz') return 'XAU';
   return goal.currency;
 }
 
@@ -68,6 +72,10 @@ export function measure(
     if (v === undefined) continue;
     if (goal.measure === 'btc') {
       if (h.unit === 'BTC') parts.push(v);
+    } else if (goal.measure === 'gold_oz') {
+      if (h.unit === 'GOLDG')
+        parts.push(toDecimalString(dec(v).dividedBy(dec(GRAMS_PER_TROY_OUNCE))));
+      else if (GOLD_UNITS.includes(h.unit)) parts.push(v);
     } else if (goal.measure === 'stable_usdt') {
       if (h.assetClass === 'stable') parts.push(convert(v, h.unit, unit, snap.rates));
     } else if (goal.classes.includes(h.assetClass)) {

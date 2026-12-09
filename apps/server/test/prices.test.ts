@@ -22,6 +22,7 @@ const SIMPLE = {
   bitcoin: { usd: 90000 },
   tether: { usd: 0.9991 },
   'pax-gold': { usd: 3110.34768 },
+  'tether-gold': { usd: 3105 },
 };
 const FIAT = { result: 'success', rates: { IDR: 16500, SGD: 1.3, USD: 1 } };
 
@@ -48,6 +49,14 @@ describe('providers', () => {
     const h = await p.history!(['IDR', 'SAR'], '2026-10-31');
     expect(calls.at(-1)!.url).toContain('/2026-10-31?from=USD&to=IDR');
     expect(h).toEqual([{ unit: 'IDR', usdPerUnit: '0.0000625', source: 'frankfurter' }]);
+  });
+  it('prices XAUT (Tether Gold) through CoinGecko', async () => {
+    const calls: Call[] = [];
+    const p = coinGeckoProvider('k', fakeFetch({ 'simple/price': SIMPLE }, calls));
+    expect(await p.fetch(['XAUT'])).toEqual([
+      { unit: 'XAUT', usdPerUnit: '3105', source: 'coingecko' },
+    ]);
+    expect(calls[0]!.url).toContain('ids=tether-gold');
   });
   it('fails clearly on bad responses', async () => {
     await expect(
@@ -77,6 +86,7 @@ describe('price cache and API', () => {
     const bn = (await api('POST', '/platforms', { name: 'Binance', kind: 'exchange' })).json().id;
     await api('POST', `/platforms/${bn}/holdings`, { name: 'BTC', unit: 'BTC' });
     await api('POST', `/platforms/${bn}/holdings`, { name: 'Gold', unit: 'GOLDG' });
+    await api('POST', `/platforms/${bn}/holdings`, { name: 'Gold ounces', unit: 'XAU' });
     return { api, calls };
   }
 
@@ -97,6 +107,7 @@ describe('price cache and API', () => {
       manual: false,
     });
     expect(byUnit.GOLDG).toMatchObject({ usdPerUnit: '100', source: 'derived-paxg' });
+    expect(byUnit.XAU).toMatchObject({ usdPerUnit: '3110.34768', source: 'derived-paxg' });
     expect(byUnit.IDR.basePerUnit).toBe('1');
     expect(calls.filter((c) => c.url.includes('simple/price'))).toHaveLength(1);
     t.clock.set(new Date(t.clock.now().getTime() + 11 * 60 * 1000));
@@ -179,6 +190,15 @@ describe('price cache and API', () => {
     expect((await later.history('2026-10', ['BTC'])).rates.BTC).toBe('70000');
   });
 
+  it('derives past gold ounce and gram prices from PAXG history', async () => {
+    const f = fakeFetch({
+      '/coins/pax-gold/history': { market_data: { current_price: { usd: 3110.34768 } } },
+    });
+    t = await makeApp({ builtInPriceProviders: [coinGeckoProvider('k', f)] });
+    const h = await t.app.clovolio.prices.history('2026-10', ['XAU', 'GOLDG']);
+    expect(h.rates).toMatchObject({ XAU: '3110.34768', GOLDG: '100' });
+    expect(h.sources).toMatchObject({ XAU: 'derived-paxg', GOLDG: 'derived-paxg' });
+  });
   it('retries a month with no coin history after a day, not on every request', async () => {
     const calls: Call[] = [];
     t = await makeApp({ builtInPriceProviders: [coinGeckoProvider('k', fakeFetch({}, calls))] });
