@@ -20,7 +20,8 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
 - Correct a saved month: "Edit" on the saved check-in, in a Past months list and on each Timeline
   month reopens it with its values and rates; review and save as usual (floors that already have a
   plan for that month keep it), or cancel to put the saved version back. Corrected months are marked
-  "Edited".
+  "Edited". While a month is open for editing, Goals offers "Finish editing" and the check-in is not
+  marked due.
 - Review after each check-in: a summary of the month (total, change, floors kept, targets reached),
   floors and targets with their progress and what changed since last month, and where the money for
   new holdings came from.
@@ -99,5 +100,7 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
 
 ### For developers
 
+- `pnpm dev` restarts the server only when its sources change (it used to restart whenever anything
+  in the repository was touched, `node_modules` included, on Windows).
 - Extension API: `buildApp` plugins, features, migration folders, price providers, notifiers and
   platform sources; `mountApp` routes and UI slots (ADR-0005).

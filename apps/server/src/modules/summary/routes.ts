@@ -16,7 +16,7 @@ import { lifeTotals } from '../timeline/service.ts';
 import { Decimal } from '../../lib/schemas.ts';
 import { requireAuth, userOf } from '../../plugins/guards.ts';
 import { findHousehold } from '../auth/repo.ts';
-import { latestSaved } from '../checkins/repo.ts';
+import { latestSaved, monthsBeingEdited } from '../checkins/repo.ts';
 import { listHoldings } from '../platforms/repo.ts';
 import { maskSummary } from '../../lib/masking.ts';
 import { visibility } from '../../lib/visibility.ts';
@@ -38,6 +38,8 @@ export async function summaryRoutes(app: FastifyInstance): Promise<void> {
             /** The saved month the change is measured against. */
             previousMonth: Type.Union([Type.String(), Type.Null()]),
             due: Type.Boolean(),
+            /** A saved month reopened for editing (the latest one), or null. */
+            editing: Type.Union([Type.String(), Type.Null()]),
             total: NullDecimal,
             change: Type.Union([Type.Object({ abs: Decimal, pct: NullDecimal }), Type.Null()]),
             allocation: Type.Array(
@@ -59,12 +61,13 @@ export async function summaryRoutes(app: FastifyInstance): Promise<void> {
     async (req) => {
       const { db, clock, config } = app.clovolio;
       const hh = userOf(req).householdId;
-      const [house, holdings, saved, display, cached] = await Promise.all([
+      const [house, holdings, saved, display, cached, edits] = await Promise.all([
         findHousehold(db, hh),
         listHoldings(db, hh),
         latestSaved(db, hh, 2),
         displayCurrencies(db, hh),
         app.clovolio.prices.cachedRates(),
+        monthsBeingEdited(db, hh),
       ]);
       const base = house.base_currency;
       const life = await lifeTotals(db, app.clovolio.prices, hh, base);
@@ -104,7 +107,9 @@ export async function summaryRoutes(app: FastifyInstance): Promise<void> {
         currentMonth: now,
         latestMonth: saved[0]?.month ?? null,
         previousMonth: saved[1]?.month ?? null,
-        due: isDue(saved[0]?.month ?? null, now),
+        // A saved month reopened for editing is not due again: it only needs saving.
+        due: isDue(saved[0]?.month ?? null, now) && !edits.includes(now),
+        editing: edits.at(-1) ?? null,
         total: cur?.total ?? null,
         change: chg,
         allocation: cur ? allocation(cur.byClass) : [],

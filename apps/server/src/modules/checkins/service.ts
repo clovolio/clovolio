@@ -70,7 +70,7 @@ interface EditBackup {
 
 export function checkinService(app: FastifyInstance) {
   const { db, clock, config, prices, audit } = app.clovolio;
-  const editKey = (householdId: string, month: string) => `checkin.edit.${householdId}.${month}`;
+  const editKey = repo.editKey;
   /** Goals that already have a realign plan for this month (a corrected month keeps them). */
   async function plannedGoals(householdId: string, month: string): Promise<Set<string>> {
     const rows = await db

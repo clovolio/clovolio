@@ -12,7 +12,9 @@
   let error = $state<string | null>(null);
   const month = $derived(app.summary?.latestMonth ?? null);
 
-  void unwrap(api.GET('/api/v1/ai/settings')).then((s) => (settings = s));
+  void unwrap(api.GET('/api/v1/ai/settings'))
+    .then((s) => (settings = s))
+    .catch((e) => (error = errorText(e)));
   async function loadPreview() {
     if (!month) return;
     try {

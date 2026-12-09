@@ -16,10 +16,13 @@
   // Cooling-off reminder: the first buy still waiting for a decision.
   let cooling = $state<{ what: string; until: string | null; ended: boolean } | null>(null);
   if (app.isOwner)
-    void unwrap(api.GET('/api/v1/buys')).then((r) => {
-      const b = r.items.find((x) => x.status === 'cooling');
-      cooling = b ? { what: b.what, until: b.coolingUntil, ended: b.coolingEnded } : null;
-    });
+    // Optional reminder: without an answer the page simply shows no cooling-off note.
+    void unwrap(api.GET('/api/v1/buys'))
+      .then((r) => {
+        const b = r.items.find((x) => x.status === 'cooling');
+        cooling = b ? { what: b.what, until: b.coolingUntil, ended: b.coolingEnded } : null;
+      })
+      .catch(() => (cooling = null));
 
   const coach = $derived.by(() => {
     const c = goals.data?.coach;
@@ -65,7 +68,11 @@
     {#if app.isOwner}
       <div class="acts">
         <Button variant="ghost" href="/buy">{m.nav_buy()}</Button>
-        {#if s?.due}
+        {#if s?.editing}
+          <Button href="/checkin?month={s.editing}">
+            {m.finish_editing({ month: fmt.monthName(s.editing) })}
+          </Button>
+        {:else if s?.due}
           <Button href="/checkin">
             {m.start_checkin({ month: fmt.monthName(s.currentMonth) })}
           </Button>

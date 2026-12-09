@@ -546,7 +546,7 @@
   "err_totp_already_on": "Login dua langkah sudah aktif.",
   "ai_title": "Ringkasan bulanan AI",
   "ai_sub": "Memakai kunci AI yang dipasang di servermu. Hanya total per kelas dan status tujuan yang dikirim, tidak pernah nama platform atau aset.",
-  "ai_enable": "Tulis ringkasan setelah tiap check-in",
+  "ai_enable": "Aktifkan ringkasan AI (tulis dari Linimasa)",
   "ai_include_notes": "Sertakan catatan bulan dan pelajaranku",
   "ai_preview": "Persis yang dikirim untuk {month}",
   "ai_preview_none": "Simpan check-in dulu untuk melihat apa yang akan dikirim.",
@@ -668,5 +668,6 @@
   "year_filter_label": "Tahun",
   "year_events": "Peristiwa: {count}",
   "year_newer": "Lebih baru: {year}",
-  "year_older": "Lebih lama: {year}"
+  "year_older": "Lebih lama: {year}",
+  "finish_editing": "Selesaikan perubahan {month}"
 }

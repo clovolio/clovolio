@@ -26,7 +26,9 @@
 
   // What a backup would hold: file name, months and rows per table.
   let info = $state<{ counts: Record<string, number>; months: number } | null>(null);
-  void unwrap(api.GET('/api/v1/backup/info')).then((i) => (info = i));
+  void unwrap(api.GET('/api/v1/backup/info'))
+    .then((i) => (info = i))
+    .catch((e) => (exportError = errorText(e)));
   const fileName = $derived(
     `clovolio-backup-${new Date().toISOString().slice(0, 10)}.json${encrypt ? '.enc' : ''}`,
   );

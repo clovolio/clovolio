@@ -18,6 +18,8 @@ Open http://localhost:5173 and complete the setup. For demo data in an empty hou
 
 The server runs its TypeScript sources directly on Node 24 (type stripping), so there is no server
 build step. Only erasable TypeScript is allowed (no enums, namespaces or parameter properties).
+`pnpm dev` restarts the server when its sources (`apps/server/src`, `packages/core/src`,
+`packages/db/src`) change; restart it yourself after editing `.env`.
 
 ## Layout
 

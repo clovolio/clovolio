@@ -17,10 +17,12 @@
     void Promise.all([
       unwrap(api.GET('/api/v1/ai/settings')),
       unwrap(api.GET('/api/v1/checkins/{month}/summary', { params: { path: { month: mo } } })),
-    ]).then(([s, r]) => {
-      enabled = s.enabled;
-      text = r.summary?.text ?? null;
-    });
+    ])
+      .then(([s, r]) => {
+        enabled = s.enabled;
+        text = r.summary?.text ?? null;
+      })
+      .catch((e) => (error = errorText(e)));
   });
 
   async function write() {

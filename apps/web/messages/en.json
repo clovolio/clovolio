@@ -546,7 +546,7 @@
   "err_totp_already_on": "Two-step login is already on.",
   "ai_title": "AI monthly summary",
   "ai_sub": "Uses the AI key set on your server. Only totals by class and goal states are sent, never platform or holding names.",
-  "ai_enable": "Write a summary after each check-in",
+  "ai_enable": "Turn on AI summaries (write one from the Timeline)",
   "ai_include_notes": "Include my month notes and lessons",
   "ai_preview": "Exactly what is sent for {month}",
   "ai_preview_none": "Save a check-in to see what would be sent.",
@@ -668,5 +668,6 @@
   "year_filter_label": "Year",
   "year_events": "Events: {count}",
   "year_newer": "Newer: {year}",
-  "year_older": "Older: {year}"
+  "year_older": "Older: {year}",
+  "finish_editing": "Finish editing {month}"
 }

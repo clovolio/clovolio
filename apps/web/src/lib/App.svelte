@@ -9,6 +9,7 @@
   import { navigate, router } from './router/router.svelte.ts';
   import { app } from './stores/app.svelte.ts';
   import { errorText } from './labels.ts';
+  import { ApiError } from './api/client.ts';
   import { getLocale, setLocale } from './i18n.ts';
 
   let { routes }: { routes: readonly RouteDef[] } = $props();
@@ -16,18 +17,28 @@
   let bootError = $state<string | null>(null);
   // The loaded page and the route it belongs to: a page only renders for its own route, so the
   // previous page never re-mounts under the next URL while the next page is loading.
-  let loaded = $state<{
+  // Raw state: the route is compared by identity, which a deep proxy would break.
+  let loaded = $state.raw<{
     route: RouteDef;
     Page: Component<{ params: Record<string, string> }>;
   } | null>(null);
   const Page = $derived(loaded && loaded.route === router.route ? loaded.Page : null);
   let loadedFor: RouteDef | null = null;
+  let pageError = $state<string | null>(null);
 
-  async function boot() {
+  // The server may be restarting (an upgrade, or a reload while developing): try again a few
+  // times before showing the error.
+  const transient = (e: unknown) =>
+    e instanceof ApiError && (e.status === 0 || (e.status >= 502 && e.status <= 504));
+  async function boot(attempt = 0) {
     bootError = null;
     try {
       await app.boot();
     } catch (e) {
+      if (attempt < 5 && transient(e)) {
+        setTimeout(() => void boot(attempt + 1), 1000 * (attempt + 1));
+        return;
+      }
       bootError = errorText(e);
     }
   }
@@ -58,10 +69,16 @@
     const r = router.route;
     if (!r || r === loadedFor) return;
     loadedFor = r;
+    pageError = null;
     if (r.load) {
-      r.load().then((mod) => {
-        if (loadedFor === r) loaded = { route: r, Page: mod.default };
-      });
+      r.load()
+        .then((mod) => {
+          if (loadedFor === r) loaded = { route: r, Page: mod.default };
+        })
+        // The page's code could not be fetched (offline, or a new version replaced it).
+        .catch((e) => {
+          if (loadedFor === r) pageError = errorText(e);
+        });
     } else if (r.page) {
       loaded = { route: r, Page: r.page };
     }
@@ -90,7 +107,7 @@
 </script>
 
 {#if bootError}
-  <div class="boot"><PageError message={bootError} onretry={boot} /></div>
+  <div class="boot"><PageError message={bootError} onretry={() => boot()} /></div>
 {:else if !app.ready}
   <div class="boot" aria-busy="true">
     <Skeleton h={28} w="40%" /><Skeleton h={120} /><Skeleton h={120} />
@@ -106,12 +123,22 @@
     <AppShell {routes}>
       {#if Page}{#key router.path + router.search}<Page
             params={router.params}
-          />{/key}{:else}<Skeleton h={28} w="40%" />{/if}
+          />{/key}{:else if pageError}<PageError
+          message={pageError}
+          onretry={() => location.reload()}
+        />{:else}<div class="pageload" aria-busy="true">
+          <Skeleton h={28} w="40%" /><Skeleton h={120} r={12} /><Skeleton h={120} r={12} />
+        </div>{/if}
     </AppShell>
   {/if}
 {/if}
 
 <style>
+  .pageload {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
   .boot {
     max-width: 720px;
     margin: 40px auto;

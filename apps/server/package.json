@@ -12,7 +12,7 @@
     "clovolio": "./src/cli.ts"
   },
   "scripts": {
-    "dev": "node --watch --env-file-if-exists=../../.env src/main.ts",
+    "dev": "node --watch-path=src --watch-path=../../packages/core/src --watch-path=../../packages/db/src src/dev.ts",
     "start": "node src/main.ts",
     "cli": "node --env-file-if-exists=../../.env src/cli.ts",
     "gen:openapi": "node scripts/gen-openapi.ts",

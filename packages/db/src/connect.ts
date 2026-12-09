@@ -46,6 +46,9 @@ export function connect(url: string, opts: ConnectOptions = {}): Db {
   const pool = new pg.Pool({
     connectionString: parsed.url,
     max: 10,
+    // Keep idle connections for 5 minutes (the default is 10 s): a home server is often quiet for
+    // a while, and opening a new connection adds a noticeable delay to the next request.
+    idleTimeoutMillis: 5 * 60_000,
     ...(opts.searchPath ? { options: `-c search_path=${opts.searchPath}` } : {}),
   });
   const db = new Kysely<Database>({ dialect: new PostgresDialect({ pool }) });

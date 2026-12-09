@@ -12,7 +12,10 @@
   type Reminders = { monthly: boolean; weekly: boolean; cooling: boolean };
   let reminders = $state<Reminders | null>(null);
   let error = $state<string | null>(null);
-  if (app.isOwner) void unwrap(api.GET('/api/v1/reminders')).then((r) => (reminders = r));
+  if (app.isOwner)
+    void unwrap(api.GET('/api/v1/reminders'))
+      .then((r) => (reminders = r))
+      .catch((e) => (error = errorText(e)));
 
   async function toggle(key: keyof Reminders, on: boolean) {
     if (!reminders) return;
@@ -38,9 +41,11 @@
     return (await navigator.serviceWorker.getRegistration()) ?? null;
   }
   if (supported)
-    void registration().then(async (reg) => {
-      pushOn = !!(await reg?.pushManager.getSubscription());
-    });
+    void registration()
+      .then(async (reg) => {
+        pushOn = !!(await reg?.pushManager.getSubscription());
+      })
+      .catch(() => (pushOn = false));
 
   function keyBytes(b64: string) {
     const s = atob(

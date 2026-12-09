@@ -4281,6 +4281,7 @@
                     "latestMonth",
                     "previousMonth",
                     "due",
+                    "editing",
                     "total",
                     "change",
                     "allocation",
@@ -4307,6 +4308,10 @@
                     },
                     "due": {
                       "type": "boolean"
+                    },
+                    "editing": {
+                      "type": "string",
+                      "nullable": true
                     },
                     "total": {
                       "type": "string",

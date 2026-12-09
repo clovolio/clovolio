@@ -4,7 +4,10 @@
   import { m } from '../i18n.ts';
 
   let notice = $state<{ from: string; to: string; snapshot: string | null } | null>(null);
-  void unwrap(api.GET('/api/v1/server/upgrade-notice')).then((r) => (notice = r.notice));
+  // Optional: without an answer there is simply no banner.
+  void unwrap(api.GET('/api/v1/server/upgrade-notice'))
+    .then((r) => (notice = r.notice))
+    .catch(() => (notice = null));
 
   async function dismiss() {
     await unwrap(api.DELETE('/api/v1/server/upgrade-notice'));

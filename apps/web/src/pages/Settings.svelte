@@ -34,8 +34,14 @@
   let settings = $state<Settings | null>(null);
   let info = $state<ServerInfo | null>(null);
 
-  void unwrap(api.GET('/api/v1/settings')).then((s) => (settings = s));
-  if (app.isOwner) void unwrap(api.GET('/api/v1/server-info')).then((i) => (info = i));
+  let loadError = $state<string | null>(null);
+  void unwrap(api.GET('/api/v1/settings'))
+    .then((s) => (settings = s))
+    .catch((e) => (loadError = errorText(e)));
+  if (app.isOwner)
+    void unwrap(api.GET('/api/v1/server-info'))
+      .then((i) => (info = i))
+      .catch((e) => (loadError = errorText(e)));
   void app.refreshPrices();
 
   async function changeLang(v: string) {
@@ -104,6 +110,7 @@
 
 <section class="page">
   <h1>{m.settings_title()}</h1>
+  <InlineError message={loadError} />
   <div class="layout">
     <nav class="secnav" aria-label={m.settings_sections()}>
       {#each sections as x (x.id)}

@@ -2367,6 +2367,7 @@ export interface paths {
               latestMonth: string | null;
               previousMonth: string | null;
               due: boolean;
+              editing: string | null;
               /** @description Decimal string */
               total: string | null;
               change: {

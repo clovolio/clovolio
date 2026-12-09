@@ -14,22 +14,16 @@ import {
 import type { Database } from '@clovolio/db';
 import { findHousehold } from '../auth/repo.ts';
 import { listHoldings } from '../platforms/repo.ts';
-import { getSnapshot } from '../checkins/repo.ts';
+import { getSnapshot, savedSnapshots } from '../checkins/repo.ts';
 import type { PriceService } from '../prices/service.ts';
 
 type Db = Kysely<Database>;
 
 export async function buildTimeline(db: Db, prices: PriceService, householdId: string) {
-  const [hh, holdings, checkins, events, history, cache] = await Promise.all([
+  const [hh, holdings, saved, events, history, cache] = await Promise.all([
     findHousehold(db, householdId),
     listHoldings(db, householdId),
-    db
-      .selectFrom('checkins')
-      .select('month')
-      .where('household_id', '=', householdId)
-      .where('status', '=', 'saved')
-      .orderBy('month')
-      .execute(),
+    savedSnapshots(db, householdId),
     db.selectFrom('life_events').selectAll().where('household_id', '=', householdId).execute(),
     db
       .selectFrom('goal_history')
@@ -53,18 +47,16 @@ export async function buildTimeline(db: Db, prices: PriceService, householdId: s
     assetClass: h.asset_class as AssetClass,
     unit: h.unit,
   }));
-  const snaps = new Map<string, Awaited<ReturnType<typeof getSnapshot>>>();
+  const snaps = new Map(saved.map((s) => [s.month, s]));
   const months = [];
-  for (const c of checkins) {
-    const s = await getSnapshot(db, householdId, c.month);
-    snaps.set(c.month, s);
+  for (const s of saved) {
     let total: string | null = null;
     try {
-      total = snapshotTotals(placed, s!.values, s!.rates, base).total;
+      total = snapshotTotals(placed, s.values, s.rates, base).total;
     } catch (e) {
       if (!(e instanceof MissingRateError)) throw e;
     }
-    months.push({ month: c.month, total });
+    months.push({ month: s.month, total });
   }
   // Life events convert with their own month's frozen rates when that month was saved, else the cache.
   const lifeEvents = [];

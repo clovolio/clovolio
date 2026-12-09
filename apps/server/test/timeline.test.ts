@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { type Api, type TestApp, makeApp, setupOwner, viewerClient } from './helpers.ts';
+import { getSnapshot, savedSnapshots } from '../src/modules/checkins/repo.ts';
 
 let t: TestApp;
 let api: Api;
@@ -133,6 +134,15 @@ describe('life events', () => {
   });
 });
 
+describe('savedSnapshots', () => {
+  it('loads every saved month in one go, the same as one by one, without drafts', async () => {
+    const d = await api('PUT', '/checkins/2026-09/draft', { values: { [cash]: '1' }, rates: {} });
+    expect(d.statusCode, d.body).toBe(200);
+    const all = await savedSnapshots(t.db.db, householdId);
+    expect(all.map((s) => s.month)).toEqual(['2026-10', '2026-11', '2026-12']);
+    for (const s of all) expect(s).toEqual(await getSnapshot(t.db.db, householdId, s.month));
+  });
+});
 describe('timeline', () => {
   it('stacks cumulative life events, counts events before the first check-in, marks lowered floors', async () => {
     await api('POST', '/life-events', {

@@ -26,20 +26,11 @@ export const findCheckin = (db: Db, householdId: string, month: string) =>
 
 type CheckinRow = Selectable<Database['checkins']>;
 
-async function load(db: Db, row: CheckinRow | undefined): Promise<Snapshot | null> {
-  if (!row) return null;
-  const [values, rates] = await Promise.all([
-    db
-      .selectFrom('checkin_values')
-      .select(['holding_id', 'amount'])
-      .where('checkin_id', '=', row.id)
-      .execute(),
-    db
-      .selectFrom('checkin_rates')
-      .select(['unit', 'usd_per_unit', 'source'])
-      .where('checkin_id', '=', row.id)
-      .execute(),
-  ]);
+function toSnapshot(
+  row: CheckinRow,
+  values: { holding_id: string; amount: string }[],
+  rates: { unit: string; usd_per_unit: string; source: string }[],
+): Snapshot {
   return {
     id: row.id,
     month: row.month,
@@ -54,12 +45,72 @@ async function load(db: Db, row: CheckinRow | undefined): Promise<Snapshot | nul
   };
 }
 
+/**
+ * Every saved check-in with its values and rates, oldest first, in three queries whatever the
+ * number of months (the timeline needs all of them; one query per month grew with history).
+ */
+export async function savedSnapshots(db: Db, householdId: string): Promise<Snapshot[]> {
+  const saved = (q: ReturnType<typeof db.selectFrom<'checkins'>>) =>
+    q.where('household_id', '=', householdId).where('status', '=', 'saved');
+  const [rows, values, rates] = await Promise.all([
+    saved(db.selectFrom('checkins')).selectAll().orderBy('month').execute(),
+    db
+      .selectFrom('checkin_values')
+      .select(['checkin_id', 'holding_id', 'amount'])
+      .where('household_id', '=', householdId)
+      .where('checkin_id', 'in', saved(db.selectFrom('checkins')).select('id'))
+      .execute(),
+    db
+      .selectFrom('checkin_rates')
+      .select(['checkin_id', 'unit', 'usd_per_unit', 'source'])
+      .where('household_id', '=', householdId)
+      .where('checkin_id', 'in', saved(db.selectFrom('checkins')).select('id'))
+      .execute(),
+  ]);
+  const group = <T extends { checkin_id: string }>(list: T[]) => {
+    const m = new Map<string, T[]>();
+    for (const x of list) m.set(x.checkin_id, [...(m.get(x.checkin_id) ?? []), x]);
+    return m;
+  };
+  const v = group(values);
+  const r = group(rates);
+  return rows.map((row) => toSnapshot(row, v.get(row.id) ?? [], r.get(row.id) ?? []));
+}
+
+async function load(db: Db, row: CheckinRow | undefined): Promise<Snapshot | null> {
+  if (!row) return null;
+  const [values, rates] = await Promise.all([
+    db
+      .selectFrom('checkin_values')
+      .select(['holding_id', 'amount'])
+      .where('checkin_id', '=', row.id)
+      .execute(),
+    db
+      .selectFrom('checkin_rates')
+      .select(['unit', 'usd_per_unit', 'source'])
+      .where('checkin_id', '=', row.id)
+      .execute(),
+  ]);
+  return toSnapshot(row, values, rates);
+}
+
 export async function getSnapshot(
   db: Db,
   householdId: string,
   month: string,
 ): Promise<Snapshot | null> {
   return load(db, await findCheckin(db, householdId, month));
+}
+
+/** kv key of the saved copy kept while a saved month is reopened for editing. */
+export const editKey = (householdId: string, month: string) =>
+  `checkin.edit.${householdId}.${month}`;
+
+/** Months reopened for editing (their saved copy is kept until they are saved or cancelled). */
+export async function monthsBeingEdited(db: Db, householdId: string): Promise<string[]> {
+  const prefix = editKey(householdId, '');
+  const rows = await db.selectFrom('kv').select('key').where('key', 'like', `${prefix}%`).execute();
+  return rows.map((r) => r.key.slice(prefix.length)).sort();
 }
 
 /** The latest saved check-ins, newest first (default: the latest two, for change vs last month). */

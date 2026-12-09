@@ -103,7 +103,10 @@
   ]);
   const base = $derived(app.me?.household.baseCurrency ?? 'IDR');
 
-  void unwrap(api.GET('/api/v1/import/profiles')).then((p) => (profiles = p.items));
+  // Saved mappings are optional: without them the import still works.
+  void unwrap(api.GET('/api/v1/import/profiles'))
+    .then((p) => (profiles = p.items))
+    .catch(() => (profiles = []));
 
   /** Guess columns from header names (English and Indonesian). */
   function guess() {

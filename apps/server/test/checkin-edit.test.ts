@@ -47,6 +47,16 @@ beforeEach(async () => {
 afterEach(async () => t.close());
 
 describe('editing a saved check-in', () => {
+  it('the summary names the month being edited and does not call it due', async () => {
+    const v = await saveMonth('2026-12', { [ids.cash]: '42000000' });
+    expect((await api('GET', '/summary')).json()).toMatchObject({ due: false, editing: null });
+    await api('POST', '/checkins/2026-12/reopen', { version: v });
+    expect((await api('GET', '/summary')).json()).toMatchObject({ due: false, editing: '2026-12' });
+    const d = (await api('GET', '/checkins/2026-12')).json();
+    await api('POST', '/checkins/2026-12/save', { version: d.version });
+    expect((await api('GET', '/summary')).json()).toMatchObject({ due: false, editing: null });
+  });
+
   it('reopens a saved month as a draft with the same values, then saves the correction', async () => {
     const v = await saveMonth('2026-12', { [ids.cash]: '42000000' });
     const r = await api('POST', '/checkins/2026-12/reopen', { version: v });
