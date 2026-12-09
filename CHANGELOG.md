@@ -10,6 +10,10 @@ Everything below ships together as 1.0.0, the first release of the self-hosted e
 
 ### Goals and check-ins
 
+- Goals opens with the answer (every floor safe, or which one is below), then net worth with its
+  change against last month. Floor cards lead with the money above the floor and mark the floor on
+  the bar; long class lists read as "4 classes". Phones keep net worth in the header with a small
+  currency menu, so the goals start higher. Password fields have Show / Hide.
 - Floor and target goals by asset class, in BTC units or in stablecoins (USDT); targets can have a
   date, with the monthly amount needed and whether last month kept pace. Goal history keeps every
   change to an amount, date or classes with the month and an optional reason.

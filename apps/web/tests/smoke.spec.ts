@@ -83,8 +83,9 @@ test('first run: setup, platform, holdings, check-in with review, goal', async (
   await page.getByRole('button', { name: 'Save goal' }).click();
   await expect(page.getByRole('heading', { name: 'Cash floor' })).toBeVisible();
   await expect(page.getByText('Below floor')).toBeVisible();
-  await expect(page.getByText(/Remember: Cash floor is below its floor/)).toBeVisible();
-  await expect(page.getByText('Rp 39.3M').first()).toBeVisible();
+  // The summary leads with the answer: which floor is below.
+  await expect(page.getByText(/Cash floor is below its floor/)).toBeVisible();
+  await expect(page.getByText('Rp 39.3M').filter({ visible: true }).first()).toBeVisible();
 });
 
 test('backfill a past month that breaks the floor and realign it', async ({ page }, info) => {
@@ -203,7 +204,10 @@ test('show totals in another currency', async ({ page }, info) => {
   await expect(page.getByRole('button', { name: 'Remove USD' })).toBeVisible();
   await page.goto('/');
   await page.getByRole('radio', { name: 'USD' }).click();
-  await expect(page.locator('aside').getByText('$2,379')).toBeVisible();
+  // On Goals the total is in the summary (the sidebar card shows on the other pages).
+  await expect(
+    page.getByRole('region', { name: 'Liquid net worth' }).getByText('$2,379', { exact: true }),
+  ).toBeVisible();
 });
 
 test('a buy that breaks the floor starts a cooling-off', async ({ page }, info) => {
@@ -289,7 +293,9 @@ test('invite a viewer who sees percentages only', async ({ page, browser }, info
   await v.getByLabel('Confirm password').fill('viewer-password-1');
   await v.getByRole('button', { name: 'Create my account' }).click();
   await expect(v.getByRole('heading', { name: 'Cash floor' })).toBeVisible();
-  await expect(v.getByText('The owner shares percentages and status only.').first()).toBeVisible();
+  await expect(
+    v.getByText('The owner shares percentages and status only.').filter({ visible: true }).first(),
+  ).toBeVisible();
   await expect(v.locator('main')).not.toContainText('Rp');
   await expect(v.getByRole('link', { name: 'Accounts' })).toHaveCount(0);
   await expect(v.getByRole('link', { name: 'Check-in' })).toHaveCount(0);

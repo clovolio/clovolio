@@ -32,6 +32,18 @@
     if (c.kind === 'no_data') return m.coach_no_data();
     return m.coach_no_goals();
   });
+  // The hero leads with the answer; the line under the title only explains an empty state.
+  const answer = $derived.by(() => {
+    const c = goals.data?.coach;
+    if (c?.kind === 'all_safe') return { headline: m.hero_all_safe(), note: m.hero_free_note() };
+    if (c?.kind === 'floor_broken')
+      return {
+        headline: m.hero_floor_broken({ name: c.goalName ?? '' }),
+        note: m.hero_realign_note(),
+        broken: true,
+      };
+    return null;
+  });
   const s = $derived(app.summary);
   const floors = $derived(goals.data?.items.filter((g) => g.kind === 'floor') ?? []);
   const targets = $derived(goals.data?.items.filter((g) => g.kind === 'target') ?? []);
@@ -63,11 +75,11 @@
   <div class="head">
     <div class="title">
       <h1>{m.goals_title()}</h1>
-      <p class="sub">{coach}</p>
+      {#if !answer}<p class="sub">{coach}</p>{/if}
     </div>
     {#if app.isOwner}
       <div class="acts">
-        <Button variant="ghost" href="/buy">{m.nav_buy()}</Button>
+        <span class="buy"><Button variant="ghost" href="/buy">{m.nav_buy()}</Button></span>
         {#if s?.editing}
           <Button href="/checkin?month={s.editing}">
             {m.finish_editing({ month: fmt.monthName(s.editing) })}
@@ -81,7 +93,13 @@
     {/if}
   </div>
 
-  {#if s}<SummaryStrip {s} {counts} />{/if}
+  {#if s}<SummaryStrip
+      {s}
+      {counts}
+      headline={answer?.headline ?? ''}
+      note={answer?.note ?? ''}
+      broken={answer?.broken ?? false}
+    />{/if}
   {#if goals.data?.masked}<p class="help">{m.masked_note()}</p>{/if}
   {#if cooling}
     <a class="cooling" href="/buy">
@@ -112,23 +130,25 @@
         />
       {/each}
     {/snippet}
+    {#snippet add()}
+      {#if app.isOwner}<a class="add" href="/goals/new">
+          + {m.add_goal()}
+        </a>{/if}
+    {/snippet}
     {#if floors.length}
-      <h2 class="sec">{m.review_floors()}</h2>
+      <div class="sechead">
+        <h2 class="sec">{m.review_floors()}</h2>
+        {#if !targets.length}{@render add()}{/if}
+      </div>
       <div class="grid">{@render cards(floors)}</div>
     {/if}
     {#if targets.length}
-      <h2 class="sec">{m.review_targets()}</h2>
+      <div class="sechead">
+        <h2 class="sec">{m.review_targets()}</h2>
+        {@render add()}
+      </div>
+      <div class="grid">{@render cards(targets)}</div>
     {/if}
-    <div class="grid">
-      {@render cards(targets)}
-      {#if app.isOwner}
-        <a class="addcard" href="/goals/new">
-          <span class="plus" aria-hidden="true">+</span>
-          <span>{m.add_goal()}</span>
-          <span class="hint">{m.add_goal_sub()}</span>
-        </a>
-      {/if}
-    </div>
   {/if}
 
   <Slot name="goals.after" />
@@ -151,9 +171,28 @@
   .grid {
     grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   }
+  .sechead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 4px 0 -6px;
+  }
   .sec {
     font-size: 16px;
-    margin: 4px 0 -6px;
+    margin: 0;
+  }
+  .add {
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 14px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+  .add:hover {
+    text-decoration: underline;
   }
   .cooling {
     display: block;
@@ -174,43 +213,11 @@
     gap: 10px;
     flex-wrap: wrap;
   }
-  .addcard {
-    border: 2px dashed var(--border-strong);
-    border-radius: 14px;
-    min-height: 120px;
-    font-weight: 700;
-    color: var(--text-2);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    text-decoration: none;
-    padding: 16px;
-    text-align: center;
-  }
-  .addcard:hover {
-    border-color: var(--ink);
-    color: var(--ink);
-  }
-  .plus {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: var(--tint);
-    color: var(--ink);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-    line-height: 1;
-  }
-  .hint {
-    font-size: 13px;
-    font-weight: 400;
-    color: var(--text-3);
-  }
   @media (max-width: 760px) {
+    /* The bottom bar already has Buy check. */
+    .buy {
+      display: none;
+    }
     .acts {
       width: 100%;
     }

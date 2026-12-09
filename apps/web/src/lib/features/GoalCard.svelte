@@ -1,5 +1,15 @@
 <script lang="ts">
-  import { MissingRateError, convert, type AssetClass } from '@clovolio/core';
+  import {
+    MissingRateError,
+    cmp,
+    convert,
+    getUnit,
+    isUnitCode,
+    isZero,
+    percent,
+    roundTo,
+    type AssetClass,
+  } from '@clovolio/core';
   import Badge from '../ui/Badge.svelte';
   import ProgressBar from '../ui/ProgressBar.svelte';
   import type { Goal } from '../api/types.ts';
@@ -20,12 +30,16 @@
 
   const e = $derived(goal.evaluation);
   const isFloor = $derived(goal.kind === 'floor');
+  // Every class in full; more than two read as "4 classes" with the list on hover.
+  const classList = $derived(goal.classes.map((c) => classLabel(c as AssetClass)).join(' + '));
   const tracks = $derived(
     goal.measure === 'btc'
       ? m.measure_btc()
       : goal.measure === 'stable_usdt'
         ? m.measure_stable()
-        : goal.classes.map((c) => classLabel(c as AssetClass)).join(' + '),
+        : goal.classes.length > 2
+          ? m.n_classes({ count: String(goal.classes.length) })
+          : classList,
   );
   const kindLabel = $derived(`${isFloor ? m.goal_floor() : m.goal_target()} · ${tracks}`);
   const status = $derived(
@@ -75,6 +89,30 @@
       });
     return m.plan_lower({ amount: fmt.money(String(d.newAmount), unit) });
   });
+  // Floors lead with the headroom; the bar runs to the larger of now and the floor, with the floor
+  // marked on it (a kept floor would otherwise always show a full bar).
+  const floorView = $derived.by(() => {
+    if (!isFloor || e.status === 'no_data') return null;
+    const top = cmp(e.current, e.target) > 0 ? e.current : e.target;
+    return {
+      gap: e.broken ? (e.shortBy ?? '0') : (e.freeAboveFloor ?? '0'),
+      fill: percent(e.current, top),
+      mark: percent(e.target, top),
+      now: m.floor_now_line({
+        current: fmt.money(e.current, e.unit),
+        floor: fmt.money(e.target, e.unit),
+      }),
+    };
+  });
+  // Coin amounts a month are rounded to 5 decimals (0.00058 BTC rather than 0.00058334).
+  const perMonth = $derived.by(() => {
+    const v = goal.pace?.perMonthNeeded;
+    if (!v) return '';
+    // Masked goals (viewers) use percents, which are not a unit.
+    if (!isUnitCode(e.unit) || getUnit(e.unit).kind !== 'coin') return fmt.money(v, e.unit);
+    const r = roundTo(v, 5);
+    return fmt.money(isZero(r) ? v : r, e.unit);
+  });
   const showLesson = $derived(!!goal.lesson && (!e.ok || !!goal.plan));
   const line = $derived.by(() => {
     if (e.status === 'no_data') return m.goal_no_data_line();
@@ -87,7 +125,7 @@
 
 <article class="goal" class:broken={e.broken}>
   <div class="top">
-    <span class="kind">{kindLabel}</span>
+    <span class="kind" title={goal.classes.length > 2 ? classList : undefined}>{kindLabel}</span>
     <Badge {tone}>{status}</Badge>
   </div>
   <div class="name">
@@ -100,19 +138,36 @@
         {m.edit()}
       </a>{/if}
   </div>
-  <div class="amt">
-    <span class="num cur">{fmt.money(e.status === 'no_data' ? '0' : e.current, e.unit)}</span>
-    <span class="num of">{m.of_amount({ amount: fmt.money(goal.amount, e.unit) })}</span>
-  </div>
-  <p class="num alt">{e.status === 'no_data' ? '' : approx + pctLine}</p>
-  <div class="bar">
-    <ProgressBar pct={e.pct} tone={barTone} label={m.progress_of({ name: goal.name })} />
-  </div>
-  <p class="line">{line}</p>
+  {#if floorView}
+    <div class="amt">
+      <span class="num cur" class:short={e.broken}>{fmt.money(floorView.gap, e.unit)}</span>
+      <span class="of">{e.broken ? m.below_floor_amt() : m.above_floor()}</span>
+    </div>
+    <p class="num alt">{approx}{floorView.now}</p>
+    <div
+      class="fbar"
+      class:short={e.broken}
+      role="img"
+      aria-label="{m.progress_of({ name: goal.name })}: {floorView.now}"
+    >
+      <span class="fill" style:width="{floorView.fill}%"></span>
+      <span class="tick" style:left="{floorView.mark}%"></span>
+    </div>
+  {:else}
+    <div class="amt">
+      <span class="num cur">{fmt.money(e.status === 'no_data' ? '0' : e.current, e.unit)}</span>
+      <span class="num of">{m.of_amount({ amount: fmt.money(goal.amount, e.unit) })}</span>
+    </div>
+    <p class="num alt">{e.status === 'no_data' ? '' : approx + pctLine}</p>
+    <div class="bar">
+      <ProgressBar pct={e.pct} tone={barTone} label={m.progress_of({ name: goal.name })} />
+    </div>
+    <p class="line">{line}</p>
+  {/if}
   {#if goal.pace && goal.targetMonth && !goal.pace.reached}
     <p class="pace num">
       {m.pace_line({
-        amount: fmt.money(goal.pace.perMonthNeeded, e.unit),
+        amount: perMonth,
         month: fmt.month(goal.targetMonth),
       })}
       {#if goal.pace.onPace === true}<Badge tone="ok">
@@ -186,6 +241,35 @@
   }
   .bar {
     margin-top: 14px;
+  }
+  .cur.short {
+    color: var(--bad-fg);
+  }
+  /* Floor bar: now, with the floor marked; red when below it. */
+  .fbar {
+    position: relative;
+    height: 10px;
+    margin: 16px 0 6px;
+    border-radius: 5px;
+    background: var(--surface-2);
+  }
+  .fbar .fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 5px;
+    background: var(--gold);
+  }
+  .fbar.short .fill {
+    background: var(--bad);
+  }
+  .fbar .tick {
+    position: absolute;
+    top: -5px;
+    bottom: -5px;
+    width: 3px;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background: var(--ink);
   }
   .line {
     margin: 10px 0 0;

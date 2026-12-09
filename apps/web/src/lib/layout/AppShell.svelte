@@ -43,7 +43,8 @@
 <div class="shell">
   <aside class="side">
     <div class="brand"><Logo /></div>
-    <NetWorthCard />
+    <!-- Goals shows net worth in its own summary; the card would repeat it. -->
+    {#if router.path !== '/'}<NetWorthCard />{/if}
     <nav aria-label={m.nav_main()}>
       {#each groups as g (g.group)}
         <span class="sec">{groupLabel(g.group)}</span>
@@ -71,9 +72,12 @@
 
   <main id="main" class="main" tabindex="-1">
     <div class="mhead">
-      <div class="mtop"><Logo inverse size={24} /><PriceStatus variant="mobile" /></div>
+      <div class="mtop">
+        <Logo inverse size={24} /><span class="mright">
+          <PriceStatus variant="mobile" /><CurrencyPills variant="menu" />
+        </span>
+      </div>
       <NetWorthCard variant="mobile" />
-      <CurrencyPills variant="pills" />
       <Mark size={160} class="mhead-motif" />
     </div>
     <div class="inner">
@@ -306,6 +310,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+    }
+    .mright {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
     .bnav {
       display: flex;

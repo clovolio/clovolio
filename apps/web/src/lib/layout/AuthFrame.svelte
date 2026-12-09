@@ -2,8 +2,6 @@
   import type { Snippet } from 'svelte';
   import Mark from '../ui/Mark.svelte';
   import Logo from '../ui/Logo.svelte';
-  import Badge from '../ui/Badge.svelte';
-  import { m } from '../i18n.ts';
   let { children, foot }: { children: Snippet; foot?: Snippet } = $props();
 </script>
 
@@ -11,7 +9,8 @@
   <Mark size={520} class="m1" />
   <Mark size={360} class="m2" />
   <main id="main" class="card" tabindex="-1">
-    <div class="head"><Logo /><span class="badge"><Badge>{m.login_badge()}</Badge></span></div>
+    <!-- "Self-hosted" is in the footer line under the card. -->
+    <div class="head"><Logo /></div>
     {@render children()}
   </main>
   {#if foot}<div class="foot">{@render foot()}</div>{/if}
@@ -60,9 +59,6 @@
     align-items: center;
     gap: 10px;
   }
-  .badge {
-    margin-left: auto;
-  }
   .foot {
     position: relative;
     font-size: 13px;
@@ -76,6 +72,10 @@
     }
     .card {
       padding: 22px 18px;
+    }
+    /* On a narrow screen the large top mark only shows as a stray band at the edge. */
+    .login :global(.m1) {
+      display: none;
     }
   }
 </style>
