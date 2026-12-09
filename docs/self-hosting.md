@@ -177,6 +177,6 @@ docker compose -f docker/docker-compose.yml exec clovolio clovolio create-user t
 
 ## 9. Settings reference
 
-Every setting is an environment variable; see the table in the [README](../README.md#configuration)
+Every setting is an environment variable; see the table in the [README](../README.md#supported-environment-variables)
 and `.env.example`. The server checks them on start and stops with a list of every problem it
 found.
