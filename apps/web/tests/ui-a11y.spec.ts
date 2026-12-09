@@ -29,18 +29,20 @@ test('login page has no WCAG A/AA violations', async ({ page }) => {
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
 });
 
-test('app pages have no WCAG A/AA violations', async ({ page }) => {
-  await login(page);
-  for (const path of PAGES) {
+// One test per page: each gets its own time (all pages in one test ran past 30 s on WebKit) and
+// a failure names the page.
+for (const path of PAGES) {
+  test(`${path} has no WCAG A/AA violations`, async ({ page }) => {
+    await login(page);
     await page.goto(path);
-    await expect(page.getByRole('heading', { level: 1 }).first(), path).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
     await page.waitForLoadState('networkidle');
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-    expect(
-      r.violations.map((v) => `${path} ${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`),
-    ).toEqual([]);
-  }
-});
+    expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual(
+      [],
+    );
+  });
+}
 
 test('every screen in Indonesian fits at 320, 390 and 1280 px', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'sets its own sizes');
