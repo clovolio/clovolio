@@ -121,6 +121,10 @@ export function importService(app: FastifyInstance) {
       const allUnits = [...new Set([...unitOf.values(), ctx.base])];
       // Each month's own rates from history, shown (and editable) per month in the wizard.
       const monthRates = new Map<string, { unit: string; value: string | null }[]>();
+      const run = await prices.prefetchHistory(
+        r.months.filter((m) => compareMonths(m.month, now) <= 0).map((m) => m.month),
+        allUnits,
+      );
       for (const m of r.months) {
         const units = [
           ...new Set(
@@ -134,7 +138,7 @@ export function importService(app: FastifyInstance) {
           monthRates.set(m.month, []);
           continue;
         }
-        const h = await prices.history(m.month, allUnits);
+        const h = await prices.history(m.month, allUnits, run);
         const usdPerBase = ctx.base === 'USD' ? '1' : h.rates[ctx.base];
         const list = ctx.base === 'USD' ? shown : ['USD', ...shown];
         monthRates.set(
@@ -236,6 +240,11 @@ export function importService(app: FastifyInstance) {
         sources: Record<string, 'history' | 'manual'>;
       }[] = [];
       const missing: Record<string, string[]> = {};
+      // One range call per source (and coin) for all months, then each month reads its cache.
+      const run = await prices.prefetchHistory(
+        toImport.map((m) => m.month),
+        allUnits,
+      );
       for (const m of toImport) {
         const units = m.values
           .filter((v) => !dec(v.amount).isZero())
@@ -245,7 +254,7 @@ export function importService(app: FastifyInstance) {
         // rate when one is found, as a check-in does, so it can be shown in other currencies.
         const keep = need.length || ctx.base === 'USD' ? need : [ctx.base];
         const history = keep.length
-          ? await prices.history(m.month, allUnits)
+          ? await prices.history(m.month, allUnits, run)
           : { rates: {}, sources: {} };
         const typed = opts.rates[m.month] ?? {};
         const typedBase =

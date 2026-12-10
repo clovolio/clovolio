@@ -8,12 +8,20 @@ All notable changes are documented here. The format follows
 
 ### Changed
 
+- Importing a sheet fetches past rates in ranges: one Frankfurter call for all months, one
+  CoinGecko range call per coin, and no CoinGecko call for months older than its 365-day window.
+  Frankfurter is now called at `api.frankfurter.dev/v1`.
 - The timeline keeps each saved month's total in memory (per check-in version and base currency)
   and computes each illiquid-asset growth factor once, so it no longer recomputes the whole
   history on every request. Restores and imports clear the cache.
 - The compose files run the published image `ghcr.io/clovolio/clovolio:1` instead of building
   from source; `docker/docker-compose.build.yml` still builds from a checkout. Upgrades are
   `docker compose pull` then `up -d`.
+
+### Fixed
+
+- A failed or rate-limited coin price lookup during import is retried on the next preview instead
+  of being remembered as "no rate" for a day.
 
 ### Security
 
