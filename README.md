@@ -6,7 +6,7 @@
 
 **Goal-first net worth tracker you host yourself**
 
-[User guide](docs/guide/README.md) | [Self-hosting](docs/self-hosting.md) | [Releases](https://github.com/clovolio/clovolio/releases) | [Architecture](docs/architecture.md) | [Contributing](CONTRIBUTING.md) | [Security](SECURITY.md)
+[Website](https://clovolio.github.io) | [Docs](https://clovolio.github.io/docs/) | [Install](https://clovolio.github.io/docs/installation/) | [FAQ](https://clovolio.github.io/docs/faq/) | [Releases](https://github.com/clovolio/clovolio/releases)
 
 [![CI](https://github.com/clovolio/clovolio/actions/workflows/ci.yml/badge.svg)](https://github.com/clovolio/clovolio/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/clovolio/clovolio)](https://github.com/clovolio/clovolio/releases/latest) [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
