@@ -19,7 +19,7 @@ export async function aiRoutes(app: FastifyInstance): Promise<void> {
 
   r.get(
     '/ai/settings',
-    { schema: { tags: ['ai'], response: { 200: Settings } }, preValidation: requireOwner },
+    { schema: { tags: ['ai'], response: { 200: Settings } }, preParsing: requireOwner },
     async (req) => svc.settings(userOf(req).householdId),
   );
 
@@ -27,7 +27,7 @@ export async function aiRoutes(app: FastifyInstance): Promise<void> {
     '/ai/settings',
     {
       schema: { tags: ['ai'], body: Settings, response: { 200: Settings } },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const u = userOf(req);
@@ -44,7 +44,7 @@ export async function aiRoutes(app: FastifyInstance): Promise<void> {
         // The exact JSON that would be sent to the provider.
         response: { 200: Type.Object({ payload: Type.Unknown() }), 404: ErrorBody },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const u = userOf(req);
@@ -60,7 +60,7 @@ export async function aiRoutes(app: FastifyInstance): Promise<void> {
         params: MonthParams,
         response: { 200: Type.Object({ summary: Type.Union([Summary, Type.Null()]) }) },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const u = userOf(req);
@@ -76,7 +76,7 @@ export async function aiRoutes(app: FastifyInstance): Promise<void> {
         params: MonthParams,
         response: { 200: Summary, 400: ErrorBody, 404: ErrorBody, 502: ErrorBody },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
       config: { rateLimit: { max: 10, timeWindow: '1 hour' } },
     },
     async (req) => {

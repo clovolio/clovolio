@@ -91,7 +91,7 @@ export async function buyRoutes(app: FastifyInstance): Promise<void> {
           400: ErrorBody,
         },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       checkAmount(req.body.amount);
@@ -151,7 +151,7 @@ export async function buyRoutes(app: FastifyInstance): Promise<void> {
     '/buys',
     {
       schema: { tags: ['buys'], response: { 200: Type.Object({ items: Type.Array(Buy) }) } },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const now = clock.now().toISOString();
@@ -194,7 +194,7 @@ export async function buyRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 201: Type.Object({ id: Type.String() }), 400: ErrorBody },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req, reply) => {
       checkAmount(req.body.amount);
@@ -236,7 +236,7 @@ export async function buyRoutes(app: FastifyInstance): Promise<void> {
           409: ErrorBody,
         },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const hh = userOf(req).householdId;

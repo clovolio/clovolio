@@ -1,12 +1,20 @@
 import cookie from '@fastify/cookie';
-import type { FastifyInstance, FastifyReply } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { isHttps } from '../config.ts';
 import { hashToken, newToken } from '../lib/tokens.ts';
 import { newId, nowIso } from '@clovolio/db';
+import { isApiRoute } from './security.ts';
 
 export const SESSION_COOKIE = 'clovolio_session';
 export const SHORT_SESSION_MS = 12 * 60 * 60 * 1000;
 export const LONG_SESSION_MS = 30 * 24 * 60 * 60 * 1000;
+/**
+ * "Known device": a signed user id, set on every successful login and sent only to the login
+ * route. It lets that browser past the per-email lockout and grants nothing else.
+ */
+export const DEVICE_COOKIE = 'clovolio_device';
+const DEVICE_MAX_AGE_S = 365 * 24 * 60 * 60;
+const DEVICE_PATH = '/api/v1/auth/login';
 
 export async function sessionPlugin(app: FastifyInstance): Promise<void> {
   await app.register(cookie, { secret: app.clovolio.config.sessionSecret, hook: 'onRequest' });
@@ -14,7 +22,7 @@ export async function sessionPlugin(app: FastifyInstance): Promise<void> {
   app.decorateRequest('sessionId', null);
 
   app.addHook('onRequest', async (req) => {
-    if (!req.url.startsWith('/api/')) return;
+    if (!isApiRoute(req)) return;
     const raw = req.cookies[SESSION_COOKIE];
     if (!raw) return;
     const unsigned = req.unsignCookie(raw);
@@ -78,6 +86,22 @@ export async function startSession(
     signed: true,
     ...(opts.remember ? { maxAge: ttl / 1000 } : {}),
   });
+  reply.setCookie(DEVICE_COOKIE, userId, {
+    path: DEVICE_PATH,
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: isHttps(config),
+    signed: true,
+    maxAge: DEVICE_MAX_AGE_S,
+  });
+}
+
+/** The user id of a valid "known device" cookie, or null (missing, unsigned or tampered). */
+export function knownDeviceUserId(req: FastifyRequest): string | null {
+  const raw = req.cookies[DEVICE_COOKIE];
+  if (!raw) return null;
+  const unsigned = req.unsignCookie(raw);
+  return unsigned.valid && unsigned.value ? unsigned.value : null;
 }
 
 export function clearSessionCookie(reply: FastifyReply): void {

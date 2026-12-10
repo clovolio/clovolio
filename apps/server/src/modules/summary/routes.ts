@@ -57,7 +57,7 @@ export async function summaryRoutes(app: FastifyInstance): Promise<void> {
           }),
         },
       },
-      preValidation: requireAuth,
+      preParsing: requireAuth,
     },
     async (req) => {
       const { db, clock, config } = app.clovolio;

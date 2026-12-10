@@ -35,7 +35,7 @@ export async function lifeEventRoutes(app: FastifyInstance): Promise<void> {
         tags: ['life-events'],
         response: { 200: Type.Object({ items: Type.Array(Event) }) },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const rows = await db
@@ -58,7 +58,7 @@ export async function lifeEventRoutes(app: FastifyInstance): Promise<void> {
         body: Type.Object({ month: MonthParam, name: Name }),
         response: { 201: Type.Object({ id: Type.String() }), 400: ErrorBody },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req, reply) => {
       const b = req.body;
@@ -93,7 +93,7 @@ export async function lifeEventRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 200: Ok, 400: ErrorBody, 404: ErrorBody, 409: ErrorBody },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const hh = userOf(req).householdId;
@@ -126,7 +126,7 @@ export async function lifeEventRoutes(app: FastifyInstance): Promise<void> {
     '/life-events/:id',
     {
       schema: { tags: ['life-events'], params: IdParams, response: { 200: Ok, 404: ErrorBody } },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const res = await db

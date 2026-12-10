@@ -4,7 +4,7 @@ import { Type } from 'typebox';
 import { Email, ErrorBody, Language, Name, Ok, Role } from '../../lib/schemas.ts';
 import { nowIso } from '@clovolio/db';
 import { requireAuth, userOf } from '../../plugins/guards.ts';
-import { clearSessionCookie, startSession } from '../../plugins/session.ts';
+import { clearSessionCookie, knownDeviceUserId, startSession } from '../../plugins/session.ts';
 import * as repo from './repo.ts';
 import { authService } from './service.ts';
 import { totpService } from './totp.ts';
@@ -64,7 +64,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     },
     async (req, reply) => {
       const body = req.body;
-      const user = await svc.login(body.email, body.password, req.ip);
+      const user = await svc.login(body.email, body.password, req.ip, knownDeviceUserId(req));
       if (user.totp_secret_enc)
         return { totpRequired: true as const, ticket: await totp.ticket(user.id, !!body.remember) };
       await svc.completeLogin(user, req.ip);
@@ -83,7 +83,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       schema: {
         tags: ['auth'],
         body: Type.Object({ ticket: Type.String({ minLength: 20, maxLength: 128 }), code: Code }),
-        response: { 200: MeBody, 400: ErrorBody, 401: ErrorBody },
+        response: { 200: MeBody, 400: ErrorBody, 401: ErrorBody, 429: ErrorBody },
       },
       config: { rateLimit: { max: 10, timeWindow: '15 minutes' } },
     },
@@ -106,7 +106,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
           200: Type.Object({ enabled: Type.Boolean(), recoveryCodesLeft: Type.Integer() }),
         },
       },
-      preValidation: requireAuth,
+      preParsing: requireAuth,
     },
     async (req) => totp.status(userOf(req).id),
   );
@@ -121,7 +121,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
           400: ErrorBody,
         },
       },
-      preValidation: requireAuth,
+      preParsing: requireAuth,
     },
     async (req) => totp.start(userOf(req).id),
   );
@@ -137,7 +137,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
           400: ErrorBody,
         },
       },
-      preValidation: requireAuth,
+      preParsing: requireAuth,
       config: { rateLimit: { max: 10, timeWindow: '15 minutes' } },
     },
     async (req, reply) => {
@@ -160,7 +160,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
         body: Type.Object({ password: Type.String({ minLength: 1, maxLength: 1024 }) }),
         response: { 200: Ok, 400: ErrorBody },
       },
-      preValidation: requireAuth,
+      preParsing: requireAuth,
     },
     async (req, reply) => {
       const u = userOf(req);
@@ -187,7 +187,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     '/auth/me',
     {
       schema: { tags: ['auth'], response: { 200: MeBody, 401: ErrorBody } },
-      preValidation: requireAuth,
+      preParsing: requireAuth,
     },
     async (req) => meOf(app, userOf(req).id),
   );
@@ -200,7 +200,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
         body: Type.Object({ name: Type.Optional(Name), language: Type.Optional(Language) }),
         response: { 200: MeBody, 401: ErrorBody },
       },
-      preValidation: requireAuth,
+      preParsing: requireAuth,
     },
     async (req) => {
       const u = userOf(req);
@@ -225,7 +225,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 200: Ok, 400: ErrorBody },
       },
-      preValidation: requireAuth,
+      preParsing: requireAuth,
     },
     async (req, reply) => {
       const body = req.body;

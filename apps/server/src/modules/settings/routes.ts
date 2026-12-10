@@ -35,7 +35,7 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
 
   r.get(
     '/settings',
-    { schema: { tags: ['settings'], response: { 200: Settings } }, preValidation: requireAuth },
+    { schema: { tags: ['settings'], response: { 200: Settings } }, preParsing: requireAuth },
     async (req) => view(userOf(req).householdId),
   );
 
@@ -51,7 +51,7 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 200: Settings, 409: ErrorBody },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const hh = userOf(req).householdId;
@@ -84,7 +84,7 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
         tags: ['settings'],
         response: { 200: Type.Object({ codes: Type.Array(Type.String()) }) },
       },
-      preValidation: requireAuth,
+      preParsing: requireAuth,
     },
     async (req) => ({ codes: await displayCurrencies(db, userOf(req).householdId) }),
   );
@@ -99,7 +99,7 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 200: Type.Object({ codes: Type.Array(Type.String()) }), 400: ErrorBody },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const hh = userOf(req).householdId;
@@ -132,7 +132,7 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
           }),
         },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async () => {
       const { config, dialect, prices } = app.clovolio;
@@ -165,7 +165,7 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
     '/server/upgrade-notice',
     {
       schema: { tags: ['settings'], response: { 200: Type.Object({ notice: Notice }) } },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async () => {
       const row = await app.clovolio.db
@@ -179,7 +179,7 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
 
   r.delete(
     '/server/upgrade-notice',
-    { schema: { tags: ['settings'], response: { 200: Ok } }, preValidation: requireOwner },
+    { schema: { tags: ['settings'], response: { 200: Ok } }, preParsing: requireOwner },
     async () => {
       await app.clovolio.db.deleteFrom('kv').where('key', '=', 'upgrade.notice').execute();
       return { ok: true as const };

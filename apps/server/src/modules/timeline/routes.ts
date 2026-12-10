@@ -46,7 +46,7 @@ export async function timelineRoutes(app: FastifyInstance): Promise<void> {
           }),
         },
       },
-      preValidation: requireAuth,
+      preParsing: requireAuth,
     },
     async (req) => {
       const [t, vis] = await Promise.all([

@@ -120,7 +120,12 @@ describe('login', () => {
       email: OWNER.email,
       password: OWNER.password,
     });
-    const c1 = String(short.headers['set-cookie']);
+    const sessionSetCookie = (res: typeof short) =>
+      [res.headers['set-cookie']]
+        .flat()
+        .map(String)
+        .find((c) => c.startsWith('clovolio_session='));
+    const c1 = sessionSetCookie(short);
     expect(c1).toMatch(/HttpOnly/i);
     expect(c1).toMatch(/SameSite=Lax/i);
     expect(c1).not.toMatch(/Max-Age/i);
@@ -129,7 +134,7 @@ describe('login', () => {
       password: OWNER.password,
       remember: true,
     });
-    expect(String(long.headers['set-cookie'])).toMatch(/Max-Age=2592000/);
+    expect(sessionSetCookie(long)).toMatch(/Max-Age=2592000/);
     const sessions = await t.db.db.selectFrom('sessions').select('token_hash').execute();
     expect(sessions.every((s) => /^[0-9a-f]{64}$/.test(s.token_hash))).toBe(true);
   });
@@ -208,6 +213,43 @@ describe('login', () => {
         })
       ).statusCode,
     ).toBe(200);
+  });
+
+  it('a browser that logged in before is not locked out by failures from elsewhere', async () => {
+    const first = await client(t.app)('POST', '/auth/login', {
+      email: OWNER.email,
+      password: OWNER.password,
+    });
+    const set = [first.headers['set-cookie']].flat().map(String);
+    const device = set.find((c) => c.startsWith('clovolio_device='));
+    expect(device).toMatch(/HttpOnly/i);
+    expect(device).toMatch(/SameSite=Lax/i);
+    const deviceCookie = device!.split(';')[0]!;
+    const login = (ip: string, password: string, cookie?: string) =>
+      t.app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/login',
+        remoteAddress: ip,
+        headers: { 'x-requested-with': 't', ...(cookie ? { cookie } : {}) },
+        payload: { email: OWNER.email, password },
+      });
+    for (let i = 0; i < 20; i++) await login(`198.51.100.${i}`, 'wrong password!');
+    expect((await login('203.0.113.7', OWNER.password)).json().error.code).toBe(
+      'too_many_attempts',
+    );
+    const value = deviceCookie.split('=')[1]!;
+    const unsigned = decodeURIComponent(value).replace(/\.[^.]+$/, '');
+    for (const forged of [
+      `clovolio_device=${encodeURIComponent(unsigned)}`,
+      `clovolio_device=${value.replace(/.$/, (c) => (c === 'a' ? 'b' : 'a'))}`,
+    ])
+      expect((await login('203.0.113.7', OWNER.password, forged)).json().error.code).toBe(
+        'too_many_attempts',
+      );
+    const ok = await login('203.0.113.7', OWNER.password, deviceCookie);
+    expect(ok.statusCode).toBe(200);
+    // The cookie is not a session: it does not log anyone in.
+    expect((await client(t.app, deviceCookie)('GET', '/auth/me')).statusCode).toBe(401);
   });
 
   it('rejects unsigned or tampered cookies', async () => {

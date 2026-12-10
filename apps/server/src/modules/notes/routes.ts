@@ -39,7 +39,7 @@ export async function noteRoutes(app: FastifyInstance): Promise<void> {
           }),
         },
       },
-      preValidation: requireAuth,
+      preParsing: requireAuth,
     },
     async (req) => {
       // Viewers see notes and lessons only when the owner shares them.
@@ -75,7 +75,7 @@ export async function noteRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 201: Type.Object({ id: Type.String() }), 400: ErrorBody, 404: ErrorBody },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req, reply) => {
       const { db, clock, config } = app.clovolio;

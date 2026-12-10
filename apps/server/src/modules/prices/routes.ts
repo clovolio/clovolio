@@ -85,7 +85,7 @@ export async function priceRoutes(app: FastifyInstance): Promise<void> {
           }),
         },
       },
-      preValidation: requireAuth,
+      preParsing: requireAuth,
     },
     async (req) => view(userOf(req).householdId),
   );
@@ -97,7 +97,7 @@ export async function priceRoutes(app: FastifyInstance): Promise<void> {
         tags: ['prices'],
         response: { 200: Type.Object({ crypto: RefreshResult, fiat: RefreshResult }) },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async () => ({
       crypto: await prices.refreshCrypto({ force: true }),
@@ -114,7 +114,7 @@ export async function priceRoutes(app: FastifyInstance): Promise<void> {
         body: Type.Object({ basePerUnit: PositiveDecimal }),
         response: { 200: Ok, 400: ErrorBody },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       if (dec(req.body.basePerUnit).isZero())
@@ -146,7 +146,7 @@ export async function priceRoutes(app: FastifyInstance): Promise<void> {
     '/prices/:unit/manual',
     {
       schema: { tags: ['prices'], params: Type.Object({ unit: UnitT }), response: { 200: Ok } },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       await prices.clearManual(req.params.unit);
@@ -168,7 +168,7 @@ export async function priceRoutes(app: FastifyInstance): Promise<void> {
           }),
         },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => ({
       month: req.query.month,

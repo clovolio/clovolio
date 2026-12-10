@@ -34,7 +34,7 @@ export async function backupRoutes(app: FastifyInstance): Promise<void> {
           400: ErrorBody,
         },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const u = userOf(req);
@@ -64,7 +64,7 @@ export async function backupRoutes(app: FastifyInstance): Promise<void> {
           400: ErrorBody,
         },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => svc.validate(userOf(req).householdId, req.body.content, req.body.passphrase),
   );
@@ -85,7 +85,7 @@ export async function backupRoutes(app: FastifyInstance): Promise<void> {
           400: ErrorBody,
         },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const u = userOf(req);
@@ -107,7 +107,7 @@ export async function backupRoutes(app: FastifyInstance): Promise<void> {
           }),
         },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const data = await exportData(app.clovolio.db, userOf(req).householdId);
@@ -123,7 +123,7 @@ export async function backupRoutes(app: FastifyInstance): Promise<void> {
 
   r.get(
     '/export.xlsx',
-    { schema: { tags: ['backup'] }, preValidation: requireOwner },
+    { schema: { tags: ['backup'] }, preParsing: requireOwner },
     async (req, reply) => {
       const buf = await svc.xlsx(userOf(req).householdId);
       const date = new Date().toISOString().slice(0, 10);

@@ -80,7 +80,7 @@ export async function checkinRoutes(app: FastifyInstance): Promise<void> {
           }),
         },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => svc.list(userOf(req).householdId, req.query.cursor, req.query.limit ?? 24),
   );
@@ -99,7 +99,7 @@ export async function checkinRoutes(app: FastifyInstance): Promise<void> {
           404: ErrorBody,
         },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => svc.get(userOf(req).householdId, req.params.month),
   );
@@ -131,7 +131,7 @@ export async function checkinRoutes(app: FastifyInstance): Promise<void> {
           }),
         },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => svc.form(userOf(req).householdId, req.params.month),
   );
@@ -154,7 +154,7 @@ export async function checkinRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 200: Result, 400: ErrorBody, 409: ErrorBody },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => svc.saveDraft(userOf(req).householdId, req.params.month, req.body),
   );
@@ -186,7 +186,7 @@ export async function checkinRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 200: Result, 400: ErrorBody, 404: ErrorBody, 409: ErrorBody },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => svc.save(userOf(req).householdId, req.params.month, req.body, userOf(req).id),
   );
@@ -204,7 +204,7 @@ export async function checkinRoutes(app: FastifyInstance): Promise<void> {
           body: Type.Object({ version: Version }),
           response: { 200: Result, 404: ErrorBody, 409: ErrorBody },
         },
-        preValidation: requireOwner,
+        preParsing: requireOwner,
       },
       async (req) => svc[action](userOf(req).householdId, req.params.month, req.body.version),
     );
@@ -279,7 +279,7 @@ export async function checkinRoutes(app: FastifyInstance): Promise<void> {
           409: ErrorBody,
         },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => svc.review(userOf(req).householdId, req.params.month, req.body.version),
   );

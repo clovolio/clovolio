@@ -47,7 +47,7 @@ export async function userRoutes(app: FastifyInstance): Promise<void> {
           }),
         },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => svc.list(userOf(req).householdId),
   );
@@ -67,7 +67,7 @@ export async function userRoutes(app: FastifyInstance): Promise<void> {
           400: ErrorBody,
         },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
       config: { rateLimit: { max: 20, timeWindow: '1 hour' } },
     },
     async (req, reply) => {
@@ -88,7 +88,7 @@ export async function userRoutes(app: FastifyInstance): Promise<void> {
         body: Type.Object({ role: Role }),
         response: { 200: Ok, 400: ErrorBody, 404: ErrorBody },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       await svc.setRole(userOf(req), req.params.id, req.body.role);
@@ -104,7 +104,7 @@ export async function userRoutes(app: FastifyInstance): Promise<void> {
         params: IdParams,
         response: { 200: Ok, 400: ErrorBody, 404: ErrorBody },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       await svc.remove(userOf(req), req.params.id);
@@ -116,7 +116,7 @@ export async function userRoutes(app: FastifyInstance): Promise<void> {
     '/invites/:id',
     {
       schema: { tags: ['users'], params: IdParams, response: { 200: Ok, 404: ErrorBody } },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       await svc.revokeInvite(userOf(req), req.params.id);
@@ -169,7 +169,7 @@ export async function userRoutes(app: FastifyInstance): Promise<void> {
     '/household/viewers',
     {
       schema: { tags: ['users'], response: { 200: Viewers } },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => viewerSettings(app.clovolio.db, userOf(req).householdId),
   );
@@ -178,7 +178,7 @@ export async function userRoutes(app: FastifyInstance): Promise<void> {
     '/household/viewers',
     {
       schema: { tags: ['users'], body: Viewers, response: { 200: Viewers } },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const u = userOf(req);

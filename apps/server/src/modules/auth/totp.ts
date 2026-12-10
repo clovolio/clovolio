@@ -15,17 +15,21 @@ import {
   otpauthUri,
   verifyTotp,
 } from '../../lib/totp.ts';
+import { LoginLimiter } from './limiter.ts';
 import * as repo from './repo.ts';
 
 const PENDING_MS = 10 * 60 * 1000;
 const TICKET_MS = 5 * 60 * 1000;
 const TICKET_TRIES = 5;
+/** Per user across tickets: a correct password must not buy unlimited code guesses. */
+const USER_TRIES = 10;
 
 const badCode = () => badRequest('invalid_code', 'This code is not right. Try the newest one.');
 
 export function totpService(app: FastifyInstance) {
   const { db, clock, config, audit } = app.clovolio;
   const secretKey = config.sessionSecret;
+  const perUser = new LoginLimiter(USER_TRIES);
 
   async function kvGet<T>(key: string): Promise<T | null> {
     const row = await db.selectFrom('kv').select('value').where('key', '=', key).executeTakeFirst();
@@ -208,6 +212,15 @@ export function totpService(app: FastifyInstance) {
       const u = await repo.findUserById(db, t.userId);
       if (!u?.totp_secret_enc)
         throw new AppError(401, 'login_expired', 'Log in again: this step expired.');
+      // Counted before the check, like the ticket tries; cleared on success.
+      const now = clock.now().getTime();
+      if (perUser.blocked(u.id, now))
+        throw new AppError(
+          429,
+          'too_many_attempts',
+          'Too many tries. Wait 15 minutes and try again.',
+        );
+      perUser.fail(u.id, now);
       const ok = /^\s*[\d\s]+$/.test(code)
         ? await useTotp(u.id, u.totp_secret_enc, code)
         : await useRecoveryCode(u.id, code);
@@ -215,6 +228,7 @@ export function totpService(app: FastifyInstance) {
         await audit({ householdId: u.household_id, userId: u.id, action: 'login.totp_failed' });
         throw badCode();
       }
+      perUser.clear(u.id);
       await forget();
       if (!/^\s*[\d\s]+$/.test(code))
         await audit({ householdId: u.household_id, userId: u.id, action: 'login.recovery_code' });
