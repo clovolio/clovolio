@@ -7,7 +7,7 @@ import type { Kysely } from 'kysely';
 import { currentMonth, goldGramFromPaxg, isUnitCode } from '@clovolio/core';
 import type { Database } from '@clovolio/db';
 import type { Clock } from '../../lib/time.ts';
-import type { PriceProvider, PriceQuote } from '../../extensions.ts';
+import type { HistoryRange, PriceProvider, PriceQuote } from '../../extensions.ts';
 
 export const CRYPTO_MIN_INTERVAL_MS = 30 * 60 * 1000;
 export const ACTIVE_WINDOW_MS = 30 * 60 * 1000;
@@ -30,6 +30,25 @@ async function kvSet(db: Db, key: string, value: string, now: string) {
     .executeTakeFirst();
   if (Number(r.numUpdatedRows) === 0)
     await db.insertInto('kv').values({ key, value, updated_at: now }).execute();
+}
+
+/** Units whose source failed during one batch of history lookups (`provider|unit`). */
+export interface HistoryRun {
+  failed: Set<string>;
+}
+
+interface MonthHistory {
+  key: string;
+  known: {
+    rates: Record<string, string>;
+    sources: Record<string, string>;
+    /** When a source that supports the unit answered with nothing (ISO time); older lists ignored. */
+    tried?: Record<string, string> | string[];
+  };
+  tried: Record<string, string>;
+  want: string[];
+  date: string;
+  answered: Set<string>;
 }
 
 export type RefreshResult =
@@ -234,79 +253,143 @@ export class PriceService {
       .execute();
   }
 
-  /** Rates on the last day of a past month (cached in kv). Missing units are simply absent. */
+  /**
+   * Rates on the last day of a past month (cached in kv). Missing units are simply absent. Pass the
+   * run from `prefetchHistory` so units whose source just failed are not asked again month by month.
+   */
   async history(
     month: string,
     units: readonly string[],
+    run?: HistoryRun,
   ): Promise<{ rates: Record<string, string>; sources: Record<string, string> }> {
-    const key = `prices.history.${month}`;
-    const cached = await kvGet(this.db, key);
-    const known: {
-      rates: Record<string, string>;
-      sources: Record<string, string>;
-      /** When a source that supports the unit answered with nothing (ISO time); older lists ignored. */
-      tried?: Record<string, string> | string[];
-    } = cached ? JSON.parse(cached) : { rates: {}, sources: {} };
-    const tried: Record<string, string> =
-      known.tried && !Array.isArray(known.tried) ? known.tried : {};
+    const [state] = await this.fillHistory([month], units, run);
+    const rates: Record<string, string> = {};
+    const sources: Record<string, string> = {};
+    for (const u of units) {
+      if (state!.known.rates[u]) {
+        rates[u] = state!.known.rates[u]!;
+        sources[u] = state!.known.sources[u]!;
+      }
+    }
+    return { rates, sources };
+  }
+
+  /**
+   * Fetch the history of many months at once (one range call per source, or per coin), into the
+   * per-month cache, so the `history` calls that follow find it there. Returns the run to pass on.
+   */
+  async prefetchHistory(months: readonly string[], units: readonly string[]): Promise<HistoryRun> {
+    const run: HistoryRun = { failed: new Set() };
+    await this.fillHistory(months, units, run);
+    return run;
+  }
+
+  private async fillHistory(months: readonly string[], units: readonly string[], run?: HistoryRun) {
+    const today = this.clock.now().toISOString().slice(0, 10);
     // A miss is remembered for a day, so a month with no history is not asked on every request,
     // but a temporary failure or a source set up later gets another try.
     const retryBefore = new Date(this.clock.now().getTime() - 24 * 60 * 60 * 1000).toISOString();
-    const missing = units.filter(
-      (u) => u !== 'USD' && !known.rates[u] && !(tried[u] && tried[u]! > retryBefore),
-    );
-    if (missing.length) {
+    const states: MonthHistory[] = [];
+    for (const month of new Set(months)) {
+      const key = `prices.history.${month}`;
+      const cached = await kvGet(this.db, key);
+      const known: MonthHistory['known'] = cached ? JSON.parse(cached) : { rates: {}, sources: {} };
+      const tried: Record<string, string> =
+        known.tried && !Array.isArray(known.tried) ? known.tried : {};
+      const missing = units.filter(
+        (u) => u !== 'USD' && !known.rates[u] && !(tried[u] && tried[u]! > retryBefore),
+      );
       const [y, m] = month.split('-').map(Number) as [number, number];
       const lastDay = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
-      const today = this.clock.now().toISOString().slice(0, 10);
-      const date = lastDay < today ? lastDay : today;
       const want =
         (missing.includes('GOLDG') || missing.includes('XAU')) && !missing.includes('PAXG')
           ? [...missing, 'PAXG']
           : missing;
-      const answered = new Set<string>();
-      for (const p of this.providers) {
-        if (!p.history) continue;
-        const forP = want.filter((u) => p.supports(u));
+      states.push({
+        key,
+        known,
+        tried,
+        want,
+        date: lastDay < today ? lastDay : today,
+        answered: new Set(),
+      });
+    }
+    const open = states.filter((s) => s.want.length);
+    for (const p of this.providers) {
+      if (!p.history && !p.historyRange) continue;
+      // Per unit, the dates this source can be asked for (inside its window, not just failed).
+      const asks = new Map<MonthHistory, string[]>();
+      const want: Record<string, string[]> = {};
+      const oldest = p.historyWindowDays
+        ? new Date(Date.parse(today) - p.historyWindowDays * 86_400_000).toISOString().slice(0, 10)
+        : '';
+      for (const s of open) {
+        const forP = s.want.filter(
+          (u) => p.supports(u) && s.date >= oldest && !run?.failed.has(`${p.id}|${u}`),
+        );
         if (!forP.length) continue;
-        try {
-          for (const q of await p.history(forP, date)) {
-            known.rates[q.unit] = q.usdPerUnit;
-            known.sources[q.unit] = q.source;
-          }
-          for (const u of forP) answered.add(u);
-        } catch (e) {
-          this.log.warn({ provider: p.id, err: (e as Error).message }, 'rate history failed');
+        asks.set(s, forP);
+        for (const u of forP) (want[u] ??= []).push(s.date);
+      }
+      if (!asks.size) continue;
+      let res: HistoryRange;
+      try {
+        res = p.historyRange ? await p.historyRange(want) : await this.perDate(p, want);
+      } catch (e) {
+        this.log.warn({ provider: p.id, err: (e as Error).message }, 'rate history failed');
+        res = { quotes: {}, failed: Object.keys(want) };
+      }
+      if (res.failed.length)
+        this.log.warn({ provider: p.id, units: res.failed }, 'rate history failed');
+      for (const u of res.failed) run?.failed.add(`${p.id}|${u}`);
+      for (const [s, forP] of asks) {
+        for (const q of res.quotes[s.date] ?? []) {
+          if (!forP.includes(q.unit)) continue;
+          s.known.rates[q.unit] = q.usdPerUnit;
+          s.known.sources[q.unit] = q.source;
         }
+        // A unit whose call failed was not answered: it is asked again next time.
+        for (const u of forP) if (!res.failed.includes(u)) s.answered.add(u);
       }
+    }
+    const at = this.clock.now().toISOString();
+    for (const s of open) {
       // Gold per gram and per ounce come from PAXG, so they were answered when PAXG was.
-      if (answered.has('PAXG')) {
-        answered.add('GOLDG');
-        answered.add('XAU');
+      if (s.answered.has('PAXG')) {
+        s.answered.add('GOLDG');
+        s.answered.add('XAU');
       }
-      // Only units some source could answer for count as tried; unsupported ones are asked again.
-      const at = this.clock.now().toISOString();
-      for (const u of want) if (answered.has(u) && !known.rates[u]) tried[u] = at;
-      known.tried = tried;
-      if (known.rates.PAXG && !known.rates.GOLDG) {
-        known.rates.GOLDG = goldGramFromPaxg(known.rates.PAXG);
-        known.sources.GOLDG = 'derived-paxg';
+      // Only units some source answered for count as tried; unsupported ones are asked again.
+      for (const u of s.want) if (s.answered.has(u) && !s.known.rates[u]) s.tried[u] = at;
+      s.known.tried = s.tried;
+      if (s.known.rates.PAXG && !s.known.rates.GOLDG) {
+        s.known.rates.GOLDG = goldGramFromPaxg(s.known.rates.PAXG);
+        s.known.sources.GOLDG = 'derived-paxg';
       }
-      if (known.rates.PAXG && !known.rates.XAU) {
-        known.rates.XAU = known.rates.PAXG;
-        known.sources.XAU = 'derived-paxg';
+      if (s.known.rates.PAXG && !s.known.rates.XAU) {
+        s.known.rates.XAU = s.known.rates.PAXG;
+        s.known.sources.XAU = 'derived-paxg';
       }
-      await kvSet(this.db, key, JSON.stringify(known), this.clock.now().toISOString());
+      await kvSet(this.db, s.key, JSON.stringify(s.known), at);
     }
-    const rates: Record<string, string> = {};
-    const sources: Record<string, string> = {};
-    for (const u of units) {
-      if (known.rates[u]) {
-        rates[u] = known.rates[u]!;
-        sources[u] = known.sources[u]!;
+    return states;
+  }
+
+  /** A source with only `history`: one call per date, like before. */
+  private async perDate(p: PriceProvider, want: Record<string, string[]>): Promise<HistoryRange> {
+    const byDate = new Map<string, string[]>();
+    for (const [u, dates] of Object.entries(want))
+      for (const d of dates) byDate.set(d, [...(byDate.get(d) ?? []), u]);
+    const out: HistoryRange = { quotes: {}, failed: [] };
+    for (const [date, us] of byDate) {
+      try {
+        out.quotes[date] = await p.history!(us, date);
+      } catch (e) {
+        this.log.warn({ provider: p.id, err: (e as Error).message }, 'rate history failed');
+        for (const u of us) if (!out.failed.includes(u)) out.failed.push(u);
       }
     }
-    return { rates, sources };
+    return out;
   }
 
   /** Job entry: crypto while active, fiat when a day old. */

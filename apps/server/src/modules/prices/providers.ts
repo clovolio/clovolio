@@ -3,7 +3,7 @@
  * `fetch` is injected so tests never touch the network.
  */
 import { UNITS, toDecimalString, dec } from '@clovolio/core';
-import type { PriceProvider, PriceQuote } from '../../extensions.ts';
+import type { HistoryRange, PriceProvider, PriceQuote } from '../../extensions.ts';
 
 export type Fetch = typeof fetch;
 
@@ -29,7 +29,10 @@ async function getJson(
     headers: { accept: 'application/json', ...headers },
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  if (!res.ok) throw new Error(`${new URL(url).host} responded ${res.status}`);
+  if (!res.ok)
+    throw Object.assign(new Error(`${new URL(url).host} responded ${res.status}`), {
+      status: res.status,
+    });
   return res.json();
 }
 
@@ -64,25 +67,42 @@ export function coinGeckoProvider(apiKey: string, f: Fetch = fetch): PriceProvid
       }
       return out;
     },
-    // Demo keys cover about the last 365 days; older months fall back to typed rates.
+    // Demo keys cover the last 365 days; older months are not asked (the user types those rates).
+    historyWindowDays: 364,
     async history(units, date) {
-      const [y, m, d] = date.split('-');
-      const out: PriceQuote[] = [];
-      for (const u of units.filter((x) => x in COINGECKO_IDS)) {
-        try {
-          const data = (await getJson(
-            f,
-            `https://api.coingecko.com/api/v3/coins/${COINGECKO_IDS[u]}/history?date=${d}-${m}-${y}&localization=false`,
-            headers,
-          )) as {
-            market_data?: { current_price?: { usd?: number } };
-          };
-          const v = decimalFromApi(data.market_data?.current_price?.usd);
-          if (v) out.push({ unit: u, usdPerUnit: v, source: 'coingecko' });
-        } catch {
-          // Missing history for one coin is fine; the user types that rate.
-        }
-      }
+      const r = await this.historyRange!(Object.fromEntries(units.map((u) => [u, [date]])));
+      return r.quotes[date] ?? [];
+    },
+    // One market_chart/range call per coin, daily points (00:00 UTC) like the single-day endpoint.
+    async historyRange(want) {
+      const out: HistoryRange = { quotes: {}, failed: [] };
+      await Promise.all(
+        Object.entries(want)
+          .filter(([u, dates]) => u in COINGECKO_IDS && dates.length)
+          .map(async ([u, dates]) => {
+            const sorted = [...dates].sort();
+            const from = Date.parse(sorted[0]!) / 1000;
+            const to = Date.parse(sorted[sorted.length - 1]!) / 1000 + 86_399;
+            try {
+              const data = (await getJson(
+                f,
+                `https://api.coingecko.com/api/v3/coins/${COINGECKO_IDS[u]}/market_chart/range?vs_currency=usd&from=${from}&to=${to}&interval=daily&precision=full`,
+                headers,
+              )) as { prices?: [number, number][] };
+              const byDay = new Map<string, unknown>();
+              for (const [ms, price] of data.prices ?? [])
+                byDay.set(new Date(ms).toISOString().slice(0, 10), price);
+              for (const date of dates) {
+                const v = decimalFromApi(byDay.get(date));
+                if (v)
+                  (out.quotes[date] ??= []).push({ unit: u, usdPerUnit: v, source: 'coingecko' });
+              }
+            } catch (e) {
+              // No data for this coin (404) is an answer; anything else is a failure to retry.
+              if ((e as { status?: number }).status !== 404) out.failed.push(u);
+            }
+          }),
+      );
       return out;
     },
   };
@@ -131,13 +151,38 @@ export function fiatProvider(f: Fetch = fetch): PriceProvider {
       return fromUsdBased(data.rates, units, 'exchangerate-api');
     },
     async history(units, date) {
-      const want = units.filter((u) => ECB.has(u) && u !== 'USD');
-      if (!want.length) return [];
-      const data = (await getJson(
-        f,
-        `https://api.frankfurter.app/${date}?from=USD&to=${want.join(',')}`,
-      )) as { rates?: Record<string, number> };
-      return fromUsdBased(data.rates ?? {}, want, 'frankfurter');
+      const r = await this.historyRange!(Object.fromEntries(units.map((u) => [u, [date]])));
+      if (r.failed.length) throw new Error('frankfurter history failed');
+      return r.quotes[date] ?? [];
+    },
+    // One time-series call for the whole range; each date takes the latest rate on or before it
+    // (the ECB publishes on business days only).
+    async historyRange(want) {
+      const units = Object.keys(want).filter((u) => ECB.has(u) && u !== 'USD');
+      const dates = [...new Set(units.flatMap((u) => want[u]!))].sort();
+      if (!dates.length) return { quotes: {}, failed: [] };
+      try {
+        const data = (await getJson(
+          f,
+          `https://api.frankfurter.dev/v1/${dates[0]}..${dates[dates.length - 1]}?from=USD&to=${units.join(',')}`,
+        )) as { rates?: Record<string, Record<string, unknown>> };
+        const days = Object.keys(data.rates ?? {}).sort();
+        const quotes: Record<string, PriceQuote[]> = {};
+        for (const date of dates) {
+          let day: string | undefined;
+          for (const d of days) if (d <= date) day = d;
+          if (!day) continue;
+          const q = fromUsdBased(
+            data.rates![day]!,
+            units.filter((u) => want[u]!.includes(date)),
+            'frankfurter',
+          );
+          if (q.length) quotes[date] = q;
+        }
+        return { quotes, failed: [] };
+      } catch {
+        return { quotes: {}, failed: units };
+      }
     },
   };
 }

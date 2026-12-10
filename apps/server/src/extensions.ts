@@ -30,6 +30,21 @@ export interface PriceProvider {
   fetch(units: readonly string[]): Promise<PriceQuote[]>;
   /** Prices on a past date (YYYY-MM-DD), where the provider has history. */
   history?(units: readonly string[], date: string): Promise<PriceQuote[]>;
+  /**
+   * Optional batch form of `history`: past prices for many dates in as few calls as the source
+   * allows. `want` maps each unit to the dates (YYYY-MM-DD) asked for it. Answers go in `quotes`
+   * by date; a unit whose call failed (network, rate limit, server error) is listed in `failed`
+   * so it is asked again next time. A unit with neither a quote nor a failure had no rate.
+   * Without it, the service calls `history` once per date.
+   */
+  historyRange?(want: Readonly<Record<string, readonly string[]>>): Promise<HistoryRange>;
+  /** How many days back `history` reaches, when limited (older dates are not asked). */
+  historyWindowDays?: number;
+}
+
+export interface HistoryRange {
+  quotes: Record<string, PriceQuote[]>;
+  failed: string[];
 }
 
 export interface Notification {

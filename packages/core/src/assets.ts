@@ -4,7 +4,7 @@
  * between records the value grows or shrinks at that rate, month by month. They never count in
  * goals, which measure liquid money only.
  */
-import { type DecimalString, dec, toDecimalString } from './money.ts';
+import { type DecimalString, type Dec, dec, toDecimalString } from './money.ts';
 import { type Month, addMonths, compareMonths, monthsBetween } from './months.ts';
 
 export const ASSET_KINDS = ['property', 'vehicle', 'business', 'other'] as const;
@@ -43,16 +43,33 @@ function latestRecord(asset: AssetSpec, month: Month) {
   return best;
 }
 
-/** The asset's value in a month, in its own currency, or null before it was bought or once sold. */
-export function assetValueAt(asset: AssetSpec, month: Month, decimals = 0): DecimalString | null {
+/** Growth factors by (yearly rate, months since the last record); share one across many calls. */
+export const growthFactors = (): Map<string, Dec> => new Map();
+
+/**
+ * The asset's value in a month, in its own currency, or null before it was bought or once sold.
+ * Pass a `growthFactors()` map to compute each power once per (rate, months) pair.
+ */
+export function assetValueAt(
+  asset: AssetSpec,
+  month: Month,
+  decimals = 0,
+  memo?: Map<string, Dec>,
+): DecimalString | null {
   if (compareMonths(month, asset.acquiredMonth) < 0) return null;
   if (asset.soldMonth && compareMonths(month, asset.soldMonth) >= 0) return null;
   const from = latestRecord(asset, month);
   if (!from) return null;
-  const years = dec(String(monthsBetween(from.month, month))).dividedBy(dec('12'));
-  const factor = dec('1')
-    .plus(dec(asset.ratePct).dividedBy(dec('100')))
-    .pow(years);
+  const elapsed = monthsBetween(from.month, month);
+  const key = `${asset.ratePct}|${elapsed}`;
+  let factor = memo?.get(key);
+  if (!factor) {
+    const years = dec(String(elapsed)).dividedBy(dec('12'));
+    factor = dec('1')
+      .plus(dec(asset.ratePct).dividedBy(dec('100')))
+      .pow(years);
+    memo?.set(key, factor);
+  }
   return toDecimalString(dec(from.value).times(factor).toDecimalPlaces(decimals, 4));
 }
 

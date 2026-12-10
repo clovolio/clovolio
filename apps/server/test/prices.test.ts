@@ -42,12 +42,15 @@ describe('providers', () => {
   it('fiat rates are inverted from USD quotes; history uses Frankfurter for ECB currencies', async () => {
     const calls: Call[] = [];
     const p = fiatProvider(
-      fakeFetch({ 'open.er-api.com': FIAT, 'frankfurter.app': { rates: { IDR: 16000 } } }, calls),
+      fakeFetch(
+        { 'open.er-api.com': FIAT, 'frankfurter.dev': { rates: { '2026-10-30': { IDR: 16000 } } } },
+        calls,
+      ),
     );
     const q = await p.fetch(['IDR', 'SGD', 'BTC']);
     expect(q.find((x) => x.unit === 'IDR')!.usdPerUnit.startsWith('0.0000606060606')).toBe(true);
     const h = await p.history!(['IDR', 'SAR'], '2026-10-31');
-    expect(calls.at(-1)!.url).toContain('/2026-10-31?from=USD&to=IDR');
+    expect(calls.at(-1)!.url).toContain('/v1/2026-10-31..2026-10-31?from=USD&to=IDR');
     expect(h).toEqual([{ unit: 'IDR', usdPerUnit: '0.0000625', source: 'frankfurter' }]);
   });
   it('prices XAUT (Tether Gold) through CoinGecko', async () => {
@@ -76,8 +79,8 @@ describe('price cache and API', () => {
       {
         'simple/price': SIMPLE,
         'open.er-api.com': FIAT,
-        '/coins/bitcoin/history': { market_data: { current_price: { usd: 70000 } } },
-        'frankfurter.app': { rates: { IDR: 16000 } },
+        '/coins/bitcoin/market_chart/range': { prices: [[Date.parse('2026-10-31'), 70000]] },
+        'frankfurter.dev': { rates: { '2026-10-30': { IDR: 16000 } } },
       },
       calls,
     );
@@ -180,7 +183,7 @@ describe('price cache and API', () => {
         coinGeckoProvider(
           'k',
           fakeFetch({
-            '/coins/bitcoin/history': { market_data: { current_price: { usd: 70000 } } },
+            '/coins/bitcoin/market_chart/range': { prices: [[Date.parse('2026-10-31'), 70000]] },
           }),
         ),
       ],
@@ -192,7 +195,7 @@ describe('price cache and API', () => {
 
   it('derives past gold ounce and gram prices from PAXG history', async () => {
     const f = fakeFetch({
-      '/coins/pax-gold/history': { market_data: { current_price: { usd: 3110.34768 } } },
+      '/coins/pax-gold/market_chart/range': { prices: [[Date.parse('2026-10-31'), 3110.34768]] },
     });
     t = await makeApp({ builtInPriceProviders: [coinGeckoProvider('k', f)] });
     const h = await t.app.clovolio.prices.history('2026-10', ['XAU', 'GOLDG']);
