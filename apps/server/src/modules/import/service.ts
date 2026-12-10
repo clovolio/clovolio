@@ -27,6 +27,7 @@ import { newId, nowIso } from '@clovolio/db';
 import { AppError, badRequest } from '../../lib/errors.ts';
 import { findHousehold } from '../auth/repo.ts';
 import { listHoldings, listPlatforms } from '../platforms/repo.ts';
+import { clearTotalsCache } from '../timeline/totals-cache.ts';
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const MAX_ROWS = 100_000;
@@ -391,6 +392,7 @@ export function importService(app: FastifyInstance) {
           }
         }
       });
+      clearTotalsCache(app.clovolio.db);
       await app.clovolio.audit({
         householdId,
         userId: null,

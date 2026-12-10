@@ -5,6 +5,7 @@ import {
   DEFAULT_ASSET_RATES,
   assetCheckDue,
   assetValueAt,
+  growthFactors,
   isAssetKind,
 } from '../src/assets.ts';
 
@@ -32,6 +33,21 @@ describe('asset kinds', () => {
     });
     expect(isAssetKind('vehicle')).toBe(true);
     expect(isAssetKind('boat')).toBe(false);
+  });
+});
+
+describe('growth factor memo', () => {
+  it('computes the power once per (rate, months) pair and returns the same values', () => {
+    const memo = growthFactors();
+    const months = ['2025-04', '2026-04', '2027-04', '2027-10'];
+    const plain = months.map((m) => assetValueAt(house, m, 0));
+    const fast = months.map((m) => assetValueAt(house, m, 0, memo));
+    expect(fast).toEqual(plain);
+    expect(memo.size).toBe(4);
+    // A second asset with the same rate and age reuses the entries.
+    const twin = { ...house, values: [{ month: '2025-04', value: '1' }] };
+    expect(assetValueAt(twin, '2026-04', 0, memo)).toBe(assetValueAt(twin, '2026-04', 0));
+    expect(memo.size).toBe(4);
   });
 });
 

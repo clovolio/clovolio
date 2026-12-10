@@ -7,6 +7,7 @@ import { listHoldings } from '../platforms/repo.ts';
 import { savedSnapshots } from '../checkins/repo.ts';
 import { illiquidByMonth, loadAssets, valueAt } from '../assets/service.ts';
 import type { PriceService } from '../prices/service.ts';
+import { totalsCache } from './totals-cache.ts';
 
 type Db = Kysely<Database>;
 
@@ -40,16 +41,30 @@ export async function buildTimeline(db: Db, prices: PriceService, householdId: s
     unit: h.unit,
   }));
   const snaps = new Map(saved.map((s) => [s.month, s]));
+  // A cached total is valid for the same check-in version, base currency and holding setup.
+  const cached = totalsCache(db);
+  const setup = `${base}|${placed.map((h) => `${h.id}:${h.platformId}:${h.assetClass}:${h.unit}`).join(',')}`;
   const months = [];
+  const live = new Set<string>();
   for (const s of saved) {
-    let total: string | null = null;
-    try {
-      total = snapshotTotals(placed, s.values, s.rates, base).total;
-    } catch (e) {
-      if (!(e instanceof MissingRateError)) throw e;
+    const key = `${householdId}|${s.id}|${s.version}|${setup}`;
+    live.add(key);
+    let total: string | null;
+    if (cached.has(key)) total = cached.get(key)!;
+    else {
+      total = null;
+      try {
+        total = snapshotTotals(placed, s.values, s.rates, base).total;
+      } catch (e) {
+        if (!(e instanceof MissingRateError)) throw e;
+      }
+      cached.set(key, total);
     }
     months.push({ month: s.month, total });
   }
+  // Drop this household's entries for versions that no longer exist, so the map stays small.
+  for (const key of cached.keys())
+    if (key.startsWith(`${householdId}|`) && !live.has(key)) cached.delete(key);
   const illiquid = illiquidByMonth(
     assets,
     months.map((m) => m.month),

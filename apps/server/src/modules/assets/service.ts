@@ -7,6 +7,7 @@ import {
   assetValueAt,
   convert,
   getUnit,
+  growthFactors,
   mergeRates,
 } from '@clovolio/core';
 import type { Database } from '@clovolio/db';
@@ -57,8 +58,12 @@ export async function loadAssets(db: Db, householdId: string): Promise<LoadedAss
 }
 
 /** One asset's value in a month, in its own currency (rounded to the currency's decimals). */
-export function valueAt(a: LoadedAsset, month: string): string | null {
-  return assetValueAt(a, month, getUnit(a.currency).decimals);
+export function valueAt(
+  a: LoadedAsset,
+  month: string,
+  memo?: ReturnType<typeof growthFactors>,
+): string | null {
+  return assetValueAt(a, month, getUnit(a.currency).decimals, memo);
 }
 
 /**
@@ -73,11 +78,12 @@ export function illiquidByMonth(
   cache: Record<string, string>,
 ): Record<string, string> {
   const out: Record<string, string> = {};
+  const memo = growthFactors(); // one power per (rate, months since record) pair
   for (const m of months) {
     const rates = mergeRates(cache, monthRates(m));
     let total = '0';
     for (const a of assets) {
-      const v = valueAt(a, m);
+      const v = valueAt(a, m, memo);
       if (v === null) continue;
       try {
         total = add(total, convert(v, a.currency, base, rates));

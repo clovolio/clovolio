@@ -8,6 +8,9 @@ All notable changes are documented here. The format follows
 
 ### Changed
 
+- The timeline keeps each saved month's total in memory (per check-in version and base currency)
+  and computes each illiquid-asset growth factor once, so it no longer recomputes the whole
+  history on every request. Restores and imports clear the cache.
 - The compose files run the published image `ghcr.io/clovolio/clovolio:1` instead of building
   from source; `docker/docker-compose.build.yml` still builds from a checkout. Upgrades are
   `docker compose pull` then `up -d`.

@@ -20,6 +20,7 @@ import {
   validateBackup,
 } from '@clovolio/core';
 import type { Database } from '@clovolio/db';
+import { clearTotalsCache } from '../timeline/totals-cache.ts';
 import { AppError, badRequest } from '../../lib/errors.ts';
 import {
   BadEnvelopeError,
@@ -254,6 +255,7 @@ export function backupService(app: FastifyInstance) {
               .execute();
         }
       });
+      clearTotalsCache(db);
       await audit({ householdId, userId, action: 'backup.restore', meta: { mode } });
       return { ok: true as const, mode };
     },
