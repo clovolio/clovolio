@@ -105,7 +105,7 @@ export async function goalRoutes(app: FastifyInstance): Promise<void> {
           }),
         },
       },
-      preValidation: requireAuth,
+      preParsing: requireAuth,
     },
     async (req) => {
       const [res, vis] = await Promise.all([
@@ -124,7 +124,7 @@ export async function goalRoutes(app: FastifyInstance): Promise<void> {
         body: Type.Object(GoalFields),
         response: { 201: Type.Object({ id: Type.String() }), 400: ErrorBody },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req, reply) =>
       reply.status(201).send({ id: await svc.create(userOf(req).householdId, req.body) }),
@@ -154,7 +154,7 @@ export async function goalRoutes(app: FastifyInstance): Promise<void> {
           409: ErrorBody,
         },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       await svc.update(userOf(req).householdId, req.params.id, req.body);
@@ -185,7 +185,7 @@ export async function goalRoutes(app: FastifyInstance): Promise<void> {
           404: ErrorBody,
         },
       },
-      preValidation: requireAuth,
+      preParsing: requireAuth,
     },
     async (req) => {
       const [res, vis] = await Promise.all([
@@ -212,7 +212,7 @@ export async function goalRoutes(app: FastifyInstance): Promise<void> {
         querystring: Type.Object({ version: Version }),
         response: { 200: Type.Object({ ok: Type.Literal(true) }), 404: ErrorBody, 409: ErrorBody },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       await svc.archive(userOf(req).householdId, req.params.id, req.query.version);

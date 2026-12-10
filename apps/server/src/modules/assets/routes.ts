@@ -96,7 +96,7 @@ export async function assetRoutes(app: FastifyInstance): Promise<void> {
           }),
         },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const hh = userOf(req).householdId;
@@ -159,7 +159,7 @@ export async function assetRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 201: Type.Object({ id: Type.String() }), 400: ErrorBody },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req, reply) => {
       const b = req.body;
@@ -217,7 +217,7 @@ export async function assetRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 200: Ok, 400: ErrorBody, 404: ErrorBody, 409: ErrorBody },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const b = req.body;
@@ -250,7 +250,7 @@ export async function assetRoutes(app: FastifyInstance): Promise<void> {
     '/assets/:id',
     {
       schema: { tags: ['assets'], params: IdParams, response: { 200: Ok, 404: ErrorBody } },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const hh = userOf(req).householdId;
@@ -276,7 +276,7 @@ export async function assetRoutes(app: FastifyInstance): Promise<void> {
         }),
         response: { 200: Ok, 400: ErrorBody, 404: ErrorBody },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const hh = userOf(req).householdId;
@@ -328,7 +328,7 @@ export async function assetRoutes(app: FastifyInstance): Promise<void> {
         params: Type.Object({ id: Type.String(), month: MonthParam }),
         response: { 200: Ok, 400: ErrorBody, 404: ErrorBody },
       },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const a = await find(userOf(req).householdId, req.params.id);

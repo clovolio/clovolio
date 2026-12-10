@@ -61,6 +61,70 @@ describe('security review fixes', () => {
     expect(r.json().error.code).toBe('too_many_attempts');
   });
 
+  it('percent-encoded API paths still need the CSRF header', async () => {
+    t = await makeApp();
+    for (const url of ['/%61pi/v1/setup', '/api/v1/%73etup']) {
+      const res = await T().app.inject({ method: 'POST', url, payload: OWNER });
+      expect(res.statusCode).toBe(403);
+      expect(res.json().error.code).toBe('csrf');
+    }
+  });
+
+  it('percent-encoded API paths still count against route rate limits', async () => {
+    t = await makeApp();
+    const codes: number[] = [];
+    for (let i = 0; i < 15; i++) {
+      const res = await T().app.inject({
+        method: 'POST',
+        url: '/%61pi/v1/auth/totp',
+        headers: { 'x-requested-with': 't' },
+        payload: { ticket: 'x'.repeat(40), code: '000000' },
+      });
+      codes.push(res.statusCode);
+    }
+    expect(codes.slice(0, 10).every((c) => c === 401)).toBe(true);
+    expect(codes.slice(10).every((c) => c === 429)).toBe(true);
+  });
+
+  it('percent-encoded API paths still read the session', async () => {
+    t = await makeApp();
+    const { cookie } = await setupOwner(t.app);
+    const res = await t.app.inject({
+      method: 'GET',
+      url: '/%61pi/v1/auth/me',
+      headers: { cookie },
+    });
+    expect(res.statusCode).toBe(200);
+  });
+
+  it('checks the login before parsing a large body', async () => {
+    t = await makeApp();
+    await setupOwner(t.app);
+    for (const url of [
+      '/api/v1/backup/validate',
+      '/api/v1/backup/restore',
+      '/api/v1/import/parse',
+      '/api/v1/import/preview',
+      '/api/v1/import/commit',
+    ]) {
+      const res = await T().app.inject({
+        method: 'POST',
+        url,
+        headers: { 'x-requested-with': 't', 'content-type': 'application/json' },
+        payload: '{"content": broken',
+      });
+      expect(res.statusCode, url).toBe(401);
+    }
+  });
+
+  it('requests without a session still count against the global limit', async () => {
+    t = await makeApp({}, { RATE_LIMIT_PER_MINUTE: '60' });
+    const codes = new Set<number>();
+    for (let i = 0; i < 61; i++)
+      codes.add((await T().app.inject({ method: 'GET', url: '/api/v1/auth/me' })).statusCode);
+    expect([...codes]).toEqual([401, 429]);
+  });
+
   it('invite tokens do not reach the logs', async () => {
     t = await makeApp({ mailer: null });
     const { api } = await setupOwner(t.app);

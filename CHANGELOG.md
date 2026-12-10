@@ -12,6 +12,20 @@ All notable changes are documented here. The format follows
   from source; `docker/docker-compose.build.yml` still builds from a checkout. Upgrades are
   `docker compose pull` then `up -d`.
 
+### Security
+
+- The CSRF header check, the rate limits and the session now apply to every API request,
+  however its path is written (a percent-encoded path could skip them before).
+- The second login step allows at most 10 wrong codes per user in 15 minutes, across all
+  login tickets, not only 5 per ticket.
+- First-run setup no longer hashes a password once the server is set up.
+- Login and owner checks run before the request body is read, so requests without a valid
+  session can no longer make the server parse large bodies.
+- Many failed logins for one email from other addresses no longer lock out a browser where that
+  user logged in before. A signed, HttpOnly "known device" cookie, sent only to the login route,
+  lets that browser past the per-email pause; it grants nothing else. The limit per address and
+  email is unchanged.
+
 ## [1.0.0] - 2026-12-09
 
 The first release of the self-hosted edition.

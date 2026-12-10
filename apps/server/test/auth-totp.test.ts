@@ -111,6 +111,35 @@ describe('two-step login', () => {
     );
   });
 
+  it('caps wrong codes per user across new tickets', async () => {
+    const { secret } = await enable();
+    // Each ticket from its own address, so only the per-user cap can stop the guesses.
+    const second = (ip: string, ticket: string, code: string) =>
+      t.app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/totp',
+        remoteAddress: ip,
+        headers: { 'x-requested-with': 't' },
+        payload: { ticket, code },
+      });
+    for (let n = 0; n < 2; n++) {
+      const { ticket } = await login();
+      for (let i = 0; i < 5; i++)
+        expect((await second(`192.0.2.${n}`, ticket, '000000')).json().error.code).toBe(
+          'invalid_code',
+        );
+    }
+    const { ticket } = await login();
+    const blocked = await second('192.0.2.50', ticket, codeAt(secret, t.clock.now()));
+    expect(blocked.statusCode).toBe(429);
+    expect(blocked.json().error.code).toBe('too_many_attempts');
+    later(16 * 60);
+    const fresh = await login();
+    expect(
+      (await second('192.0.2.51', fresh.ticket, codeAt(secret, t.clock.now()))).statusCode,
+    ).toBe(200);
+  });
+
   it('a recovery code works once; disabling needs the password', async () => {
     const { codes } = await enable();
     const anon = client(t.app);

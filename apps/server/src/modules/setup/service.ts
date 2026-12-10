@@ -19,6 +19,14 @@ export async function runSetup(app: FastifyInstance, input: SetupInput, ip: stri
   if (input.password.length < MIN_PASSWORD_LENGTH) {
     throw badRequest('weak_password', `Use at least ${MIN_PASSWORD_LENGTH} characters.`);
   }
+  // Check before the (slow, memory-hungry) hash, so a locked server does no Argon2 work;
+  // the transaction below checks again under the lock.
+  const locked = async () => {
+    app.log.warn({ ip }, 'setup attempted after setup was completed');
+    await audit({ householdId: null, userId: null, action: 'setup.locked_attempt', meta: { ip } });
+    return new AppError(403, 'setup_locked', 'This server is already set up. Log in instead.');
+  };
+  if (await db.selectFrom('users').select('id').limit(1).executeTakeFirst()) throw await locked();
   const pw = await hashPassword(input.password);
   const now = nowIso();
   const householdId = newId();
@@ -59,11 +67,7 @@ export async function runSetup(app: FastifyInstance, input: SetupInput, ip: stri
     await trx.insertInto('kv').values({ key: 'setup_done', value: now, updated_at: now }).execute();
     return true;
   });
-  if (!created) {
-    app.log.warn({ ip }, 'setup attempted after setup was completed');
-    await audit({ householdId: null, userId: null, action: 'setup.locked_attempt', meta: { ip } });
-    throw new AppError(403, 'setup_locked', 'This server is already set up. Log in instead.');
-  }
+  if (!created) throw await locked();
   await audit({ householdId, userId, action: 'setup', meta: { ip } });
   return { householdId, userId };
 }

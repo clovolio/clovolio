@@ -27,7 +27,8 @@ TypeScript directly on Node 24 (type stripping, ADR-0010); only the web app is b
 
 ```
 browser ──► Fastify: security (helmet CSP, rate limit, CSRF header) ─► session (signed cookie)
-        ──► route (TypeBox schema, guard in preValidation) ─► service (rules) ─► repo (Kysely)
+        ──► route guard (preParsing, before the body is read) ─► TypeBox schema
+        ──► service (rules) ─► repo (Kysely)
         ──► @clovolio/core for every calculation ─► JSON (decimal strings)
 ```
 

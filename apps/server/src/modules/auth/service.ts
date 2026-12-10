@@ -13,26 +13,30 @@ import * as repo from './repo.ts';
 
 export const INVALID_LOGIN = 'Email or password is not right.';
 
-/** Per account across all addresses: 20 failures in 15 minutes pause logins for that email. */
-const perEmail = new LoginLimiter(20);
-
-export function authService(app: FastifyInstance, limiter = new LoginLimiter()) {
+/**
+ * Limits: `limiter` is per address + email (5 failures in 15 minutes). `perEmail` is per account
+ * across all addresses (20 failures pause logins for that email), except from a browser where
+ * this user logged in before (known device), so strangers cannot lock the owner out.
+ */
+export function authService(
+  app: FastifyInstance,
+  limiter = new LoginLimiter(),
+  perEmail = new LoginLimiter(20),
+) {
   const { db, clock, audit } = app.clovolio;
 
   return {
     /** Same error for unknown email and wrong password; failed tries are rate limited. */
-    async login(email: string, password: string, ip: string) {
+    async login(email: string, password: string, ip: string, deviceUserId: string | null = null) {
       const mail = email.trim().toLowerCase();
       const key = `${ip}|${mail}`;
       const now = clock.now().getTime();
-      if (limiter.blocked(key, now) || perEmail.blocked(mail, now)) {
-        throw new AppError(
-          429,
-          'too_many_attempts',
-          'Too many tries. Wait 15 minutes and try again.',
-        );
-      }
+      const tooMany = () =>
+        new AppError(429, 'too_many_attempts', 'Too many tries. Wait 15 minutes and try again.');
+      if (limiter.blocked(key, now)) throw tooMany();
       const user = await repo.findUserByEmail(db, email);
+      const knownDevice = !!user && deviceUserId === user.id;
+      if (!knownDevice && perEmail.blocked(mail, now)) throw tooMany();
       const ok = user
         ? await verifyPassword(user.password_hash, password)
         : (await verifyPassword(await dummyHash(), password), false);

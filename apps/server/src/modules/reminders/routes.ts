@@ -27,7 +27,7 @@ export async function reminderRoutes(app: FastifyInstance): Promise<void> {
 
   r.get(
     '/reminders',
-    { schema: { tags: ['reminders'], response: { 200: Reminders } }, preValidation: requireOwner },
+    { schema: { tags: ['reminders'], response: { 200: Reminders } }, preParsing: requireOwner },
     async (req) => getSetting(db, userOf(req).householdId, 'reminders', REMINDER_DEFAULTS),
   );
 
@@ -35,7 +35,7 @@ export async function reminderRoutes(app: FastifyInstance): Promise<void> {
     '/reminders',
     {
       schema: { tags: ['reminders'], body: Reminders, response: { 200: Reminders } },
-      preValidation: requireOwner,
+      preParsing: requireOwner,
     },
     async (req) => {
       const hh = userOf(req).householdId;
@@ -48,7 +48,7 @@ export async function reminderRoutes(app: FastifyInstance): Promise<void> {
     '/push/key',
     {
       schema: { tags: ['reminders'], response: { 200: Type.Object({ publicKey: Type.String() }) } },
-      preValidation: requireAuth,
+      preParsing: requireAuth,
     },
     async () => ({ publicKey: (await vapidKeys(db)).publicKey }),
   );
@@ -57,7 +57,7 @@ export async function reminderRoutes(app: FastifyInstance): Promise<void> {
     '/push/subscriptions',
     {
       schema: { tags: ['reminders'], body: Sub, response: { 200: Ok } },
-      preValidation: requireAuth,
+      preParsing: requireAuth,
       config: { rateLimit: { max: 20, timeWindow: '1 hour' } },
     },
     async (req) => {
@@ -76,7 +76,7 @@ export async function reminderRoutes(app: FastifyInstance): Promise<void> {
         body: Type.Object({ endpoint: Type.String({ maxLength: 2048 }) }),
         response: { 200: Ok },
       },
-      preValidation: requireAuth,
+      preParsing: requireAuth,
     },
     async (req) => {
       await db
