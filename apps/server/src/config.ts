@@ -77,7 +77,8 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     problems.push(`DATABASE_URL: ${(e as Error).message}`);
   }
 
-  const rootUrl = (str('ROOT_URL') ?? 'http://localhost:3000').replace(/\/+$/, '');
+  let rootUrl = str('ROOT_URL') ?? 'http://localhost:3000';
+  while (rootUrl.endsWith('/')) rootUrl = rootUrl.slice(0, -1);
   try {
     const u = new URL(rootUrl);
     if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new Error();

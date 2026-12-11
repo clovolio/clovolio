@@ -221,7 +221,7 @@ export function totpService(app: FastifyInstance) {
           'Too many tries. Wait 15 minutes and try again.',
         );
       perUser.fail(u.id, now);
-      const ok = /^\s*[\d\s]+$/.test(code)
+      const ok = /^[\d\s]+$/.test(code)
         ? await useTotp(u.id, u.totp_secret_enc, code)
         : await useRecoveryCode(u.id, code);
       if (!ok) {
@@ -230,7 +230,7 @@ export function totpService(app: FastifyInstance) {
       }
       perUser.clear(u.id);
       await forget();
-      if (!/^\s*[\d\s]+$/.test(code))
+      if (!/^[\d\s]+$/.test(code))
         await audit({ householdId: u.household_id, userId: u.id, action: 'login.recovery_code' });
       return { userId: u.id, remember: t.remember };
     },
