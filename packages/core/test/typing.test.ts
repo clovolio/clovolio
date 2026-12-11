@@ -3,9 +3,9 @@ import { groupTyping } from '../src/format.ts';
 
 /** `|` marks the caret in both input and expected output. */
 function typed(before: string, after: string, locale: 'en' | 'id' = 'en') {
-  const prev = { text: before.replace('|', ''), caret: before.indexOf('|') };
+  const prev = { text: before.replaceAll('|', ''), caret: before.indexOf('|') };
   const caret = after.indexOf('|');
-  const r = groupTyping(after.replace('|', ''), caret, locale, prev);
+  const r = groupTyping(after.replaceAll('|', ''), caret, locale, prev);
   return r.text.slice(0, r.caret) + '|' + r.text.slice(r.caret);
 }
 

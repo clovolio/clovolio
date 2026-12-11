@@ -141,7 +141,12 @@ export function aiService(app: FastifyInstance) {
 
   return {
     settings: (householdId: string) => getSetting(db, householdId, 'ai', AI_DEFAULTS),
-    async saveSettings(householdId: string, userId: string, s: AiSettings) {
+    async saveSettings(householdId: string, userId: string, body: AiSettings) {
+      // Rebuild from booleans so no request value is echoed back as is.
+      const s: AiSettings = {
+        enabled: body.enabled === true,
+        includeNotes: body.includeNotes === true,
+      };
       await putSetting(db, householdId, 'ai', s);
       await audit({ householdId, userId, action: 'ai.settings', meta: s });
       return s;

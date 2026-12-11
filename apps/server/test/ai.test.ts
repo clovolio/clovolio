@@ -35,7 +35,7 @@ async function start(
     usage: { input_tokens: 10, output_tokens: 10 },
   };
   const fetch = (async (url: string, init: RequestInit) => {
-    if (!String(url).startsWith('https://ai.example.com'))
+    if (new URL(String(url)).origin !== 'https://ai.example.com')
       throw new Error('network is disabled in tests');
     const headers = new Headers(init.headers);
     calls.push({
