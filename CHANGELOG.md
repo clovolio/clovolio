@@ -6,6 +6,11 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The timeline chart's "Illiquid assets" legend item shows or hides illiquid assets. Hidden, the
+  chart rescales to liquid net worth alone, and the lines move smoothly between the two scales.
+
 ### Changed
 
 - Importing a sheet fetches past rates in ranges: one Frankfurter call for all months, one

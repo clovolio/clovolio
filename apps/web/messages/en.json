@@ -652,6 +652,7 @@
   "chart_point": "{month}: {liquid} liquid, {life} in illiquid assets",
   "chart_pick_label": "Pick a month on the chart",
   "readout_together": "Total net worth",
+  "chart_toggle_life": "Show illiquid assets on the chart",
   "year_filter_label": "Year",
   "year_events": "Events: {count}",
   "year_newer": "Newer: {year}",
