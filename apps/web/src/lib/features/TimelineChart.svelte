@@ -5,7 +5,11 @@
    * Pins are buttons; the hidden table below carries every value for screen readers.
    * A readout above the chart shows one month (the latest by default); click, tap or drag across
    * the chart, or use the arrow keys on it (a slider), to pick another.
+   * The illiquid-assets legend item is a toggle: hidden, the chart rescales to liquid net worth
+   * alone, and the lines move between the two scales.
    */
+  import { cubicInOut } from 'svelte/easing';
+  import { prefersReducedMotion, Tween } from 'svelte/motion';
   import { add, historyStats, isZero, percent } from '@clovolio/core';
   import { nearestIndex } from '../timeline-view.ts';
   import type { Timeline } from '../api/types.ts';
@@ -41,30 +45,54 @@
     if (scroller && W > cw) scroller.scrollLeft = W;
   });
   const x = (i: number) => LEFT + (n > 1 ? (i * plotW) / (n - 1) : plotW / 2);
+  const hasLife = $derived(data.bars.some((b) => !isZero(b.illiquid)));
+  let showLife = $state(true);
+  // 0 = scaled to total net worth, 1 = scaled to liquid net worth alone; tweened between.
+  const mix = new Tween(0, { duration: 450, easing: cubicInOut });
+  function toggleLife() {
+    showLife = !showLife;
+    mix.set(showLife ? 0 : 1, { duration: prefersReducedMotion.current ? 0 : 450 });
+  }
+  const stats = $derived(historyStats(data.bars.map((b) => ({ month: b.month, total: b.liquid }))));
   // Pixel positions only: shares of the tallest month, never money.
-  const pct = (v: string | null) => (!v || isZero(data.max) ? 0 : percent(v, data.max));
+  const pctOf = (v: string | null, of: string) => (!v || isZero(of) ? 0 : percent(v, of));
+  const pct = (v: string | null) => pctOf(v, data.max);
+  // Per month: liquid and liquid + illiquid on the total scale, liquid on the liquid-only scale.
+  const shares = $derived(
+    data.bars.map((b) =>
+      b.liquid
+        ? {
+            liquid: pct(b.liquid),
+            life: pct(b.liquid) + pct(b.illiquid),
+            alone: stats ? pctOf(b.liquid, stats.peak.total) : 0,
+          }
+        : null,
+    ),
+  );
   const y = (p: number) => TOP + plotH - (p * plotH) / 100;
+  const blend = (shown: number, alone: number) => y(shown + (alone - shown) * mix.current);
+  /** Liquid point of month i at the current scale. */
+  const yLiquid = (i: number) => blend(shares[i]!.liquid, shares[i]!.alone);
+  /** Liquid + illiquid point; it folds onto the liquid line as illiquid assets hide. */
+  const yLife = (i: number) => blend(shares[i]!.life, shares[i]!.alone);
 
   /** One path per run of months that have a total (a missing total breaks the line). */
-  function path(value: (b: Timeline['bars'][number]) => number | null): string {
+  function path(value: (i: number) => number): string {
     let d = '';
     let open = false;
-    data.bars.forEach((b, i) => {
-      const v = value(b);
-      if (v === null) return void (open = false);
-      d += `${open ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`;
+    shares.forEach((s, i) => {
+      if (s === null) return void (open = false);
+      d += `${open ? 'L' : 'M'}${x(i).toFixed(1)},${value(i).toFixed(1)}`;
       open = true;
     });
     return d;
   }
-  const liquid = $derived(path((b) => (b.liquid ? pct(b.liquid) : null)));
-  const withLife = $derived(
-    data.bars.every((b) => isZero(b.illiquid))
-      ? ''
-      : path((b) => (b.liquid ? pct(b.liquid) + pct(b.illiquid) : null)),
+  const liquid = $derived(path(yLiquid));
+  // Drawn until the hide animation ends.
+  const withLife = $derived(hasLife && mix.current < 1 ? path(yLife) : '');
+  const peakY = $derived(
+    stats ? blend(pct(stats.peak.total), pctOf(stats.peak.total, stats.peak.total)) : null,
   );
-  const stats = $derived(historyStats(data.bars.map((b) => ({ month: b.month, total: b.liquid }))));
-  const peakY = $derived(stats ? y(pct(stats.peak.total)) : null);
   // Pins sit above both lines; a pin close to the one before it moves up a row.
   const pinAt = $derived.by(() => {
     const out: [string, { left: number; top: number }][] = [];
@@ -73,8 +101,8 @@
       if (!pins.get(b.month) || !b.events.length) return;
       const left = x(i);
       const row = prev && left - prev.left < 26 ? prev.row + 1 : 0;
-      const p = b.liquid ? pct(b.liquid) + pct(b.illiquid) : 0;
-      out.push([b.month, { left, top: y(p) - 32 - row * 26 }]);
+      const top = b.liquid ? yLife(i) : y(0);
+      out.push([b.month, { left, top: top - 32 - row * 26 }]);
       prev = { left, row };
     });
     return new Map(out);
@@ -134,10 +162,20 @@
   );
 </script>
 
-<div class="legend" aria-hidden="true">
-  <span><span class="sw liquid"></span>{m.legend_liquid()}</span>
-  {#if withLife}<span><span class="sw life"></span>{m.legend_life()}</span>{/if}
-  <span><span class="sw peak"></span>{m.legend_peak()}</span>
+<div class="legend">
+  <span aria-hidden="true"><span class="sw liquid"></span>{m.legend_liquid()}</span>
+  {#if hasLife}
+    <button
+      type="button"
+      class="toggle"
+      aria-pressed={showLife}
+      aria-label={m.chart_toggle_life()}
+      onclick={toggleLife}
+    >
+      <span class="sw life" aria-hidden="true"></span>{m.legend_life()}
+    </button>
+  {/if}
+  <span aria-hidden="true"><span class="sw peak"></span>{m.legend_peak()}</span>
 </div>
 {#if cur}
   <div class="readout">
@@ -145,7 +183,7 @@
       <span class="rl">{fmt.month(cur.month, true)}</span>
       <strong class="num">{money(cur.liquid)}</strong>
     </div>
-    {#if withLife}
+    {#if hasLife && showLife}
       <div>
         <span class="rl">{m.legend_life()}</span>
         <strong class="num">{money(cur.illiquid)}</strong>
@@ -182,7 +220,7 @@
           {fmt.money(stats.peak.total, base)}
         </text>
       {/if}
-      {#if withLife}<path class="life" d={withLife} />{/if}
+      {#if withLife}<path class="life" d={withLife} opacity={1 - mix.current} />{/if}
       <path class="liquid" d={liquid} />
       {#if cur}
         <line class="cross" x1={x(sel)} x2={x(sel)} y1={TOP - 8} y2={y(0)} />
@@ -192,14 +230,15 @@
             class="pt"
             class:on={i === sel}
             cx={x(i)}
-            cy={y(pct(b.liquid))}
+            cy={yLiquid(i)}
             r={i === sel ? 5 : 3}
           />{/if}
         {#if i === sel && withLife && b.liquid}<circle
             class="lifept"
             cx={x(i)}
-            cy={y(pct(b.liquid) + pct(b.illiquid))}
+            cy={yLife(i)}
             r="4"
+            opacity={1 - mix.current}
           />{/if}
         {#if b.lowered.length}<text class="low" x={x(i)} y={y(0) - 4} text-anchor="middle">
             ▼
@@ -209,7 +248,7 @@
             x1={x(i)}
             x2={x(i)}
             y1={pinAt.get(b.month)!.top + 24}
-            y2={y(pct(b.liquid))}
+            y2={yLiquid(i)}
           />{/if}
         <!-- Labels counted back from the latest month, so it always has one. -->
         {#if (n - 1 - i) % step === 0}
@@ -316,8 +355,39 @@
     margin-right: 6px;
     border-top: 3px solid var(--ink);
   }
+  .toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  /* 44 px touch target around the chip. */
+  .toggle::before {
+    content: '';
+    position: absolute;
+    inset: -12px -4px;
+  }
+  .toggle:hover {
+    background: var(--surface-2);
+  }
+  .toggle[aria-pressed='false'] {
+    text-decoration: line-through;
+  }
+  .toggle[aria-pressed='false'] .sw.life {
+    opacity: 0.35;
+  }
   .sw.life {
     border-top: 3px dashed var(--gold);
+    transition: opacity 0.2s;
   }
   .sw.peak {
     border-top: 2px dashed var(--text-3);
